@@ -25,7 +25,10 @@ if __name__ == '__main__':
         missing = [name for name in ('ffmpeg', 'ffprobe', 'ffplay') if not shutil.which(name)]
         if missing:
             raise RuntimeError('Install FFmpeg and add its bin folder to PATH. Missing ' + ', '.join(missing))
-        if '--check-help' in sys.argv:
+        if '--check-narration' in sys.argv:
+            import narration_smoke
+            narration_smoke.check('--kokoro' in sys.argv)
+        elif '--check-help' in sys.argv:
             import help_smoke
             help_smoke.check()
         elif '--check' in sys.argv:
@@ -33,6 +36,8 @@ if __name__ == '__main__':
         else:
             editor.main()
     except Exception as exc:
-        if not any(arg.startswith('--check') for arg in sys.argv):
+        if any(arg.startswith('--check') for arg in sys.argv):
+            sys.exit(1)
+        else:
             messagebox.showerror('Editroom could not start', str(exc))
         raise

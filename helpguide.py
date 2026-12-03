@@ -23,7 +23,7 @@ PAGES = {
 Keep this guide open beside the editor. Select Editing the timeline to watch a cut being made.""",
 'Find your way around': """Read the numbered picture below
 
-1. The toolbar opens media, project, colour, fade and export controls.
+1. The toolbar opens Narration, Help, media, project, colour, fade and export controls.
 2. The monitor shows the source frame at the selected position.
 3. Each row represents one piece of video. Select a row to edit it.
 4. The timeline shows pieces in playback order. Wider pieces last longer.
@@ -107,20 +107,23 @@ Open Agents in the toolbar. Use your existing signed-in Codex, Claude Desktop or
 
 3. Try asking “Use Editroom to inspect my timeline. Split the first clip at its midpoint and fade out the last clip over half a second.” The assistant can trim, split, move, duplicate, remove, adjust volume, grade and fade. It cannot see the footage, import files or export for you. Review the numbered proposal in Editroom within 90 seconds. Positions change after each operation. Decline or Apply edits. Undo reverses the whole batch.
 
+Ask your agent to propose narration at a sequence time. Review the draft in Studio. Choose Generate and add, or generate and listen before placing it. Close Studio before the next tool call. Inspection includes timing and mix levels but excludes saved scripts.
+
 4. Save your project yourself. Disable access when finished. Closing Editroom ends access. Registration stays in your client settings until removed there. Only one editor can own the connection.
 
 ChatGPT subscribers can use Codex with an eligible ChatGPT login. ChatGPT web requires a supported remote connection. The optional HTTP button starts a local-only MCP endpoint at http://127.0.0.1:8765/mcp for a separately configured private connector such as OpenAI Secure MCP Tunnel. Check your workspace permissions. Never expose this unauthenticated endpoint publicly. No tunnel is installed automatically.
 
 If tools are missing, restart the client, verify the registered executable and enable access. Close modal dialogs before requesting edits. Source users must install requirements-agent.txt in the same Python environment.""",
+'Narration Studio': (MEDIA/'narration.txt').read_text(encoding='utf-8-sig'),
 'About Editroom': f"""Editroom for Windows {VERSION}
 
 An independent Windows preview inspired by Robbie Tilton’s Editroom. The original MIT notice is included with the application.
 
-This version edits one sequential video track. Playback opens separately. Mac project files, layered tracks and titles are unsupported."""
+This version edits one sequential video track and a timed narration track. Playback opens separately. Mac project files, layered tracks and titles are unsupported."""
 }
 NAMES=list(PAGES)
 TIPS={
-'Agents':(11,'Connect your assistant and control session access.'),'Import video':(2,'Append one or more videos.'),'Colour':(5,'Adjust brightness, contrast and saturation.'),
+'Narration':(12,'Generate speech, import audio and place recordings on the purple track.'),'Agents':(11,'Connect your assistant and control session access.'),'Import video':(2,'Append one or more videos.'),'Colour':(5,'Adjust brightness, contrast and saturation.'),
 'Fades':(6,'Fade picture and sound together.'),'Recover':(8,'Find an automatic recovery snapshot.'),
 'Open project':(8,'Open a saved JSON sequence.'),'Save as':(8,'Save applied edits as an editable project.'),
 'Render preview':(4,'Render the full sequence using export settings.'),'Export MP4':(7,'Write a new playable movie.'),
@@ -240,6 +243,9 @@ class Guide:
         b.insert('end','\n'+PAGES.get(title,'Try a shorter word or choose Clear.')+'\n')
         if title==NAMES[0]:
             ttk.Button(self.actions,text='Add practice clips to timeline',command=self.practice).pack(pady=8)
+        if title=='Narration Studio':
+            self.frames=[tk.PhotoImage(file=str(MEDIA/'narration.png'))]
+            b.image_create('end',image=self.frames[0])
         if title in (NAMES[1],NAMES[3]):
             if title==NAMES[1]:
                 self.frames=[tk.PhotoImage(file=str(MEDIA/'map.png'))]

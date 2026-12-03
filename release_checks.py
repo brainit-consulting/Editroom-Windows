@@ -8,7 +8,7 @@ base=Path(__file__).resolve().parent
 assert re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+',VERSION)
 assert VERSION in PAGES['About Editroom']
 assert all(0<=index<len(NAMES) and hint for index,hint in TIPS.values())
-assert all((MEDIA/name).is_file() for name in ('map.png','cut.mp4','Evening.mp4','Morning.mp4'))
+assert all((MEDIA/name).is_file() for name in ('narration.txt','narration.png','map.png','cut.mp4','Evening.mp4','Morning.mp4'))
 setup=base/'installers'/f'Editroom-Setup-{VERSION}.exe'
 assert setup.name in (base/'README.md').read_text(encoding='utf-8')
 digest=hashlib.file_digest(setup.open('rb'),'sha256').hexdigest()
