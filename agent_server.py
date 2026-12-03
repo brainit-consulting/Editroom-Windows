@@ -3,18 +3,20 @@ import os,sys
 from typing import Literal
 from pydantic import BaseModel,Field
 from mcp.server.fastmcp import FastMCP
-from mcp.types import ToolAnnotations
+from mcp.types import ToolAnnotations,ImageContent
 import bridge
 
 server=FastMCP('Editroom',host='127.0.0.1',port=8765,stateless_http=True,json_response=True)
 
 class Edit(BaseModel):
-    action:Literal['trim','split','move','duplicate','remove','volume','colour','fades']
+    action:Literal['trim','split','move','duplicate','remove','volume','colour','fades','transition']
     clip:int=Field(ge=1,description='One-based position after all previous operations')
     start:float|None=None
     end:float|None=None
     at:float|None=Field(None,description='Split at this source second')
     destination:int|None=None
+    effect:str|None=Field(None,description='Outgoing transition. Omit to cut. Options fade, fadeblack, fadewhite, dissolve, wipeleft, wiperight, wipeup, wipedown, slideleft, slideright, slideup, slidedown, circleopen, circleclose, vertopen, zoomin, pixelize, radial, smoothleft.')
+    seconds:float|None=Field(None,ge=.04,le=5)
     volume:float|None=None
     brightness:float|None=None
     contrast:float|None=None
@@ -38,6 +40,27 @@ def propose_narration(revision:str,text:str,at:float=0,speed:float=1,voice:str='
     if not 0<=at<=86400 or not .5<=speed<=2 or not 1<=len(text.strip())<=5000:
         raise ValueError('Check start, speed and script length')
     return bridge.request('narrate',revision=revision,text=text,at=at,speed=speed,voice=voice)
+
+class Sample(BaseModel):
+    clip:int=Field(ge=1)
+    fraction:float=Field(ge=0,lt=1,description='Relative position within the trimmed clip')
+
+class Line(BaseModel):
+    clip:int=Field(ge=1)
+    text:str=Field(min_length=1,max_length=5000)
+    offset:float=Field(default=.15,ge=0,description='Seconds after the start of this clip')
+
+@server.tool(annotations=ToolAnnotations(readOnlyHint=True,openWorldHint=False))
+def sample_frames(revision:str,samples:list[Sample])->list[ImageContent]:
+    """With explicit editor approval, return up to eight reduced source images in request order. Sample early, middle and late to understand action. Do not infer unseen events or sound."""
+    result=bridge.request('frames',revision=revision,samples=[s.model_dump() for s in samples])
+    if 'error' in result:raise ValueError(result['error'])
+    return [ImageContent(type='image',mimeType='image/jpeg',data=image) for image in result['images']]
+
+@server.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,openWorldHint=False))
+def propose_scene_scripts(revision:str,lines:list[Line])->dict:
+    """Review a whole movie in one batch. Inspect and sample visuals first. Write concise lines matching the action, roughly two words per available second. Set offsets to visual cues. Skip existing narration and intentional silence. User reviews, generates and fits locally."""
+    return bridge.request('scripts',revision=revision,lines=[line.model_dump() for line in lines])
 
 if __name__=='__main__':
     if '--http' in sys.argv:

@@ -1,3 +1,5 @@
+import base64,scenes,transitions
+from copy import deepcopy
 import hashlib,json,os,shutil,subprocess,sys,time
 from pathlib import Path
 import tkinter as tk
@@ -8,12 +10,12 @@ def describe(rows,voices=()):
     digest=hashlib.sha256(json.dumps([rows,voices],sort_keys=True).encode()).hexdigest()
     clips=[]
     for i,c in enumerate(rows,1):
-        item={k:c[k] for k in ('start','end','volume','audio','grade','fade_in','fade_out') if k in c}
-        clips.append(dict(item,clip=i,name=Path(c['path']).name))
+        item={k:c[k] for k in ('start','end','volume','audio','grade','fade_in','fade_out','transition') if k in c}
+        clips.append(dict(item,clip=i,name=Path(c['path']).name,sequence_start=sum(r['end']-r['start'] for r in rows[:i-1])))
     return dict(revision=digest,clips=clips,narration=[
         {k:c[k] for k in ('at','duration','gain','bed','voice') if k in c} for c in voices])
 
-def propose(rows,edits):
+def propose(rows,edits,voices=None):
     if not 1<=len(edits)<=40:raise ValueError('Use 1 to 40 edits')
     out=[c.copy() for c in rows]
     for op in edits:
@@ -21,7 +23,12 @@ def propose(rows,edits):
         if not 0<=i<len(out):raise ValueError('Unknown clip')
         c=out[i]
         action=op['action']
-        if action=='remove':out.pop(i)
+        if action=='transition':
+            if i+1==len(out):raise ValueError('Choose a clip with a following cut')
+            value=transitions.spec(op.get('effect'),op.get('seconds',.6))
+            if value:c['transition']=value
+            else:c.pop('transition',None)
+        elif action=='remove':out.pop(i)
         elif action=='duplicate':out.insert(i+1,c.copy())
         elif action=='move':
             j=op['destination']-1
@@ -30,7 +37,7 @@ def propose(rows,edits):
         elif action=='split':
             at=op['at']
             if not c['start']<at<c['end']:raise ValueError('Split inside the clip')
-            out[i:i+1]=[dict(c,end=at),dict(c,start=at)]
+            out[i:i+1]=scenes.split(c,at,voices or [])
         elif action=='trim':
             a,b=op.get('start',c['start']),op.get('end',c['end'])
             if not c['start']<=a<b<=c['end']:raise ValueError('Trim inside the existing cut')
@@ -136,6 +143,33 @@ class Agents:
     def handle(self,action,params,deadline):
         current=describe(self.rows,self.voices)
         if action=='inspect':return current
+        if action in ('frames','scripts'):
+            if current['revision']!=params['revision']:raise ValueError('Inspect the timeline again')
+            if action=='scripts':
+                lines=params['lines']
+                if not lines or len({x['clip'] for x in lines})!=len(lines) or any(not 1<=x['clip']<=len(self.rows) for x in lines):
+                    raise ValueError('Supply one line per selected clip')
+                if not mb.askyesno('Review scene scripts',f'Open {len(lines)} proposed lines for review? No speech is generated until you choose Generate and fit.',parent=self.root):return {'error':'Declined'}
+                if time.time()>deadline:raise ValueError('Request expired')
+                self.scripts(lines)
+                return {'status':'Script review opened. Wait for the user to generate or cancel and close the dialog.'}
+            samples=params['samples']
+            if not 1<=len(samples)<=8:raise ValueError('Request one to eight frames')
+            details=[]
+            for sample in samples:
+                i=sample['clip']-1
+                if not 0<=i<len(self.rows) or not 0<=sample['fraction']<1:raise ValueError('Invalid sample')
+                details.append(f"Clip {i+1} · {Path(self.rows[i]['path']).name} · {sample['fraction']:.0%}")
+            if not mb.askyesno('Share video frames?', 'Send these reduced source frames to the connected agent? Its provider may receive visible private content. No sound is included.\n\n'+'\n'.join(details),parent=self.root):return {'error':'Declined'}
+            images=[]
+            for sample in samples:
+                c=self.rows[sample['clip']-1]
+                at=c['start']+sample['fraction']*(c['end']-c['start'])
+                data=subprocess.check_output(['ffmpeg','-v','error','-ss',str(at),'-i',c['path'],'-map','0:v:0','-frames:v','1','-vf','scale=480:270:force_original_aspect_ratio=decrease','-f','image2pipe','-c:v','mjpeg','pipe:1'],creationflags=subprocess.CREATE_NO_WINDOW,timeout=10)
+                if not data:raise ValueError('No frame at that point. Try an earlier sample.')
+                images.append(base64.b64encode(data).decode('ascii'))
+            if time.time()>deadline:raise ValueError('Request expired')
+            return {'images':images}
         if action=='narrate':
             if current['revision']!=params['revision']:raise ValueError('Inspect the timeline again')
             if not mb.askyesno('Narration proposal','Open this draft in Narration Studio? Review it before generating speech.\n\n'+params['text'][:350],parent=self.root):return {'error':'Declined'}
@@ -143,9 +177,11 @@ class Agents:
             self.studio.open(params)
             return {'status':'Draft opened. The user must generate and place the take in Studio.'}
         if action!='edit' or current['revision']!=params['revision']:raise ValueError('Inspect the timeline again')
-        changes=propose(self.rows,params['edits'])
+        spoken=deepcopy(self.voices)
+        changes=propose(self.rows,params['edits'],spoken)
         if not approve(self.root,params['edits']):return {'error':'Declined'}
         if time.time()>deadline or current!=describe(self.rows,self.voices) or not self.token:raise ValueError('Expired or changed. Inspect again.')
+        self.voices[:]=spoken
         self.rows[:]=changes
         self.refresh()
         self.status.set('Agent edits applied. Undo reverses this batch. Save as to keep it.')
@@ -156,7 +192,7 @@ class Agents:
         w.title('Bring your own agent')
         w.transient(self.root)
         tk.Label(w,textvariable=self.label,font=('Segoe UI',16,'bold')).pack(pady=10)
-        tk.Label(w,justify='left',wraplength=530,text='Use your own signed-in client. Register once, restart the client, then enable access each editing session. Local clients can read clip names and edit settings while enabled. Review each proposed batch here. No account password or API key belongs in Editroom.').pack(padx=18)
+        tk.Label(w,justify='left',wraplength=530,text='Use your own signed-in client. Register once, restart the client, then enable access each editing session. Local clients can read clip names and settings while enabled. Sharing source frames requires approval for each request. Review each proposed batch here. No account password or API key belongs in Editroom.').pack(padx=18)
         for name in ('Codex','Claude Desktop','Claude Code'):
             def connect(client=name):
                 if mb.askyesno('Register Editroom?',f'Add Editroom to your {client} user settings?',parent=w):

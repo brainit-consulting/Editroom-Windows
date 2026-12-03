@@ -1,0 +1,101 @@
+"""Shared button surfaces. Keep native Tk commands, keyboard bindings and focus."""
+import math
+import tkinter as tk
+from tkinter import font,ttk
+
+def surface(root,width,height,accent=False,state='normal'):
+    image=tk.PhotoImage(master=root,width=width,height=height)
+    pressed=state=='pressed'
+    dx,dy=(2,2) if pressed else (0,0)
+    face=('#91dfcb' if accent else '#e2efec')
+    if state=='hover':face='#adf4df' if accent else '#f4fffc'
+    if state=='disabled':face='#bac5c5'
+    if pressed:face='#87bfaf' if accent else '#b9d5ce'
+    edge='#ffb648' if state=='focus' else '#698d87'
+    def rect(x,y,w,h,r,color):
+        for j in range(h):
+            d=max(0,r-min(j+.5,h-j-.5))
+            inset=round(r-math.sqrt(max(0,r*r-d*d)))
+            image.put(color,to=(x+inset,y+j,x+w-inset,y+j+1))
+    w,h=width-4,height-5
+    rect(4,5,w,h,6,'#0c141a')
+    rect(3,4,w,h,6,'#374953')
+    rect(dx,dy,w,h,6,edge)
+    rect(dx+1,dy+1,w-2,h-2,5,'#83a49d')
+    rect(dx+1,dy+1,w-2,h-4,5,'#ffffff' if not pressed else '#70938b')
+    rect(dx+1,dy+2,w-2,h-5,5,face)
+    return image
+
+def install(root):
+    cache={}
+    def images(width,height,accent=False):
+        key=(width,height,accent)
+        if key not in cache:
+            cache[key]={state:surface(root,width,height,accent,state) for state in ('normal','hover','pressed','focus','disabled')}
+        return cache[key]
+    root.button_images=cache
+    style=ttk.Style(root)
+    tiles=images(32,32)
+    style.element_create('Editroom.surface','image',tiles['normal'],
+        ('disabled',tiles['disabled']),('pressed',tiles['pressed']),('focus',tiles['focus']),
+        ('active',tiles['hover']),border=(9,9,13,14),sticky='nsew')
+    style.layout('Editroom.TButton',[('Editroom.surface',dict(sticky='nsew',children=[
+        ('Button.padding',dict(sticky='nsew',children=[('Button.label',dict(sticky='nsew'))]))]))])
+    style.configure('Editroom.TButton',padding=(10,6,14,10),foreground='#10282b',anchor='center',font=('Segoe UI',10))
+    style.map('Editroom.TButton',foreground=[('disabled','#536563')],padding=[('pressed',(12,8,12,8))])
+
+    style.configure('Editroom.TButton',padding=(4,0,6,1),background='#f0f0f0')
+    style.map('Editroom.TButton',padding=[('pressed',(6,2,4,0))])
+    def mapped(event):
+        w=event.widget
+        if isinstance(w,ttk.Button):
+            try:bg=w.master.cget('background')
+            except tk.TclError:bg='#f0f0f0'
+            name='Panel'+str(abs(hash(str(bg))))+'.Editroom.TButton'
+            style.configure(name,background=bg)
+            w.configure(style=name,cursor='hand2')
+            return
+        if not isinstance(w,tk.Button) or getattr(w,'rounded',False):return
+        w.rounded=True
+        try:bg=w.master.cget('background')
+        except tk.TclError:bg='SystemButtonFace'
+        f=font.Font(root=root,font=w.cget('font'))
+        width=max(43,f.measure(w.cget('text'))+19)
+        if w.cget('textvariable'):width=max(width,f.measure('Agents · Off')+22)
+        faces=images(width,max(35,f.metrics('linespace')+15),w.cget('background')=='#98e4d3')
+        w.configure(image=faces['normal'],compound='center',background=bg,activebackground=bg,
+                    foreground='#11272a',activeforeground='#11272a',borderwidth=0,
+                    highlightthickness=0,relief='flat',overrelief='flat',padx=0,pady=0,cursor='hand2')
+        def paint(state):
+            if w.winfo_exists():
+                if w.cget('state')=='disabled':state='disabled'
+                elif state in ('normal','hover') and w.focus_get()==w:state='focus'
+                w.configure(image=faces[state])
+        for event,state in [('<Enter>','hover'),('<Leave>','normal'),('<ButtonPress-1>','pressed'),
+                            ('<ButtonRelease-1>','hover'),('<FocusIn>','focus'),('<FocusOut>','normal'),
+                            ('<KeyPress-space>','pressed'),('<KeyRelease-space>','normal')]:
+            w.bind(event,lambda _,s=state:paint(s),add='+')
+    root.bind_all('<Map>',mapped,add='+')
+
+
+def wrap(frame):
+    # Keep the existing controls and their keyboard order as the window resizes.
+    items=frame.winfo_children()
+    for item in items:item.pack_forget()
+    def arrange(event=None):
+        width=frame.winfo_width()
+        if width<2:return
+        x=y=height=0
+        for item in items:
+            w,h=item.winfo_reqwidth()+7,item.winfo_reqheight()+4
+            if x and x+w>width:
+                y+=height
+                x=height=0
+            item.place(x=x+2,y=y+2)
+            x+=w
+            height=max(height,h)
+        if int(frame.cget('height'))!=y+height:frame.configure(height=y+height)
+    frame.configure(height=42)
+    frame.bind('<Configure>',arrange,add='+')
+    for item in items:item.bind('<Map>',lambda _:frame.after_idle(arrange),add='+')
+    frame.after_idle(arrange)

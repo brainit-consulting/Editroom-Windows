@@ -23,7 +23,7 @@ PAGES = {
 Keep this guide open beside the editor. Select Editing the timeline to watch a cut being made.""",
 'Find your way around': """Read the numbered picture below
 
-1. The toolbar opens Narration, Help, media, project, colour, fade and export controls.
+1. The toolbar opens Scripts, Narration, Help, media, project, colour, transition and export controls.
 2. The monitor shows the source frame at the selected position.
 3. Each row represents one piece of video. Select a row to edit it.
 4. The timeline shows pieces in playback order. Wider pieces last longer.
@@ -103,9 +103,9 @@ Open Agents in the toolbar. Use your existing signed-in Codex, Claude Desktop or
 
 1. Install the client. Codex and Claude Code registration require their command-line tools on PATH. For Claude Desktop, registration adds an editroom entry to its Windows configuration and backs up an existing file. Choose Register for your client and confirm. Restart the client and open a new conversation.
 
-2. Import footage and apply any pending fields. Choose Enable session access. Only enable this on a trusted computer. Local programs can now request clip names, times, volume, colour and fade settings. Your assistant may send these details to its provider. Media bytes and full source paths are excluded.
+2. Import footage and apply any pending fields. Choose Enable session access. Only enable this on a trusted computer. Local programs can now request clip names, times, volume, colour and fade settings. Your assistant may send these details to its provider. Timeline inspection excludes media and full paths. The optional sample_frames tool sends reduced source pictures only after approval. Visible content may reach your provider.
 
-3. Try asking “Use Editroom to inspect my timeline. Split the first clip at its midpoint and fade out the last clip over half a second.” The assistant can trim, split, move, duplicate, remove, adjust volume, grade and fade. It cannot see the footage, import files or export for you. Review the numbered proposal in Editroom within 90 seconds. Positions change after each operation. Decline or Apply edits. Undo reverses the whole batch.
+3. Try asking “Use Editroom to inspect my timeline. Split the first clip at its midpoint and fade out the last clip over half a second.” The assistant can trim, split, move, duplicate, remove, adjust volume, grade, fade and propose transitions. With permission it can sample pictures and draft scene scripts. It cannot hear footage, import files or export for you. Review the numbered proposal in Editroom within 90 seconds. Positions change after each operation. Decline or Apply edits. Undo reverses the whole batch.
 
 Ask your agent to propose narration at a sequence time. Review the draft in Studio. Choose Generate and add, or generate and listen before placing it. Close Studio before the next tool call. Inspection includes timing and mix levels but excludes saved scripts.
 
@@ -115,6 +115,22 @@ ChatGPT subscribers can use Codex with an eligible ChatGPT login. ChatGPT web re
 
 If tools are missing, restart the client, verify the registered executable and enable access. Close modal dialogs before requesting edits. Source users must install requirements-agent.txt in the same Python environment.""",
 'Narration Studio': (MEDIA/'narration.txt').read_text(encoding='utf-8-sig'),
+ 'Scene scripts': """Write for one scene or the whole sequence
+
+Import footage and split it at meaningful scene changes. Choose Scripts. Each row shows its time range and an approximate word budget. Type only where speech helps. Start (s) here is relative to the beginning of that clip. Set it to the moment the viewer should hear the line.
+
+Pick one voice, speed and background level for the batch. Choose Generate and fit. Editroom measures the actual recordings, leaves a small ending margin and can try up to 12% faster speech. If a line still runs long, shorten it and retry. Successful takes are reused while the window remains open. Existing narration is protected. Clear conflicting lines before retrying. No partial batch is applied.
+
+Afterward, open Narration to change one take, voice, timing or mix. Linked speech follows its clip when reordered. Fixed speech stays at its movie time. If a trim, split or removal leaves a linked take without space, resolve it in Narration before exporting. Undo reverses a whole batch.
+
+Choose Copy agent prompt, close Scripts and paste into your connected assistant. With Agents enabled, you can also try asking “Inspect the timeline. Ask to see representative frames, write short lines that match the action and propose scene scripts. Leave the title silent.” Review each frame request before sharing. The agent sees only approved samples, so check names, context and timing. Review its draft and choose Generate and fit. Close the script window before requesting more tools.""",
+'Transitions': """Choose how one shot leads into the next
+
+Select the outgoing clip, then choose Transitions. Start with a short Cross dissolve to suggest time passing. Dip to black separates sections. Wipes and slides emphasize direction. Leave a Cut for fast dialogue.
+
+Choose a duration. Preview this cut renders a short sample with source sound and no narration. Choose Apply transition to keep the effect. The optional every-cut box replaces all existing picture transitions in one undoable step. Choose Cut (instant) to remove an effect. The clip list names the outgoing effect. Choose Play sequence to review it.
+
+Transitions hold boundary frames briefly and blend around the cut. They preserve the sequence length and original audio timing. Very short clips limit the effect duration. Existing clip fades still apply. Remove them in Fades if the image dims unexpectedly. Moving a clip moves its outgoing effect. A final clip has no visible outgoing transition.""",
 'About Editroom': f"""Editroom for Windows {VERSION}
 
 An independent Windows preview inspired by Robbie Tilton’s Editroom. The original MIT notice is included with the application.
@@ -123,7 +139,7 @@ This version edits one sequential video track and a timed narration track. Playb
 }
 NAMES=list(PAGES)
 TIPS={
-'Narration':(12,'Generate speech, import audio and place recordings on the purple track.'),'Agents':(11,'Connect your assistant and control session access.'),'Import video':(2,'Append one or more videos.'),'Colour':(5,'Adjust brightness, contrast and saturation.'),
+'Scripts':(13,'Write or review timed lines across clips.'),'Transitions':(14,'Choose an effect after this clip.'),'Narration':(12,'Generate speech, import audio and place recordings on the purple track.'),'Agents':(11,'Connect your assistant and control session access.'),'Import video':(2,'Append one or more videos.'),'Colour':(5,'Adjust brightness, contrast and saturation.'),
 'Fades':(6,'Fade picture and sound together.'),'Recover':(8,'Find an automatic recovery snapshot.'),
 'Open project':(8,'Open a saved JSON sequence.'),'Save as':(8,'Save applied edits as an editable project.'),
 'Render preview':(4,'Render the full sequence using export settings.'),'Export MP4':(7,'Write a new playable movie.'),
@@ -243,8 +259,9 @@ class Guide:
         b.insert('end','\n'+PAGES.get(title,'Try a shorter word or choose Clear.')+'\n')
         if title==NAMES[0]:
             ttk.Button(self.actions,text='Add practice clips to timeline',command=self.practice).pack(pady=8)
-        if title=='Narration Studio':
-            self.frames=[tk.PhotoImage(file=str(MEDIA/'narration.png'))]
+        pictures={'Narration Studio':'narration.png','Scene scripts':'scripts.png','Transitions':'transitions.png'}
+        if title in pictures:
+            self.frames=[tk.PhotoImage(file=str(MEDIA/pictures[title]))]
             b.image_create('end',image=self.frames[0])
         if title in (NAMES[1],NAMES[3]):
             if title==NAMES[1]:
