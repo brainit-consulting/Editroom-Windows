@@ -1,7 +1,7 @@
 """Non-destructive tutorial cues. Coordinates are percentages of the finished picture."""
 from fractions import Fraction
 from pathlib import Path
-import math,re
+import math,re,word_timing
 import tkinter as tk
 from tkinter import ttk,messagebox as mb,colorchooser
 
@@ -13,6 +13,7 @@ LIMITS=dict(duration=(.1,120),at=(0,86400),x=(0,100),y=(0,100),start_x=(0,100),s
             travel=(0,120),click_at=(0,120),size=(40,250),width=(1,100),height=(1,100),zoom=(1,3),dim=(0,80))
 
 def make(at,**opts):
+    binding=opts.pop('binding',None)
     if set(opts)-DEFAULT.keys():raise ValueError('Unknown tutorial option')
     c=dict(DEFAULT,at=at);c.update(opts)
     for k,(lo,hi) in LIMITS.items():
@@ -25,6 +26,9 @@ def make(at,**opts):
     if not re.fullmatch('#[0-9a-fA-F]{6}',c['tint']):raise ValueError('Choose a six-digit colour.')
     if not isinstance(c['label'],str) or len(c['label'])>36 or any(x in c['label'] for x in '{}\\\r\n'):
         raise ValueError('Use a short single-line label without braces or backslashes (36 characters maximum).')
+    if binding is not None:
+        if not isinstance(binding,dict) or set(binding)!={'take','phrase','occurrence','nudge'} or not isinstance(binding['take'],str) or not isinstance(binding['phrase'],str):raise ValueError('Invalid word link')
+        c['binding']=binding
     return dict(c,kind=KIND,path='')
 
 def ease(v):
@@ -158,7 +162,15 @@ def dialog(root,initial,frame,voices,commit,help_text):
         color=colorchooser.askcolor(values['tint'].get(),parent=w)[1]
         if color:values['tint'].set(color);swatch.configure(bg=color)
     swatch=tk.Button(line,text='Colour',bg=initial['tint'],command=choose);swatch.pack(side='right')
-    def read():return make(**{k:v.get() for k,v in values.items()})
+    linked=[initial.get('binding')]
+    state=tk.StringVar()
+    def status():
+        b=linked[0]
+        state.set(f"Following {b['phrase'][:32]} · match {b['occurrence']} · {b['nudge']:+.3f} s" if b else 'Manual timing')
+    def manual(*_):
+        linked[0]=None;status()
+    for key in ('at','click_at'):values[key].trace_add('write',manual)
+    def read():return make(binding=linked[0],**{k:v.get() for k,v in values.items()})
     def mark(*_):
         canvas.delete('mark')
         try:
@@ -190,7 +202,7 @@ def dialog(root,initial,frame,voices,commit,help_text):
     if voices:
         sync=ttk.Frame(left);sync.pack(fill='x',pady=5)
         options=[f"{v['at']:.2f}s   {v.get('text','Recording')[:25]}" for v in voices]
-        voice=ttk.Combobox(sync,values=options,state='readonly',width=28);voice.current(0);voice.pack(side='left')
+        voice=ttk.Combobox(sync,values=options,state='readonly',width=28);voice.current(next((i for i,v in enumerate(voices) if linked[0] and v['take_id']==linked[0]['take']),0));voice.pack(side='left')
         ttk.Label(sync,text=' + seconds ').pack(side='left')
         offset=ttk.Entry(sync,width=6);offset.insert(0,'1');offset.pack(side='left')
         def align():
@@ -200,6 +212,19 @@ def dialog(root,initial,frame,voices,commit,help_text):
                 values['at'].set(round(start,4));preview()
             except ValueError as exc:note.set(str(exc))
         ttk.Button(sync,text='Align click',command=align).pack(side='left',padx=5)
+        def choose_word():
+            v=voices[voice.current()]
+            def apply(b,follow):
+                c=read();word_timing.align(c,v,b,fit=True)
+                for k in ('at','travel','click_at'):values[k].set(c[k])
+                linked[0]=b if follow else None
+                status();preview(True)
+            word_timing.picker(w,v,linked[0],apply)
+        ttk.Button(sync,text='Word timing',command=choose_word).pack(side='left')
+    timing=ttk.Frame(left);timing.pack(fill='x')
+    ttk.Label(timing,textvariable=state).pack(side='left')
+    ttk.Button(timing,text='Manual timing',command=manual).pack(side='right')
+    status()
     def save():
         try:commit(read())
         except Exception as exc:mb.showerror('Tutorial pointer',str(exc),parent=w);return

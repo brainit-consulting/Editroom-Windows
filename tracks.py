@@ -362,6 +362,7 @@ class Bands:
             if item['kind']==tutorial.KIND:
                 for key in ('travel','click_at'):item[key]*=item['duration']/old
         else:item['at']=max(0,item['at']+(e.x-x)/self.scale)
+        item.pop('binding',None)  # A direct drag switches this cue to manual timing.
         try:self.layers[i]=make(**item)
         finally:self.draw()
         self.refresh(self.selected())

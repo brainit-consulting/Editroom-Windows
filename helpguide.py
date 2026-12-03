@@ -176,14 +176,33 @@ PAGES['Tutorial pointers']='''Show viewers where to click
 
 Add your screen recording or a photo. Move the playhead near the instruction and choose Tutorial. Click the target in the picture. Shift-click where the arrow should start. Keep the label short, such as Split clip.
 
-For a click at movie second 5, start at 4 seconds, travel for 0.6 seconds and set the click to 1 second into the cue. Leave time for the ripple. With narration, choose the line and enter the word offset you hear. Alignment is a one-time adjustment. Check timing again after edits.
+For a click at movie second 5, start at 4 seconds, travel for 0.6 seconds and set the click to 1 second into the cue. Leave time for the ripple. With narration, choose the line and enter the word offset you hear. Align click sets a fixed time. For automatic timing choose Word timing instead. Select a word or type a phrase, choose the occurrence and press Align to word. The click lands on the first word. Use −0.15 to lead speech by 150 milliseconds or +0.15 to follow it. Save cue and play the sequence to check by ear.
+
+Follow keeps your adjustment when the take moves or is replaced using Update selected. If the word disappears, reconnect it or choose Manual timing. Dragging or resizing the bar, changing Movie start or changing Click after start switches to manual timing. Near the beginning Editroom shortens the approach to fit.
+
+New Kokoro takes include timing automatically. For recordings, Windows voices and older projects choose Analyse audio locally. Save the cue and project to keep the estimated English transcript. See Spoken word timing for setup and an agent prompt.
 
 Use the outline and dimming to isolate small buttons. Zoom above 1 magnifies the target. Keep zooms separate. Refresh placement after timing changes. Save cue, then double-click its timeline bar to revise it or remove it in Tracks. Render preview to check motion and speech together.
 
-Pointers are visual annotations. They never operate the recorded app. Projects with pointers need Editroom 0.7 or later and an FFmpeg build with the ass filter.'''
+Pointers are visual annotations. They never operate the recorded app. Linked cues need 0.8 or later. Fixed pointers need 0.7 or later and an FFmpeg build with the ass filter.'''
+PAGES['Spoken word timing']="""Start with Narration or Scripts. Generate a Kokoro take and place it. Choose Tutorial, click the visual target and select the narration line. Open Word timing, select a word, choose Align to word and save the cue. Double-click the bar to adjust it later.
+
+Try this with a connected agent after closing dialogs.
+
+“Inspect my timeline. Use narration_words if timing is missing. Propose a Tutorial pointer at X 50%, Y 93% when the first narration says scissors the second time. Lead the word by 0.10 seconds and keep it linked. Let me review the result.”
+
+Replace the coordinates and phrase for your recording. The agent can request sample frames to help locate a button. Review the target and timing before approving. Inspect shares the count and existing cue settings, including linked phrases. Sharing a full timed transcript needs separate approval. Project files contain locally stored words. Treat them as you would the recording.
+
+Optional English recording analysis
+
+Install faster-whisper in a local Python environment. While online, run python -c "from faster_whisper import WhisperModel; WhisperModel('small.en', device='cpu', compute_type='int8')" once in that environment to cache the model. In Narration → Voice setup select that Python executable, or leave blank for system Python. Analysis runs offline on CPU. No API key is required. Recognition can miss words or punctuation. Select the recognised wording, adjust by ear or use manual timing. Reanalyse after replacing audio outside Editroom.
+
+Linked projects use format 8. Save a copy before editing older projects."""
+PAGES['Narration Studio']+='\n\nNew Kokoro takes include word times. See Spoken word timing to align tutorial pointers or analyse recordings.'
+PAGES[list(PAGES)[11]]+='\n\nUse narration_words and arrange_media to propose linked tutorial clicks. See Spoken word timing for permissions and an example.'
 NAMES=list(PAGES)
 TIPS={
-    'Tutorial':(NAMES.index('Tutorial pointers'),'Animate a pointer and highlight a click in your video.'),
+    'Tutorial':(NAMES.index('Tutorial pointers'),'Animate a pointer and align its click to a spoken word.'),
     'Add B-roll':(NAMES.index('B-roll cutaways'),'Show the selected video over the main picture at the playhead. Its sound starts muted.'),
     'Tracks':(NAMES.index('Photos, music and overlays'),'Adjust photos, overlays, music and effects.'),
     'Add image overlay':(NAMES.index('Photos, music and overlays'),'Place a picture over the sequence.'),

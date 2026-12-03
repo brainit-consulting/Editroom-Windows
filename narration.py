@@ -10,7 +10,7 @@ CONFIG=Path(os.environ['LOCALAPPDATA'])/'Editroom'/'speech.json'
 PS=['powershell.exe','-NoProfile','-NonInteractive','-File',str(BASE/'windows_voice.ps1')]
 
 def config():
-    defaults=dict(python='',packages='',folder=str(Path.home()/'Music'/'Editroom Narration'))
+    defaults=dict(whisper_python='',python='',packages='',folder=str(Path.home()/'Music'/'Editroom Narration'))
     if CONFIG.exists():defaults.update(json.loads(CONFIG.read_text(encoding='utf-8-sig')))
     return defaults
 
@@ -73,8 +73,10 @@ def generate(text,voice,speed,settings=None):
         job.write_text(json.dumps(dict(text=text,voice=name,speed=speed,output=str(wav),packages=cfg.get('packages',''))),encoding='utf-8')
         execute(args+[str(job)])
         length=duration(wav)
+        side=wav.with_suffix('.words.json')
+        words=json.loads(side.read_text(encoding='utf8')) if side.exists() else []
         wav.rename(output)
-    return dict(path=str(output),duration=length,text=text,voice=voice,speed=speed)
+    return dict(path=str(output),duration=length,text=text,voice=voice,speed=speed,words=words)
 
 def validate(item):
     for key,low,high in [('at',0,86400),('gain',0,4),('bed',0,1),('duration',.001,86400)]:
@@ -166,7 +168,7 @@ class Studio:
         w.transient(self.window)
         w.grab_set()
         fields={}
-        for key,title in [('folder','Folder for generated WAV files'),('python','Optional Kokoro Python executable'),('packages','Optional alternate site-packages folder')]:
+        for key,title in [('folder','Folder for generated WAV files'),('python','Optional Kokoro Python executable'),('packages','Optional alternate site-packages folder'),('whisper_python','Optional Faster Whisper Python (blank uses system Python)')]:
             ttk.Label(w,text=title).pack(anchor='w',padx=12,pady=4)
             bar=ttk.Frame(w)
             bar.pack(fill='x',padx=12)
@@ -174,7 +176,7 @@ class Studio:
             fields[key]=value
             ttk.Entry(bar,textvariable=value,width=60).pack(side='left',fill='x',expand=True)
             def browse(k=key,v=value):
-                choice=(fd.askopenfilename if k=='python' else fd.askdirectory)(parent=w)
+                choice=(fd.askopenfilename if k in ('python','whisper_python') else fd.askdirectory)(parent=w)
                 if choice:v.set(choice)
             ttk.Button(bar,text='Browse',command=browse).pack(side='right')
         def save():
@@ -366,7 +368,9 @@ class Studio:
         length=sum(row['end']-row['start'] for row in self.rows)
         if c['at']>=length:raise ValueError('Choose a start inside the video sequence')
         if c['at']+c['duration']>length and not mb.askyesno('Narration extends past the video','Playback and export will stop at the video end. Keep this placement?',parent=self.window):return
-        if replace:self.voices[self.selected()]=c
+        if replace:
+            c['take_id']=self.voices[self.selected()].get('take_id') or uuid.uuid4().hex
+            self.voices[self.selected()]=c
         else:self.voices.append(c)
         self.refresh(c['at'])
         self.redraw()

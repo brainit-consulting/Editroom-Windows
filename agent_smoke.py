@@ -15,7 +15,7 @@ async def test():
     async with stdio_client(StdioServerParameters(command=cmd[0],args=cmd[1:],env=dict(os.environ))) as streams:
         async with ClientSession(*streams) as client:
             await client.initialize()
-            assert {t.name for t in (await client.list_tools()).tools}=={'inspect_timeline','edit_timeline','propose_narration','sample_frames','propose_scene_scripts','choose_media','arrange_media'}
+            assert {t.name for t in (await client.list_tools()).tools}=={'inspect_timeline','edit_timeline','propose_narration','sample_frames','propose_scene_scripts','choose_media','arrange_media','narration_words'}
             async def call(name,**kw):
                 result=await client.call_tool(name,kw)
                 assert not result.isError,result

@@ -1,4 +1,4 @@
-import base64,scenes,transitions,tracks,uuid
+import word_timing,base64,scenes,transitions,tracks,uuid
 from tkinter import filedialog as fd
 from copy import deepcopy
 import hashlib,json,os,shutil,subprocess,sys,time
@@ -14,7 +14,7 @@ def describe(rows,voices=(),layers=()):
         item={k:c[k] for k in ('start','end','volume','audio','grade','fade_in','fade_out','transition','motion') if k in c}
         clips.append(dict(item,clip=i,name=Path(c['path']).name,sequence_start=sum(r['end']-r['start'] for r in rows[:i-1])))
     return dict(revision=digest,clips=clips,layers=[dict({k:v for k,v in c.items() if k!="path"},layer=i,name=Path(c["path"]).name) for i,c in enumerate(layers,1)],narration=[
-        {k:c[k] for k in ('at','duration','gain','bed','voice') if k in c} for c in voices])
+        dict({k:c[k] for k in ('at','duration','gain','bed','voice') if k in c},timed_words=len(c.get('words',[]))) for c in voices])
 
 def propose(rows,edits,voices=None):
     if not 1<=len(edits)<=40:raise ValueError('Use 1 to 40 edits')
@@ -119,7 +119,7 @@ def register(client):
 class Agents:
     def __init__(self,root,rows,refresh,status):
         self.root,self.rows,self.refresh,self.status=root,rows,refresh,status
-        self.assets={};self.layers=[]
+        self.assets={};self.layers=[];self.listening=set()
         self.token=self.http=self.timer=None
         self.label=tk.StringVar(value='Agents · Off')
         root.bind('<Destroy>',lambda e:self.stop() if e.widget is root else None,add='+')
@@ -151,6 +151,34 @@ class Agents:
     def handle(self,action,params,deadline):
         current=describe(self.rows,self.voices,self.layers)
         if action=='inspect':return current
+        if action=='words':
+            import queue,threading
+            if params['revision']!=current['revision']:raise ValueError('Inspect the timeline again')
+            n=params['narration']
+            if not 1<=n<=len(self.voices):raise ValueError('Unknown narration take')
+            v=self.voices[n-1];words=v.get('words',[])
+            if words:
+                if not params.get('share'):return dict(timed_words=len(words))
+                if not mb.askyesno('Share narration words?',f'Send the complete transcript and word times of narration {n} to your assistant and its provider? No audio is shared.',parent=self.root):return {'error':'Declined'}
+                if time.time()>deadline or not self.token:raise ValueError('Expired')
+                return dict(words=words)
+            key=v['take_id']
+            if key in self.listening:return dict(status='pending')
+            if not mb.askyesno('Prepare word timing?',f'Analyse narration {n} locally with Faster Whisper and save the transcript in this project? Sharing words requires separate approval.',parent=self.root):return {'error':'Declined'}
+            if time.time()>deadline or not self.token:raise ValueError('Expired')
+            self.listening.add(key);token=self.token;path=v['path'];jobs=queue.Queue()
+            def work():
+                try:jobs.put(word_timing.recognize(path))
+                except Exception as exc:jobs.put(exc)
+            def finish():
+                if jobs.empty():self.root.after(200,finish);return
+                self.listening.discard(key);result=jobs.get()
+                if token!=self.token or not any(t is v for t in self.voices) or v['path']!=path:return
+                if isinstance(result,Exception):
+                    mb.showerror('Word timing','Check Faster Whisper and the cached small.en model in Voice setup. '+str(result)[-350:],parent=self.root);return
+                v['words']=result;self.refresh();self.status.set('Word timing ready. Save the project to keep it.')
+            threading.Thread(target=work,daemon=True).start();self.root.after(200,finish)
+            return dict(status='pending')
         if action=='choose_media':
             if not mb.askyesno('Choose media for assistant','Choose files to share by name, type and duration with your assistant? Its provider may receive this information. No paths or file contents are sent. You review placements separately.',parent=self.root):return {'error':'Declined'}
             paths=fd.askopenfilenames(parent=self.root,title='Choose media for this agent session')
@@ -191,10 +219,27 @@ class Agents:
                     rows.append(c)
                 else:
                     base=layers[n-1].copy() if n else dict(at=0)
+                    timing={k:op.pop(k) for k in ('narration','phrase','occurrence','nudge','follow') if k in op}
+                    if timing and kind!='Tutorial':raise ValueError('Word timing requires a Tutorial cue.')
+                    if 'at' in op:base.pop('binding',None)
                     c=tracks.make(**dict(base,**op,path=path,kind=kind))
+                    if timing:
+                        index=timing.get('narration',0)
+                        if 'at' in op or not 1<=index<=len(self.voices) or not timing.get('phrase'):
+                            raise ValueError('Supply narration and phrase instead of at.')
+                        v=self.voices[index-1]
+                        binding=word_timing.link(v,timing['phrase'],timing.get('occurrence'),timing.get('nudge',0))
+                        word_timing.align(c,v,binding,fit=True)
+                        if not timing.get('follow',True):c.pop('binding')
+                    elif c.get('binding'):
+                        issues=word_timing.sync([c],self.voices)
+                        if issues:raise ValueError(issues[0])
                     if n:layers[n-1]=c
                     else:layers.append(c)
                 review.append(dict(action='Replace layer' if n else 'Add '+kind,clip=n or (len(rows) if kind=="Picture" else len(layers)),**c))
+            for c in layers:
+                if c['kind']=='Tutorial' and c['at']+c['duration']>tracks.length(rows)+.00001:
+                    raise ValueError('Keep tutorial cues inside the movie. Shorten duration if needed.')
             if not approve(self.root,review):return {'error':'Declined'}
             if time.time()>deadline or current!=describe(self.rows,self.voices,self.layers) or not self.token:raise ValueError('Expired or changed. Inspect again.')
             self.rows[:]=rows;self.layers[:]=layers;self.refresh()

@@ -2,6 +2,7 @@ import controls,media_shelf,action_icons
 import scenes,transitions,tracks,updates
 import narration
 from copy import deepcopy
+import word_timing
 import tutorial
 import helpguide, agents_ui
 import tkinter as t, json, subprocess as sp, os, tempfile, threading, queue
@@ -62,7 +63,7 @@ def render(rows,out,size="1920:1080",fps='30',quality='High',voices=(),layers=()
         layers=[dict(c,duration=min(c['duration'],end-c['at'])) if c['kind']=='B-roll' else c
                 for c in layers if c['kind']!='B-roll' or c['at']<=end-.001]
         limit=['-t',str(end)]
-    issues=scenes.sync(rows,voices)
+    issues=scenes.sync(rows,voices)+word_timing.sync(layers,voices)
     if issues:raise ValueError(' '.join(issues))
     if fps not in RATES or quality not in QUALITY:
         raise ValueError('Unsupported export settings')
@@ -148,7 +149,7 @@ def main(recovery_dir=None):
     def state():
         return deepcopy([rows,voices,layers])
     def document():
-        if layers or any(tracks.image(c["path"]) for c in rows):return dict(format=7 if any(v['kind']==tutorial.KIND for v in layers) else 6 if any(v["kind"]=="B-roll" for v in layers) else 4,clips=rows,narration=voices,layers=layers)
+        if layers or any(tracks.image(c["path"]) for c in rows):return dict(format=8 if any(v.get("binding") for v in layers) else 7 if any(v['kind']==tutorial.KIND for v in layers) else 6 if any(v["kind"]=="B-roll" for v in layers) else 4,clips=rows,narration=voices,layers=layers)
         advanced=any(v.get('anchor') for v in voices) or any(c.get('transition') for c in rows)
         return dict(format=3 if advanced else 2,clips=rows,narration=voices) if voices or advanced else rows
     events=queue.Queue()
@@ -464,7 +465,8 @@ def main(recovery_dir=None):
     box.bind('<<ListboxSelect>>',select)
     def refresh(i=0):
         scenes.identify(rows)
-        issues=scenes.sync(rows,voices)
+        word_timing.identify(voices)
+        issues=scenes.sync(rows,voices)+word_timing.sync(layers,voices)
         if issues:status.set(issues[0])
         draw_voice()
         bands.draw()
@@ -539,7 +541,7 @@ def main(recovery_dir=None):
                 extra=[]
                 audio=[]
                 if isinstance(data,dict):
-                    if data.get('format') not in (2,3,4,5,6,7):raise ValueError('Unsupported project version')
+                    if data.get('format') not in (2,3,4,5,6,7,8):raise ValueError('Unsupported project version')
                     extra=data.get('layers',[])
                     audio=data['narration']
                     data=data['clips']
@@ -746,14 +748,18 @@ def main(recovery_dir=None):
                 if at<length:return frame_bytes(clip,clip['start']+at,grade_filter(clip),'576:324',active)
                 at-=length
             raise ValueError('Move the pointer inside the movie.')
+        takes=deepcopy(voices)
         def commit(c):
+            issues=word_timing.sync([c],takes)
+            if issues:raise ValueError(issues[0])
             if c['at']+c['duration']>total+.00001:raise ValueError('End the cue inside the movie.')
             for j,v in enumerate(layers):
                 if j!=i and v['kind']==tutorial.KIND and min(c['zoom'],v['zoom'])>1 and max(c['at'],v['at'])<min(c['at']+c['duration'],v['at']+v['duration']):raise ValueError('Separate overlapping zooms.')
+            voices[:]=takes
             if i is None:layers.append(c)
             else:layers[i]=c
             refresh_voice(c['at'])
-        tutorial.dialog(root,initial,frame,voices,commit,helpguide.PAGES['Tutorial pointers'])
+        tutorial.dialog(root,initial,frame,takes,commit,helpguide.PAGES['Tutorial pointers'])
     def edit_tracks(initial=None):
         if initial is not None and layers[initial]['kind']==tutorial.KIND:return edit_cue(initial)
         tracks.dialog(root,rows,layers,selected,refresh_tracks,position,initial,edit_cue)

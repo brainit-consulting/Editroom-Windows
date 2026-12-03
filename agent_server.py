@@ -65,6 +65,11 @@ def propose_scene_scripts(revision:str,lines:list[Line])->dict:
 
 class Placement(BaseModel):
     kind:Literal['Picture','B-roll','Overlay','Music','Effects','Tutorial']
+    narration:int|None=Field(None,ge=1)
+    phrase:str|None=Field(None,min_length=1,max_length=160)
+    occurrence:int|None=Field(None,ge=1)
+    nudge:float|None=None
+    follow:bool|None=None
     asset:str|None=None
     layer:int|None=Field(None,ge=1)
     at:float|None=Field(None,ge=0)
@@ -106,8 +111,13 @@ def choose_media()->dict:
 
 @server.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=True,openWorldHint=False))
 def arrange_media(revision:str,items:list[Placement])->dict:
-    """Propose up to 40 placements for one approval and undo. Use choose_media asset IDs. Picture appends a video (trim, duration) or photo (duration, motion Still/Zoom in/Zoom out/Pan left/Pan right). Use edit_timeline for ordering and transitions. Other kinds use at in movie seconds (defaults to zero for new layers). B-roll places video over the main sequence without moving it. Use trim, duration, framing, width/x/y percentages, opacity and gain (default muted). Auto frames B-roll below 100 percent width in cyan. Set border On or Off, border_color #RRGGBB, thickness and radius as percentages of the shorter side. Image overlays stay above it. Overlay takes image, duration, width/x/y percentages and opacity 0–1. Music and Effects take audio, trim, duration, gain, fade_in/out seconds and duck during narration. Tutorial needs no asset. Set at and duration in seconds, target x/y and start_x/start_y in percent from top left, travel and click_at in seconds from cue start, width/height in percent, zoom 1–3, dim 0–80, size 40–250, tint #RRGGBB, pointer/ripple/highlight switches and label up to 36 characters. Supply layer number to adjust an existing layer in place. Inspect again before proposing scripts."""
+    """Propose up to 40 placements for one approval and undo. Use choose_media asset IDs. Picture appends a video (trim, duration) or photo (duration, motion Still/Zoom in/Zoom out/Pan left/Pan right). Use edit_timeline for ordering and transitions. Other kinds use at in movie seconds (defaults to zero for new layers). B-roll places video over the main sequence without moving it. Use trim, duration, framing, width/x/y percentages, opacity and gain (default muted). Auto frames B-roll below 100 percent width in cyan. Set border On or Off, border_color #RRGGBB, thickness and radius as percentages of the shorter side. Image overlays stay above it. Overlay takes image, duration, width/x/y percentages and opacity 0–1. Music and Effects take audio, trim, duration, gain, fade_in/out seconds and duck during narration. Tutorial needs no asset. For automatic timing use narration (one-based take), phrase, occurrence (one-based for repeats), nudge (signed seconds) and follow (default true) instead of at. The ripple lands on the first word. Inspect timed_words count first. If zero call narration_words to prepare timing. Explicit at detaches an existing link. Reinspect after edits. Set at and duration in seconds, target x/y and start_x/start_y in percent from top left, travel and click_at in seconds from cue start, width/height in percent, zoom 1–3, dim 0–80, size 40–250, tint #RRGGBB, pointer/ripple/highlight switches and label up to 36 characters. Supply layer number to adjust an existing layer in place. Inspect again before proposing scripts."""
     return bridge.request('arrange',revision=revision,items=[x.model_dump(exclude_none=True) for x in items])
+
+@server.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,openWorldHint=False))
+def narration_words(revision:str,narration:int,share:bool=False)->dict:
+    """Prepare word timing for a one-based narration take. Missing times require approval for local offline analysis. If pending, wait then inspect_timeline for a fresh revision and retry. By default returns only a count. Request share=true only if you need the transcript and word offsets, which require separate approval. Use arrange_media Tutorial with narration and phrase to place a click."""
+    return bridge.request('words',revision=revision,narration=narration,share=share)
 
 if __name__=='__main__':
     if '--http' in sys.argv:
