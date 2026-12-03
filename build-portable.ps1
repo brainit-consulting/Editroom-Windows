@@ -5,7 +5,7 @@ if (Test-Path "$Output\Editroom") { throw "Choose a fresh output directory to pr
 New-Item -ItemType Directory -Force -Path $Output | Out-Null
 & $Python "$PSScriptRoot\version_resource.py" "$Output\version.txt"
 if ($LASTEXITCODE) { throw "Version generation failed" }
-& $Python -m PyInstaller --version-file "$Output\version.txt" --add-data "$PSScriptRoot\kokoro_worker.py;." --add-data "$PSScriptRoot\windows_voice.ps1;." --add-data "$PSScriptRoot\VERSION;." --add-data "$PSScriptRoot\guide;guide" --windowed --onedir --name Editroom --distpath $Output --workpath "$Output\work" --specpath $Output "$PSScriptRoot\desktop.py"
+& $Python -m PyInstaller --collect-all tkinterdnd2 --copy-metadata tkinterdnd2 --version-file "$Output\version.txt" --add-data "$PSScriptRoot\kokoro_worker.py;." --add-data "$PSScriptRoot\windows_voice.ps1;." --add-data "$PSScriptRoot\VERSION;." --add-data "$PSScriptRoot\guide;guide" --windowed --onedir --name Editroom --distpath $Output --workpath "$Output\work" --specpath $Output "$PSScriptRoot\desktop.py"
 if ($LASTEXITCODE) { throw "Packaging failed" }
 & $Python -m PyInstaller --console --onedir --name EditroomAgent --copy-metadata mcp --hidden-import uvicorn.logging --version-file "$Output\version.txt" --distpath "$Output\adapter" --workpath "$Output\work" --specpath $Output "$PSScriptRoot\agent_server.py"
 if ($LASTEXITCODE) { throw "MCP packaging failed" }
@@ -13,6 +13,8 @@ Copy-Item "$Output\adapter\EditroomAgent" "$Output\Editroom\agent" -Recurse
 Copy-Item "$PSScriptRoot\LICENSE" ,"$PSScriptRoot\README.md" "$Output\Editroom"
 $check = Start-Process "$Output\Editroom\Editroom.exe" -ArgumentList "--check" -WindowStyle Hidden -Wait -PassThru
 if ($check.ExitCode) { throw "Packaged Tk and media check failed" }
+$media = Start-Process "$Output\Editroom\Editroom.exe" -ArgumentList "--check-media" -WindowStyle Hidden -Wait -PassThru
+if ($media.ExitCode) { throw "Packaged media shelf check failed" }
 $guide = Start-Process "$Output\Editroom\Editroom.exe" -ArgumentList "--check-help" -WindowStyle Hidden -Wait -PassThru
 if ($guide.ExitCode) { throw "Packaged offline guide check failed" }
 $speech = Start-Process "$Output\Editroom\Editroom.exe" -ArgumentList "--check-narration" -WindowStyle Hidden -Wait -PassThru

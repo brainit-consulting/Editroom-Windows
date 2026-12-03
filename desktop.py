@@ -25,7 +25,10 @@ if __name__ == '__main__':
         missing = [name for name in ('ffmpeg', 'ffprobe', 'ffplay') if not shutil.which(name)]
         if missing:
             raise RuntimeError('Install FFmpeg and add its bin folder to PATH. Missing ' + ', '.join(missing))
-        if '--check-narration' in sys.argv:
+        if '--check-media' in sys.argv:
+            import media_smoke
+            media_smoke.check()
+        elif '--check-narration' in sys.argv:
             import narration_smoke
             narration_smoke.check('--kokoro' in sys.argv)
         elif '--check-help' in sys.argv:

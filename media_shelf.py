@@ -1,0 +1,240 @@
+"""Local media shelf. Only explicit timeline placements enter the project or MCP."""
+import configparser, json, os, queue, subprocess, threading
+from pathlib import Path
+import tkinter as tk
+from tkinter import ttk, filedialog as fd
+
+VIDEO={'.mp4','.mkv','.mov','.webm','.avi','.flv','.m4v','.ts','.mts','.m2ts','.wmv','.mpg','.mpeg'}
+BG='#171923'
+
+def ini(path):
+    cfg=configparser.ConfigParser(interpolation=None,strict=False)
+    try:cfg.read(path,encoding='utf-8-sig')
+    except (configparser.Error,UnicodeError):return configparser.ConfigParser()
+    return cfg
+
+def detect(base):
+    profiles=base/'basic/profiles'
+    for name in ('user.ini','global.ini'):
+        active=ini(base/name).get('Basic','ProfileDir',fallback='')
+        if active and (profiles/active/'basic.ini').is_file():break
+    else:
+        choices=list(profiles.glob('*/basic.ini'))
+        if len(choices)!=1:return None
+        active=choices[0].parent.name
+    cfg=ini(profiles/active/'basic.ini')
+    advanced=cfg.get('Output','Mode',fallback='Simple').lower()=='advanced'
+    key='FFFilePath' if cfg.get('AdvOut','RecType',fallback='').lower()=='ffmpeg' else 'RecFilePath'
+    raw=cfg.get('AdvOut',key,fallback='') if advanced else cfg.get('SimpleOutput','FilePath',fallback='')
+    return Path(os.path.expandvars(raw)) if raw else None
+
+class Shelf:
+    def __init__(self,root,status):
+        self.root=root
+        self.status=status
+        self.file=Path(os.environ.get('EDITROOM_MEDIA_HOME',Path(os.environ['LOCALAPPDATA'])/'Editroom'))/'media.json'
+        try:data=json.loads(self.file.read_text(encoding='utf8'))
+        except (OSError,ValueError):data={}
+        self.paths=[Path(p) for p in data.get('files',[])]
+        self.override=data.get('folder','')
+        self.obs=False
+        self.sequence=[]
+        self.images={}
+        self.pending=set()
+        self.results=queue.Queue()
+        self.drag=None
+        self.panel=p=tk.Frame(root,bg=BG,width=266)
+        p.pack(side='left',fill='y',padx=(6,0),pady=6)
+        p.pack_propagate(False)
+        def label(text,size=10):
+            w=tk.Label(p,text=text,bg=BG,fg='#dce4f6',wraplength=244,justify='left',anchor='w',font=('Segoe UI',size))
+            w.pack(fill='x',padx=12,pady=5)
+            return w
+        label('My media',16)
+        self.importer=tk.Button(p,text='Import media',bg='#98e4d3',command=lambda:self.collect(fd.askopenfilenames(title='Add to My media')))
+        self.importer.pack(fill='x',padx=10)
+        self.hint=label('Drop video files here from Explorer')
+        tabs=tk.Frame(p,bg=BG)
+        tabs.pack(fill='x',padx=10)
+        for title,cmd in [('Library',lambda:self.show(False)),('OBS recordings',lambda:self.show(True))]:
+            tk.Button(tabs,text=title,command=cmd).pack(side='left',expand=True,fill='x')
+        self.info=label('')
+        self.options=tk.Frame(p,bg=BG)
+        for title,cmd in [('Folder…',self.choose),('Auto',lambda:self.folder('')),('Refresh',lambda:self.show(True))]:
+            tk.Button(self.options,text=title,command=cmd).pack(side='left')
+        self.query=tk.StringVar()
+        self.search=tk.Entry(p,textvariable=self.query)
+        self.search.pack(fill='x',padx=12,pady=5)
+        self.query.trace_add('write',lambda *_:self.populate())
+        tk.Button(p,text='+ Add to timeline',command=self.append,bg='#98e4d3').pack(side='bottom',fill='x',padx=10,pady=8)
+        self.action=tk.Button(p,command=self.manage)
+        self.action.pack(side='bottom',fill='x',padx=10)
+        label('Drag to the timeline or double-click')
+        style=ttk.Style(root)
+        style.layout('Media.Treeview',[('Treeview.treearea',{'sticky':'nswe'})])
+        style.configure('Media.Treeview',rowheight=68,background=BG,fieldbackground=BG,foreground='white',borderwidth=0)
+        style.map('Media.Treeview',background=[('selected','#315979')],foreground=[('selected','white')])
+        scroll=ttk.Scrollbar(p)
+        scroll.pack(side='right',fill='y')
+        self.tree=w=ttk.Treeview(p,show='tree',style='Media.Treeview',selectmode='extended',yscrollcommand=scroll.set)
+        w.column('#0',width=225,minwidth=50)
+        scroll.configure(command=w.yview)
+        w.pack(fill='both',expand=True,padx=(5,0))
+        w.bind('<Double-1>',lambda _:self.append())
+        w.bind('<Return>',lambda _:self.append())
+        w.bind('<ButtonPress-1>',lambda e:setattr(self,'drag',(e.x_root,e.y_root) if w.identify_row(e.y) else None))
+        w.bind('<B1-Motion>',self.motion)
+        w.bind('<ButtonRelease-1>',self.release)
+        w.bind('<<TreeviewSelect>>',lambda _:status.set(str(self.selected()[0])) if self.selected() else None)
+        self.show(False)
+        self.tick()
+
+    def save(self):
+        self.file.parent.mkdir(parents=True,exist_ok=True)
+        tmp=self.file.with_suffix('.tmp')
+        tmp.write_text(json.dumps(dict(folder=self.override,files=list(map(str,self.paths)))),encoding='utf8')
+        tmp.replace(self.file)
+
+    def choose(self):
+        path=fd.askdirectory(title='Recording folder for Editroom',initialdir=str(self.base) if self.base.is_dir() else None)
+        if path:self.folder(path)
+
+    def folder(self,path):
+        self.images={k:v for k,v in self.images.items() if v}
+        self.override=path
+        self.save()
+        self.show(True)
+
+    def show(self,obs):
+        self.obs=obs
+        self.options.pack_forget()
+        if obs:
+            self.images={k:v for k,v in self.images.items() if v}
+            self.options.pack(before=self.search,padx=10)
+            found=detect(Path(os.environ['APPDATA'])/'obs-studio') if not self.override else None
+            self.base=Path(self.override) if self.override else found or Path.home()/'Videos'
+            kind='Custom' if self.override else 'OBS' if found else 'Videos fallback'
+            title=f'{kind} · {self.base}'
+            try:
+                self.items=sorted((p for p in self.base.iterdir() if p.suffix.lower() in VIDEO and p.is_file()),key=lambda p:p.stat().st_mtime,reverse=True)
+            except OSError:
+                self.items=[]
+                title+=' (unavailable, choose Folder)'
+            self.action.configure(text='Keep in library')
+        else:
+            self.items=self.paths
+            title='Local library · shared across projects'
+            self.action.configure(text='Remove from library')
+        self.info.configure(text=title+'\nFilter by filename')
+        self.query.set('')
+
+    def populate(self):
+        self.tree.delete(*self.tree.get_children())
+        self.visible=[p for p in self.items if self.query.get().casefold() in p.name.casefold()]
+        for i,p in enumerate(self.visible):
+            name=p.name
+            self.tree.insert('','end',iid=str(i),text=name if len(name)<=15 else name[:6]+'…'+name[-10:],image=self.images.get(p,''))
+        if not self.visible:self.status.set('No matching videos. Import media, change the filter or choose an OBS folder.')
+
+    def selected(self):return [self.visible[int(i)] for i in self.tree.selection()]
+
+    def collect(self,files):
+        valid=[Path(p).absolute() for p in files if Path(p).suffix.lower() in VIDEO and Path(p).is_file()]
+        if not files:return
+        self.paths=list(dict.fromkeys(valid+self.paths))
+        self.save()
+        self.show(False)
+        self.tree.selection_set([str(self.paths.index(p)) for p in valid])
+        self.status.set(f'{len(valid)} video files selected · {len(files)-len(valid)} skipped. Drag to the timeline to edit.')
+
+    def manage(self):
+        picked=self.selected()
+        if self.obs:self.collect(picked)
+        else:
+            self.paths=[p for p in self.paths if p not in picked]
+            self.save()
+            self.show(False)
+
+    def append(self):
+        if self.selected():self.insert(self.selected(),None)
+        else:self.status.set('Select a video first.')
+
+    def connect(self,timeline,box,insert,boundary):
+        self.line,self.box,self.insert,self.boundary=timeline,box,insert,boundary
+        try:
+            from tkinterdnd2 import TkinterDnD,DND_FILES
+            TkinterDnD._require(self.root)
+        except (ImportError,RuntimeError,tk.TclError):
+            self.hint.configure(text='Use Import media to browse files')
+            return
+        def drop(e):
+            files=self.root.tk.splitlist(e.data)
+            if e.widget in (timeline,box):
+                self.insert(list(map(Path,files)),self.location(e.x_root,e.y_root))
+            else:self.collect(files)
+            return 'copy'
+        for w in (self.panel,self.tree,self.hint,self.importer,timeline,box):
+            w.drop_target_register(DND_FILES)
+            w.dnd_bind('<<Drop>>',drop)
+        self.native=True
+
+    def location(self,x,y):
+        # A Windows mouse grab can report the source widget during a drag.
+        w=next((v for v in (self.line,self.box) if v.winfo_ismapped()
+                and 0<=x-v.winfo_rootx()<v.winfo_width()
+                and 0<=y-v.winfo_rooty()<v.winfo_height()),None)
+        if w is self.line:return self.boundary(x-w.winfo_rootx())
+        if w is self.box:
+            local=y-w.winfo_rooty()
+            i=w.nearest(local)
+            b=w.bbox(i) if w.size() else None
+            return i+int(local>b[1]+b[3]/2) if b else 0
+        return None
+
+    def motion(self,e):
+        if not self.drag:return
+        self.line.delete('drop')
+        i=self.location(e.x_root,e.y_root)
+        self.tree.configure(cursor='plus' if i is not None else 'hand2')
+        if i is not None:
+            x=self.boundary(None,i)
+            self.line.create_line(x,0,x,70,width=5,fill='#b4ffcd',tags='drop')
+            self.status.set(f'Release to insert at position {i+1}')
+
+        return 'break'
+
+    def release(self,e):
+        self.line.delete('drop')
+        self.tree.configure(cursor='')
+        i=self.location(e.x_root,e.y_root)
+        if self.drag and i is not None:self.insert(self.selected(),i)
+        self.drag=None
+
+    def thumbnail(self,p):
+        try:
+            data=subprocess.check_output(['ffmpeg','-v','error','-i',str(p),'-frames:v','1','-vf','scale=96:54:force_original_aspect_ratio=decrease,pad=96:54:(ow-iw)/2:(oh-ih)/2','-f','image2pipe','-c:v','png','-'],stderr=subprocess.DEVNULL,creationflags=subprocess.CREATE_NO_WINDOW,timeout=10)
+        except (OSError,subprocess.SubprocessError):data=None
+        self.results.put((p,data))
+
+    def tick(self):
+        if not self.results.empty():
+            p,data=self.results.get()
+            self.pending.discard(p)
+            self.images[p]=tk.PhotoImage(data=data,format='png') if data else ''
+            if p in self.sequence:self.redraw()
+            if p in self.visible:self.tree.item(str(self.visible.index(p)),image=self.images[p])
+        if not self.pending:
+            for y in range(4,self.tree.winfo_height(),32):
+                i=self.tree.identify_row(y)
+                if i and self.visible[int(i)] not in self.images:
+                    p=self.visible[int(i)]
+                    self.pending.add(p)
+                    threading.Thread(target=self.thumbnail,args=(p,),daemon=True).start()
+                    break
+        if not self.pending:
+            for p in self.sequence:
+                if p not in self.images:
+                    self.pending.add(p)
+                    threading.Thread(target=self.thumbnail,args=(p,),daemon=True).start()
+                    break
+        self.root.after(150,self.tick)

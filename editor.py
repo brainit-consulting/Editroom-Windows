@@ -1,4 +1,4 @@
-import controls
+import controls,media_shelf
 import scenes,transitions
 import narration
 from copy import deepcopy
@@ -6,7 +6,7 @@ import helpguide, agents_ui
 import tkinter as t, json, subprocess as sp, os, tempfile, threading, queue
 from tkinter import filedialog as fd, messagebox as mb
 from pathlib import Path
-import sys, uuid
+import sys, uuid, time
 
 WORKSPACE = Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
 from fractions import Fraction
@@ -93,7 +93,14 @@ def write_project(destination,rows):
             f.write(json.dumps(rows,indent=2).encode())
             f.flush()
             os.fsync(f.fileno())
-        temporary.replace(destination)
+        # Windows may briefly hold a newly written recovery file open.
+        for delay in (0,.025,.05,.1,.2,.4):
+            if delay:time.sleep(delay)
+            try:
+                temporary.replace(destination)
+                break
+            except PermissionError:
+                if delay==.4:raise
     finally:
         if temporary:
             temporary.unlink(missing_ok=True)
@@ -141,11 +148,20 @@ def main(recovery_dir=None):
     root.report_callback_exception=error
     def bar():
         f=t.Frame(root,bg='#192028')
-        f.pack(fill='x',padx=14,pady=9)
+        f.pack(fill='x',padx=14,pady=4)
         return f
+    root.minsize(1120,710)
+    shelf=media_shelf.Shelf(root,status)
+    root.shelf=shelf
     top=bar()
+    stage=t.Frame(root,bg='#202430',height=282)
+    stage.pack(fill='x',padx=16)
+    stage.pack_propagate(False)
+    tools=t.Frame(root,bg='#171923')
+    tools.pack(in_=stage,side='right',fill='y')
+    t.Label(tools,text='Editing tools',bg='#171923',fg='white').pack(pady=4)
     monitor=t.Label(root,bg='#101820',fg='white',text='Select a clip to inspect its frames')
-    monitor.pack()
+    monitor.pack(in_=stage,fill='both',expand=True)
     frames=queue.Queue()
     pending=[None]
     busy=[False]
@@ -162,11 +178,12 @@ def main(recovery_dir=None):
         except ValueError:
             return
         if c['start']<=position<c['end']:
-            pending[0]=(generation[0],c['path'],position,grade_filter(c))
-    def decode(token,path,position,grade):
+            units=max(12,min(64,(monitor.winfo_height()-4)//9,(monitor.winfo_width()-4)//16))
+            pending[0]=(generation[0],c['path'],position,grade_filter(c),f'{16*units}:{9*units}')
+    def decode(token,path,position,grade,size):
         try:
             data=run(['ffmpeg','-v','error','-ss',str(position),'-i',path,'-map','0:v:0','-frames:v','1',
-                      '-vf',grade+',scale=384:216:force_original_aspect_ratio=decrease,pad=384:216:(ow-iw)/2:(oh-ih)/2',
+                      '-vf',grade+f',scale={size}:force_original_aspect_ratio=decrease,pad={size}:(ow-iw)/2:(oh-ih)/2',
                       '-threads','1','-f','image2pipe','-c:v','png','pipe:1'])
         except (OSError,sp.CalledProcessError):
             data=None
@@ -187,7 +204,7 @@ def main(recovery_dir=None):
             threading.Thread(target=decode,args=pending[0],daemon=True).start()
             pending[0]=None
     pump()
-    box=t.Listbox(root,bg='#263342',fg='white',selectbackground='#126f78',exportselection=False)
+    box=t.Listbox(root,height=3,bg='#263342',fg='white',selectbackground='#126f78',exportselection=False)
     box.pack(fill='both',expand=True,padx=16)
     timeline=t.Canvas(root,cursor='hand2',height=70,bg='#101820',highlightthickness=0)
     timeline.pack(fill='x',padx=16)
@@ -199,10 +216,19 @@ def main(recovery_dir=None):
         timeline.delete('all')
         total=sum(c['end']-c['start'] for c in rows)
         x=0
+        shelf.sequence=[Path(c['path']) for c in rows]
+        if not rows:timeline.create_text(20,34,anchor='w',fill='#bcd1e6',text='＋   Drop video here to start your timeline')
         for i,c in enumerate(rows):
             w=timeline.winfo_width()*(c['end']-c['start'])/total
             timeline.create_rectangle(x,5,x+w,62,fill='#168486' if i in box.curselection() else '#395575')
             if w>54:timeline.create_text(x+6,30,anchor='w',fill='white',text=f"{i+1}   {c['end']-c['start']:.2f}s" if w>110 else str(i+1))
+            thumb=shelf.images.get(Path(c['path']))
+            if thumb and w>220:
+                timeline.create_image(x+w-3,34,anchor='e',image=thumb)
+            if w>350:
+                name=Path(c['path']).name
+                limit=int((w-215)/11)
+                timeline.create_text(x+110,30,anchor='w',fill='white',text=name if len(name)<=limit else name[:limit]+'…')
             x+=w
         cursor()
     def cursor():
@@ -358,7 +384,7 @@ def main(recovery_dir=None):
         t.Entry(fields,textvariable=v,width=10).pack(side='left',padx=4)
     values[3].trace_add('write',lambda *_:(request_frame(),cursor()))
     bottom=bar()
-    t.Label(root,textvariable=status,bg='#192028',fg='#86dfda',wraplength=850).pack(pady=8)
+    t.Label(root,textvariable=status,bg='#192028',fg='#86dfda',wraplength=790).pack(pady=2)
     def index():
         if not box.curselection(): raise ValueError('Select a clip first')
         return box.curselection()[0]
@@ -401,6 +427,28 @@ def main(recovery_dir=None):
         for p in fd.askopenfilenames():
             rows.append(clip(p))
             refresh(len(rows)-1)
+    def insert_media(paths,i):
+        if not paths:return
+        clips=[]
+        for path in paths:
+            try:
+                item=clip(str(path.absolute()))
+                if item['end']<=0:raise ValueError('Empty recording')
+                clips.append(item)
+            except (ValueError,KeyError,OSError,sp.CalledProcessError) as exc:
+                mb.showerror('Cannot add video',f'{path.name} could not be read. Finish recording or check the file. No clips were inserted.\n{exc}')
+                return
+        if i is None:i=len(rows)
+        rows[i:i]=clips
+        refresh(i)
+        status.set(f'Inserted {len(clips)} clip(s) at position {i+1}. Undo removes this insertion.')
+    def boundary(x,i=None):
+        edges=[0]
+        for c in rows:edges.append(edges[-1]+c['end']-c['start'])
+        width=timeline.winfo_width()
+        pixels=[max(2,min(width-2,width*v/(edges[-1] or 1))) for v in edges]
+        return pixels[i] if i is not None else min(range(len(edges)),key=lambda j:abs(pixels[j]-x))
+    shelf.connect(timeline,box,insert_media,boundary)
     def project(save,recover=False):
         nonlocal recovery
         if save:
@@ -553,9 +601,13 @@ def main(recovery_dir=None):
             if play:os.startfile(msg)
     def button(f,label,fn):
         control=t.Button(f,text=label,command=fn,bg='#ddedea',relief='flat')
-        control.pack(side='left',padx=4)
+        if f is tools:control.pack(fill='x',padx=8,pady=2)
+        else:control.pack(side='left',padx=4)
         guide.hint(control,label)
     guide=helpguide.Guide(root,practice)
+    for w in (shelf.importer,shelf.action,shelf.search,*shelf.panel.winfo_children(),*shelf.options.winfo_children()):
+        if isinstance(w,(t.Button,t.Entry)):guide.hint(w,'Import media')
+    guide.hint(shelf.tree,'Import media')
     guide.hint(box,'Clips')
     guide.hint(timeline,'Timeline')
     for label,entry in zip(*[iter(fields.winfo_children())]*2):
@@ -601,16 +653,16 @@ def main(recovery_dir=None):
     def scripts(proposal=None):
         scenes.dialog(root,rows,voices,refresh_voice,helpguide.PAGES['Scene scripts'],proposal)
     agents.scripts=scripts
-    button(top,'Scripts',scripts)
-    button(top,'Narration',studio.open)
+    button(tools,'Scripts',scripts)
+    button(tools,'Narration',studio.open)
     agents.guide=guide
     agent_button=t.Button(top,textvariable=agents.label,command=agents.panel,bg='#98e4d3',relief='flat')
     agent_button.pack(side='right',padx=2)
     guide.hint(agent_button,'Agents')
     button(top,'Help',guide.open)
     button(top,'Import video',add)
-    button(top,'Colour',grade)
-    button(top,'Fades',fade_dialog)
+    button(tools,'Colour',grade)
+    button(tools,'Fades',fade_dialog)
     def preview_cut(i,effect):
         if building[0]:return
         a,b=deepcopy(rows[i:i+2])
@@ -629,7 +681,7 @@ def main(recovery_dir=None):
                 playback.put(('transition',path,0,None))
             except Exception as exc:playback.put(('transition',path,0,str(exc)))
         threading.Thread(target=work).start()
-    button(top,'Transitions',lambda:transitions.dialog(root,rows,index(),refresh,helpguide.PAGES['Transitions'],preview_cut))
+    button(tools,'Transitions',lambda:transitions.dialog(root,rows,index(),refresh,helpguide.PAGES['Transitions'],preview_cut))
     button(top,'Open project',lambda:project(False))
     button(top,'Recover',lambda:project(False,True))
     button(top,'Save as',lambda:project(True))
@@ -655,6 +707,12 @@ def main(recovery_dir=None):
         button(bottom,label,lambda k=label:edit({'Up':-1,'Down':1}.get(k,k)))
     controls.wrap(top)
     controls.wrap(bottom)
+    def resize_stage(event):
+        if event.widget is root:stage.configure(height=max(242,event.height-375))
+    root.bind('<Configure>',resize_stage,add='+')
+    monitor.bind('<Configure>',lambda _:request_frame())
+    shelf.redraw=draw
+    draw()
     poll()
     root.mainloop()
 

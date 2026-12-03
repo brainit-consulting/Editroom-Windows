@@ -23,15 +23,23 @@ PAGES = {
 Keep this guide open beside the editor. Select Editing the timeline to watch a cut being made.""",
 'Find your way around': """Read the numbered picture below
 
-1. The toolbar opens Scripts, Narration, Help, media, project, colour, transition and export controls.
+1. My media holds your library and OBS recordings. Project, agent and export controls are above the preview. Scripts, Narration, Colour, Fades and Transitions are on its right.
 2. The monitor shows the source frame at the selected position.
 3. Each row represents one piece of video. Select a row to edit it.
-4. The timeline shows pieces in playback order. Wider pieces last longer.
+4. The timeline shows pieces in playback order. Wider pieces last longer. Thumbnails identify the source file. Use the monitor to inspect the actual cut.
 5. The fields use seconds measured from the original file. Apply changes before selecting another piece.
 6. The bottom buttons edit or play your selection. Read the status line for render results.""",
 'Importing media': """Bring footage into the sequence
 
-Choose Import video and select one or more files. New clips appear at the end. Try MP4, MOV, MKV or WebM. Actual support depends on the codecs your FFmpeg installation can decode. A file must contain video. Silent clips are supported.
+Drop files from Explorer onto My media or choose Import media. The local library remembers file paths across projects. Remove from library only forgets a shortcut. Select a thumbnail to see its full path. Filter by filename.
+
+Choose OBS recordings to browse the active OBS profile, newest first. If detection fails, check the Videos fallback. Folder… remembers another location for Editroom. Auto resumes detection. Refresh after finishing a recording. Only files directly in the folder appear. Keep in library saves selected shortcuts.
+
+Drag from either list to the lower timeline. The green line marks the nearest cut. Drop on the clip list to insert there, or double-click or choose Add to timeline to append. Explorer files can also go straight onto the timeline. Undo reverses a batch. Only timeline clips enter the movie and become available to connected agents. Use Scripts and Narration after arranging your footage.
+
+For the original direct import shortcut, choose Import video and select one or more files. New clips appear at the end. Try MP4, MOV, MKV or WebM. Actual support depends on the codecs your FFmpeg installation can decode. A file must contain video. Silent clips are supported.
+
+Try the optional City drive practice video below. Save the silent 30-second MP4 from GitHub. Drag it into My media and onto an empty timeline. Set In to 14, Out to 30 and Split at source second to 22. Choose Split. Select the first clip, apply a cross dissolve in Transitions, then use Scripts to narrate both clips. Play sequence to check your edit.
 
 Keep originals in a stable folder. Project files reference the media. Importing, trimming and removing clips leave the originals untouched.""",
 'Editing the timeline': """Choose the part you want to keep
@@ -139,7 +147,7 @@ This version edits one sequential video track and a timed narration track. Playb
 }
 NAMES=list(PAGES)
 TIPS={
-'Scripts':(13,'Write or review timed lines across clips.'),'Transitions':(14,'Choose an effect after this clip.'),'Narration':(12,'Generate speech, import audio and place recordings on the purple track.'),'Agents':(11,'Connect your assistant and control session access.'),'Import video':(2,'Append one or more videos.'),'Colour':(5,'Adjust brightness, contrast and saturation.'),
+'Scripts':(13,'Write or review timed lines across clips.'),'Transitions':(14,'Choose an effect after this clip.'),'Narration':(12,'Generate speech, import audio and place recordings on the purple track.'),'Agents':(11,'Connect your assistant and control session access.'),'Import media':(2,'Browse OBS or drag files here, then drag to the timeline.'),'Import video':(2,'Append one or more videos.'),'Colour':(5,'Adjust brightness, contrast and saturation.'),
 'Fades':(6,'Fade picture and sound together.'),'Recover':(8,'Find an automatic recovery snapshot.'),
 'Open project':(8,'Open a saved JSON sequence.'),'Save as':(8,'Save applied edits as an editable project.'),
 'Render preview':(4,'Render the full sequence using export settings.'),'Export MP4':(7,'Write a new playable movie.'),
@@ -259,6 +267,9 @@ class Guide:
         b.insert('end','\n'+PAGES.get(title,'Try a shorter word or choose Clear.')+'\n')
         if title==NAMES[0]:
             ttk.Button(self.actions,text='Add practice clips to timeline',command=self.practice).pack(pady=8)
+        if title==NAMES[2]:
+            import webbrowser
+            ttk.Button(self.actions,text='Open City drive practice video on GitHub (9 MB)',command=lambda:webbrowser.open('https://raw.githubusercontent.com/brainit-consulting/Editroom-Windows/main/examples/City-drive.mp4')).pack(pady=6)
         pictures={'Narration Studio':'narration.png','Scene scripts':'scripts.png','Transitions':'transitions.png'}
         if title in pictures:
             self.frames=[tk.PhotoImage(file=str(MEDIA/pictures[title]))]
