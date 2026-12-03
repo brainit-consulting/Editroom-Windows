@@ -2,6 +2,10 @@
 
 ## 0.8.0
 
+[Watch the MCP word timing tutorial](https://youtu.be/8dnoQ5OHFlw) · [Follow free Skool lesson 06](https://www.skool.com/codedungeon-1002/classroom/ca80e4b3?md=5d5bd1e6469c4072b7ba0d1f4027bd4e) · [Download the City Drive exercise](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.8.0/City-Drive-Word-Sync.zip)
+
+Extract the ZIP and open `Start.json`. The narrator says “car” twice, once beside the parked car and again on the road. Ask your connected assistant to place a pointer for each mention. Compare `Linked.json`, `Adjusted.json`, `Moved.json` and `Manual.json` to see what follows the narration after you edit it.
+
 Tutorial pointers can follow a spoken word or phrase. New Kokoro takes include timestamps. For an older take or recording, optional local Faster Whisper analysis uses the cached English small.en model. No paid API key is needed.
 
 Choose Tutorial, select the narration line and open Word timing. Select a word, choose its occurrence and adjust the click in 50 ms steps or type a signed offset. Save cue. Linked pointers follow the take and keep your adjustment. Dragging the timeline bar switches to manual timing. Linked projects need version 0.8 or later.
