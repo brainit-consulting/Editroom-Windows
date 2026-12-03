@@ -7,3 +7,5 @@ Expose the same operation through My media, Tracks and reviewed MCP arrangements
 ## Implementation checkpoint
 
 0.6.0 implements timed cutaways, original-shape and centre-cropped framing, optional source gain, shelf and Tracks controls, format 5 persistence and reviewed MCP placement. The synthetic render test checks motion, boundaries, title priority, inset framing and audio. The Windows UI exercise added a library clip, applied settings, displayed the inset, saved, undid, redid and reopened it. Clip anchoring and animated cutaway transitions remain future work.
+
+Run python broll_ui_smoke.py for the Windows shelf, precise placement, timeline drag and edge trim, undo/redo and missing-source repair. Run python broll_smoke.py for decoded frames and sound, including two overlapping cutaways extending past the main edit. A separate City Drive exercise exported exactly 30 seconds with an inset visible at 15 seconds and absent at 13.5 and 17.5 seconds. These were automated editor exercises with visual frame review.

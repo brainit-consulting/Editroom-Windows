@@ -45,3 +45,23 @@ Only investigate [real fine-tuning](https://github.com/QwenLM/Qwen3-TTS/tree/mai
 Deliver in order: private benchmark, recording and comparison wizard, approved profiles and Preferences, scene integration, optional agent coaching, then conditional training. Before shipping test fresh installs, legacy projects, profile deletion, offline generation, consent denial, revoked agent access, undo and exported audio. Update in-app help, screenshots and installer with each shipped capability.
 
 [Print the four recording sheets](voice-script.pdf).
+
+## What “improve my voice” should do
+
+| What the speaker hears | Next experiment | What to keep fixed |
+| --- | --- | --- |
+| Sounds like another person | Try a different clean reference, then compare engines | Same test line and playback level |
+| Correct voice, wrong emphasis | Read the same idea with the intended stress. Save that reference as a style. If needed use the real recorded line. | Speaker profile and surrounding sentences |
+| Mispronounces a name | Edit spoken spelling and save a project pronunciation entry | Caption spelling and reference |
+| Rushes to fit | Shorten the line, split it at a natural pause or give it more time | Approved voice and pitch |
+| Changes character halfway through | Reuse the approved reference, shorten generation chunks and regenerate the weak sentence | Neighbouring accepted audio |
+
+For exact intonation, **Use my recording** should always be available beside synthetic takes. Preserve the original timing and let the editor trim silence. Do not promise word-level stress or transfer of a performance from a model that cannot provide it. Compare in context and let users accept individual sentences.
+
+The recording sheets are a starter set. For an optional longer corpus, rotate through the user's own introductions, explanations, questions and endings. Show accepted clean minutes by style, suggest missing examples and stop requesting new takes when fresh listening tests stop improving. Let users edit every suggested line before reading. Track why each take was kept or rejected. Rejected takes stay out of model input. Keep evaluation sentences separate even when a project is duplicated.
+
+### First benchmark record
+
+Record one row per render with engine and exact revision, runtime, device, style, anonymous reference ID, test sentence ID, cold/warm time, generated duration, peak memory, failures and listener ratings. Randomize order. Repeat the best pair on another day. Never infer approval from a high score. If neither model sounds convincing, retain Kokoro and direct microphone imports and keep personal synthesis experimental.
+
+See the [Qwen inference examples](https://github.com/QwenLM/Qwen3-TTS) for reusable prompts and the difference between Base cloning and separately trained preset voices. See [Claude local MCP setup](https://code.claude.com/docs/en/mcp) and [Codex MCP configuration](https://developers.openai.com/codex/mcp/) for client-side setup. Treat client features and license terms as version-dependent.
