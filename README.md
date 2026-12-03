@@ -14,7 +14,7 @@ Install Python 3.13 with Tk and an FFmpeg build including ffmpeg, ffprobe, ffpla
 
 ## Scope and verification
 
-Single sequential video track. Mac projects, integrated continuous timeline playback, layers, titles, transitions, AI editing and an installer remain future work. Use copies of important projects.
+Single sequential video track. Mac projects, integrated continuous timeline playback, layers, titles, overlapping transitions, AI editing and an installer remain future work. Use copies of important projects.
 
 Run python smoke.py for synthetic audio and mute checks. Run python ui_smoke.py on a desktop for simulated Tk import, timeline selection, split, undo and 720p/UHD dimension checks. These checks do not assess subjective playback quality or long-form performance.
 
@@ -35,3 +35,9 @@ Apply any pending trim edits first. Select a clip and choose Colour to adjust br
 ## Delivery settings
 
 Preview and export share session settings. Choose 24, 25, 30, 50 or 60 fps, or fractional rates 24000/1001, 30000/1001 and 60000/1001. High, Balanced and Compact use H.264 CRF 18, 23 and 28 respectively. File size varies with footage. The desktop test checks the settings menu and probes single-clip exports at 25, 30000/1001 and 60 fps. Long multi-clip timing remains unverified.
+
+## Fade through black
+
+Select a clip and choose Fades. Enter fade-in and fade-out durations in seconds. Zero disables that edge. For a transition through black, fade out the first clip and fade in the next. Audio follows the picture. If both fades exceed the available duration together, they shrink proportionally. Splitting copies the settings to both pieces.
+
+Use Render preview or Export MP4 to see fades. The source monitor and single-clip player omit them. The desktop test saves a fade through the dialog. The media test measures brightness and sound at both ends and the middle of a rendered clip.

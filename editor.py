@@ -25,6 +25,21 @@ def grade_filter(c):
 RATES=('24','25','30','50','60','24000/1001','30000/1001','60000/1001')
 QUALITY={'High':18,'Balanced':23,'Compact':28}
 
+def fades(c,audio=False):
+    duration=c['end']-c['start']
+    lengths=[float(c.get(key,0)) for key in ('fade_in','fade_out')]
+    if any(not 0<=v<=3600 for v in lengths):
+        raise ValueError('Fade lengths must be between 0 and 3600 seconds')
+    scale=min(1,duration/sum(lengths)) if sum(lengths) else 1
+    prefix='afade' if audio else 'fade'
+    result=''
+    for direction,length in zip(('in','out'),lengths):
+        length*=scale
+        if length:
+            start=0 if direction=='in' else max(0,duration-length)
+            result+=f',{prefix}=t={direction}:st={start}:d={length}'
+    return result
+
 def render(rows,out,size="1920:1080",fps='30',quality='High'):
     if fps not in RATES or quality not in QUALITY:
         raise ValueError('Unsupported export settings')
@@ -36,8 +51,8 @@ def render(rows,out,size="1920:1080",fps='30',quality='High'):
             if not c['audio']:
                 args+=['-f','lavfi','-i','anullsrc']
             run(args+['-map','0:v:0','-map','0:a:0' if c['audio'] else '1:a:0','-t',duration,
-                '-vf',grade_filter(c)+f',scale={size}:force_original_aspect_ratio=decrease:force_divisible_by=2,pad={size}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps={fps}',
-                '-af','volume='+str(c['volume'])+',apad','-ar','48000','-ac','2','-c:a','aac','-c:v','libx264','-preset','veryfast','-crf',str(QUALITY[quality]),'-pix_fmt','yuv420p',str(folder/f'{i}.mp4')])
+                '-vf',grade_filter(c)+f',scale={size}:force_original_aspect_ratio=decrease:force_divisible_by=2,pad={size}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps={fps}'+fades(c),
+                '-af','volume='+str(c['volume'])+',apad'+fades(c,True),'-ar','48000','-ac','2','-c:a','aac','-c:v','libx264','-preset','veryfast','-crf',str(QUALITY[quality]),'-pix_fmt','yuv420p',str(folder/f'{i}.mp4')])
         (folder/'list.txt').write_text(''.join(f'file {i}.mp4\n' for i in range(len(rows))))
         run(['ffmpeg','-v','error','-n','-f','concat','-i',str(folder/'list.txt'),'-c','copy','-movflags','+faststart',out])
 
@@ -148,6 +163,27 @@ def main():
             rows[:]=[c.copy() for c in source.pop()]
             previous[:]=[c.copy() for c in rows]
             refresh()
+    def fade_dialog():
+        i=index()
+        dialog=t.Toplevel(root)
+        dialog.title('Fade through black')
+        dialog.transient(root)
+        entries={}
+        for key,label in [('fade_in','Fade in (seconds)'),('fade_out','Fade out (seconds)')]:
+            t.Label(dialog,text=label).pack()
+            entries[key]=t.Entry(dialog)
+            entries[key].insert(0,str(rows[i].get(key,0)))
+            entries[key].pack()
+        t.Label(dialog,text='Picture and sound fade together. Use zero to disable.\nChoose Render preview to see the result.').pack(padx=14,pady=10)
+        def commit():
+            updated=dict(rows[i],**{k:float(v.get()) for k,v in entries.items()})
+            fades(updated)
+            rows[i]=updated
+            dialog.destroy()
+            refresh(i)
+        button(dialog,'Apply fades',commit)
+        button(dialog,'Cancel',dialog.destroy)
+        dialog.grab_set()
     def grade():
         i=index()
         dialog=t.Toplevel(root)
@@ -241,6 +277,7 @@ def main():
                 data=json.loads(Path(p).read_text())
                 for c in data:
                     grade_filter(c)
+                    fades(c)
                     if not 0<=c['start']<c['end']<=clip(c['path'])['end'] or not 0<=c['volume']<=10: raise ValueError('Invalid project')
                 if not isinstance(data,list): raise ValueError('Expected a clip list')
                 if not can_leave():return
@@ -305,6 +342,7 @@ def main():
     root.protocol('WM_DELETE_WINDOW',lambda:root.destroy() if can_leave() else None)
     button(top,'Import video',add)
     button(top,'Colour',grade)
+    button(top,'Fades',fade_dialog)
     button(top,'Open project',lambda:project(False))
     button(top,'Save as',lambda:project(True))
     button(top,'Render preview',lambda:export(True))

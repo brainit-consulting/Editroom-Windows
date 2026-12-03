@@ -34,6 +34,11 @@ with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as d:
         assert box.size()==1
         buttons['Redo'].invoke()
         assert box.size()==2
+        buttons['Fades'].invoke()
+        dialog=next(w for w in root.winfo_children() if isinstance(w,e.t.Toplevel))
+        entry=next(w for w in dialog.winfo_children() if isinstance(w,e.t.Entry))
+        entry.insert('end','.2')
+        next(w for w in dialog.winfo_children() if isinstance(w,e.t.Button) and w['text']=='Apply fades').invoke()
         buttons['Colour'].invoke()
         dialog=next(w for w in root.winfo_children() if isinstance(w,e.t.Toplevel))
         for w in dialog.winfo_children():
@@ -42,6 +47,7 @@ with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as d:
         project=str(Path(d)/'test.json')
         with patch.object(e.fd,'asksaveasfilename',return_value=project):
             buttons['Save as'].invoke()
+        assert e.json.loads(Path(project).read_text())[0]['fade_in']==.2
         assert e.json.loads(Path(project).read_text())[0]['grade']['Saturation']==0
         buttons['Remove'].invoke()
         with patch.object(e.fd,'askopenfilename',return_value=project),patch.object(e.mb,'askyesnocancel',side_effect=[None,False]):
