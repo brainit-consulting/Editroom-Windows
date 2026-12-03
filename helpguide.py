@@ -35,6 +35,8 @@ The folder opens a project and the disk saves a copy. Curved arrows undo and red
 
 Drop files from Explorer onto My media or choose Import media. The local library remembers file paths across projects. Remove from library only forgets a shortcut. Select a thumbnail to see its full path. Filter by filename.
 
+To record a game in OBS Studio, create a scene and add Game Capture for the game window. Try Window Capture if the preview stays black. Check Settings → Output for the recording folder. Desktop audio can include other apps. Mute unwanted sources and play back a ten-second test. Stop recording before importing. Keep the original file when saving your project.
+
 Choose OBS recordings to browse the active OBS profile, newest first. If detection fails, check the Videos fallback. Folder… remembers another location for Editroom. Auto resumes detection. Refresh after finishing a recording. Only files directly in the folder appear. Keep in library saves selected shortcuts.
 
 Drag from either list to the lower timeline. The green line marks the nearest cut. Drop on the clip list to insert there, or double-click or choose Add to timeline to append. Explorer files can also go straight onto the timeline. Undo reverses a batch. Use Add B-roll for cutaway video. Use Tracks for photos, overlays, music and effects. Agents can inspect timeline metadata and request additional files through your picker. Use Scripts and Narration after arranging your footage.
