@@ -28,7 +28,7 @@ def exercise(root):
     src=e.helpguide.MEDIA/'Morning.mp4'
     wav=e.WORKSPACE/'voice.wav'
     e.run(['ffmpeg','-v','error','-f','lavfi','-i','anullsrc','-t','3',str(wav)])
-    v=dict(path=str(wav),at=0,duration=3,bed=1,gain=1,words=[['Click',.2],['scissors',1],['scissors',2]])
+    v=dict(path=str(wav),text='Click scissors scissors',voice='Legacy recording',at=0,duration=3,bed=1,gain=1,words=[['Click',.2],['scissors',1],['scissors',2]])
     project=e.WORKSPACE/'initial.json'
     project.write_text(json.dumps(dict(format=4,clips=[e.clip(str(src)),e.clip(str(src))],narration=[v],layers=[])))
     def load(path):
@@ -47,7 +47,17 @@ def exercise(root):
     press(picker,'Align to word');press(w,'Save cue')
     data=save('linked.json');c=data['layers'][0]
     assert data['format']==8 and c['binding']['occurrence']==2 and abs(c['at']+c['click_at']-1.85)<1e-6
-    load(e.WORKSPACE/'linked.json');press(root,'Tracks');press(root.grab_current(),'Edit pointer')
+    load(e.WORKSPACE/'linked.json')
+    press(root,'Narration');studio=root.grab_current()
+    listing=next(x for x in children(studio) if x.winfo_class()=='Listbox')
+    listing.selection_set(0);listing.event_generate('<<ListboxSelect>>');root.update()
+    start=next(x for x in children(studio) if x.winfo_class()=='TEntry' and x.get()=='0')
+    start.delete(0,'end');start.insert(0,'1')
+    press(studio,'Update selected');press(studio,'Done')
+    moved=save('moved.json')['layers'][0]
+    assert abs(moved['at']+moved['click_at']-2.85)<1e-6
+    assert moved['binding']['nudge']==-.15
+    press(root,'Tracks');press(root.grab_current(),'Edit pointer')
     w=root.grab_current();press(w,'Manual timing');press(w,'Save cue')
     assert 'binding' not in save('manual.json')['layers'][0]
     agent=a.Agents(root,data['clips'],lambda:None,e.t.StringVar())

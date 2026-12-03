@@ -352,7 +352,7 @@ class Studio:
 
     def place(self,replace):
         if not self.take:raise ValueError('Generate or import audio first')
-        if 'text' in self.take and (self.script.get('1.0','end-1c').strip()!=self.take['text'] or float(self.speed.get())!=self.take['speed'] or self.voice.get()!=self.take['voice']):
+        if 'text' in self.take and (self.script.get('1.0','end-1c').strip()!=self.take['text'] or float(self.speed.get())!=self.take.get('speed',1) or (self.take.get('voice') in self.available and self.voice.get()!=self.take['voice'])):
             raise ValueError('The script, voice or speed changed. Generate a fresh take before placing it.')
         c=dict(self.take,at=float(self.at.get()),gain=float(self.gain.get()),bed=float(self.bed.get()))
         validate(c)
