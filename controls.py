@@ -1,5 +1,5 @@
 """Shared button surfaces. Keep native Tk commands, keyboard bindings and focus."""
-import math
+import math, action_icons
 import tkinter as tk
 from tkinter import font,ttk
 
@@ -63,7 +63,18 @@ def install(root):
         width=max(43,f.measure(w.cget('text'))+19)
         if w.cget('textvariable'):width=max(width,f.measure('Agents · Off')+22)
         faces=images(width,max(35,f.metrics('linespace')+15),w.cget('background')=='#98e4d3')
-        w.configure(image=faces['normal'],compound='center',background=bg,activebackground=bg,
+        icon=w.cget('text') if getattr(w,'action_icon',False) else None
+        if icon:
+            side=max(41,f.metrics('linespace')+19)
+            key=(icon,side)
+            if key not in cache:
+                cache[key]={}
+                for state,base in images(side+3,side).items():
+                    face=base.copy()
+                    action_icons.stamp(face,icon,state)
+                    cache[key][state]=face
+            faces=cache[key]
+        w.configure(image=faces['normal'],compound='none' if icon else 'center',background=bg,activebackground=bg,
                     foreground='#11272a',activeforeground='#11272a',borderwidth=0,
                     highlightthickness=0,relief='flat',overrelief='flat',padx=0,pady=0,cursor='hand2')
         def paint(state):
@@ -78,7 +89,7 @@ def install(root):
     root.bind_all('<Map>',mapped,add='+')
 
 
-def wrap(frame):
+def wrap(frame,pairs=False):
     # Keep the existing controls and their keyboard order as the window resizes.
     items=frame.winfo_children()
     for item in items:item.pack_forget()
@@ -86,13 +97,17 @@ def wrap(frame):
         width=frame.winfo_width()
         if width<2:return
         x=y=height=0
-        for item in items:
-            w,h=item.winfo_reqwidth()+7,item.winfo_reqheight()+4
+        step=2 if pairs else 1
+        for i in range(0,len(items),step):
+            group=items[i:i+step]
+            w=sum(item.winfo_reqwidth()+7 for item in group)
+            h=max(item.winfo_reqheight()+4 for item in group)
             if x and x+w>width:
                 y+=height
                 x=height=0
-            item.place(x=x+2,y=y+2)
-            x+=w
+            for item in group:
+                item.place(x=x+2,y=y+2)
+                x+=item.winfo_reqwidth()+7
             height=max(height,h)
         if int(frame.cget('height'))!=y+height:frame.configure(height=y+height)
     frame.configure(height=42)

@@ -1,5 +1,9 @@
 # Windows release history
 
+## [0.4.1](https://github.com/brainit-consulting/Editroom-Windows/releases/tag/v0.4.1)
+
+Compact action icons, mouse and keyboard hints, wrapping edit controls and a separate timeline clock. Short clips adapt their labels to the available width. Overlapping voiceovers share a visual span and remain individually editable.
+
 ## [0.4.0](https://github.com/brainit-consulting/Editroom-Windows/releases/tag/v0.4.0)
 
 First tagged preview. Adds the media library, OBS folder discovery, drag insertion, a revised workspace and City Drive practice footage.

@@ -16,11 +16,15 @@ Editroom is a work in progress. [Tell us what you tried](https://github.com/brai
 
 ## Install on Windows 11 x64
 
-[Download Editroom Setup 0.4.0](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.4.0/Editroom-Setup-0.4.0.exe). This independent preview is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.4.0.exe.sha256) before running it.
+[Download Editroom Setup 0.4.1](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.4.1/Editroom-Setup-0.4.1.exe). This independent preview is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.4.1.exe.sha256) before running it.
 
 Install FFmpeg with ffmpeg, ffprobe and ffplay on PATH first. Setup checks for all three. Python is included. Run Setup, then open Editroom from Start or the optional desktop shortcut. Remove it through Settings > Apps > Installed apps.
 
 To reproduce the installer, build a fresh portable folder using the default dist output below, then compile setup.iss with Inno Setup 6. The installer appears under dist. Package only a clean build folder. Test the packaged editor, narration and agent adapter on Windows 11 with FFmpeg installed.
+
+## Toolbar shortcuts
+
+Hover over a control or reach it with Tab to read its name and action below the toolbar. Press F1 for the related guide. The scissors split a clip, the stacked pages duplicate it and the bin removes it from the timeline. The triangle plays one clip. Choose Play sequence to hear the complete mix.
 
 ## My media and OBS
 

@@ -2,7 +2,7 @@
 import configparser, json, os, queue, subprocess, threading
 from pathlib import Path
 import tkinter as tk
-from tkinter import ttk, filedialog as fd
+from tkinter import ttk, font, filedialog as fd
 
 VIDEO={'.mp4','.mkv','.mov','.webm','.avi','.flv','.m4v','.ts','.mts','.m2ts','.wmv','.mpg','.mpeg'}
 BG='#171923'
@@ -43,18 +43,20 @@ class Shelf:
         self.pending=set()
         self.results=queue.Queue()
         self.drag=None
-        self.panel=p=tk.Frame(root,bg=BG,width=266)
+        metrics=font.Font(root=root,family='Segoe UI',size=11)
+        width=max(266,metrics.measure('Folder…AutoRefresh')+96,metrics.measure('LibraryOBS recordings')+68)
+        self.panel=p=tk.Frame(root,bg=BG,width=width)
         p.pack(side='left',fill='y',padx=(6,0),pady=6)
         p.pack_propagate(False)
         def label(text,size=10):
-            w=tk.Label(p,text=text,bg=BG,fg='#dce4f6',wraplength=244,justify='left',anchor='w',font=('Segoe UI',size))
+            w=tk.Label(p,text=text,bg=BG,fg='#dce4f6',wraplength=width-24,justify='left',anchor='w',font=('Segoe UI',size))
             w.pack(fill='x',padx=12,pady=5)
             return w
         label('My media',16)
         self.importer=tk.Button(p,text='Import media',bg='#98e4d3',command=lambda:self.collect(fd.askopenfilenames(title='Add to My media')))
         self.importer.pack(fill='x',padx=10)
         self.hint=label('Drop video files here from Explorer')
-        tabs=tk.Frame(p,bg=BG)
+        self.tabs=tabs=tk.Frame(p,bg=BG)
         tabs.pack(fill='x',padx=10)
         for title,cmd in [('Library',lambda:self.show(False)),('OBS recordings',lambda:self.show(True))]:
             tk.Button(tabs,text=title,command=cmd).pack(side='left',expand=True,fill='x')

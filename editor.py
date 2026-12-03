@@ -1,4 +1,4 @@
-import controls,media_shelf
+import controls,media_shelf,action_icons
 import scenes,transitions
 import narration
 from copy import deepcopy
@@ -150,7 +150,7 @@ def main(recovery_dir=None):
         f=t.Frame(root,bg='#192028')
         f.pack(fill='x',padx=14,pady=4)
         return f
-    root.minsize(1120,710)
+    root.minsize(960,680)
     shelf=media_shelf.Shelf(root,status)
     root.shelf=shelf
     top=bar()
@@ -207,11 +207,14 @@ def main(recovery_dir=None):
     box=t.Listbox(root,height=3,bg='#263342',fg='white',selectbackground='#126f78',exportselection=False)
     box.pack(fill='both',expand=True,padx=16)
     timeline=t.Canvas(root,cursor='hand2',height=70,bg='#101820',highlightthickness=0)
+    clock=t.Label(root,text='0.00 / 0.00 s',anchor='e',bg='#192028',fg='#d5e8ef')
+    clock.pack(fill='x',padx=16)
     timeline.pack(fill='x',padx=16)
     saved=state()
     future=[]
     history=[]
     previous=state()
+    label_font=controls.font.nametofont('TkDefaultFont')
     def draw(*_):
         timeline.delete('all')
         total=sum(c['end']-c['start'] for c in rows)
@@ -221,18 +224,26 @@ def main(recovery_dir=None):
         for i,c in enumerate(rows):
             w=timeline.winfo_width()*(c['end']-c['start'])/total
             timeline.create_rectangle(x,5,x+w,62,fill='#168486' if i in box.curselection() else '#395575')
-            if w>54:timeline.create_text(x+6,30,anchor='w',fill='white',text=f"{i+1}   {c['end']-c['start']:.2f}s" if w>110 else str(i+1))
+            available=w-14
             thumb=shelf.images.get(Path(c['path']))
             if thumb and w>220:
                 timeline.create_image(x+w-3,34,anchor='e',image=thumb)
-            if w>350:
-                name=Path(c['path']).name
-                limit=int((w-215)/11)
-                timeline.create_text(x+110,30,anchor='w',fill='white',text=name if len(name)<=limit else name[:limit]+'…')
+                available-=thumb.width()+6
+            number=str(i+1)
+            timing=f"{number}   {c['end']-c['start']:.2f}s"
+            name=Path(c['path']).name
+            if label_font.measure(timing)>available:timing=number
+            if label_font.measure(timing)<=available:
+                timeline.create_text(x+6,20,anchor='w',fill='white',text=timing,font=label_font)
+                if label_font.measure(name)>available:
+                    while name and label_font.measure(name+'…')>available:name=name[:-1]
+                    name=name+'…' if name else ''
+                if name:timeline.create_text(x+6,47,anchor='w',fill='white',text=name,font=label_font)
             x+=w
         cursor()
     def cursor():
         timeline.delete('cursor')
+        clock.configure(text='0.00 / 0.00 s')
         if not rows or not box.curselection():return
         i=index()
         try:point=float(values[3].get())
@@ -247,8 +258,8 @@ def main(recovery_dir=None):
         timeline.create_oval(grip-9,25,grip+9,45,fill='#ffcb60',outline='#122334',width=2,tags='cursor')
         for dx in (-2,2):
             timeline.create_line(grip+dx,31,grip+dx,39,fill='#122334',tags='cursor')
-        timeline.create_text(width-6,52,anchor='e',fill='white',tags='cursor',
-                             text=f'{elapsed:.2f} / {total:.2f} s')
+        warning='Voice exceeds video     ' if any(v['at']+v['duration']>total for v in voices) else ''
+        clock.configure(text=f'{warning}{elapsed:.2f} / {total:.2f} s')
     drag=[None]
     def target(x):
         remaining=max(0,x)/timeline.winfo_width()*sum(c['end']-c['start'] for c in rows)
@@ -367,13 +378,21 @@ def main(recovery_dir=None):
         total=sum(c['end']-c['start'] for c in rows)
         if not total:return
         scale=lane.winfo_width()/total
-        for n,c in enumerate(voices,1):
+        # Group overlapping takes into one labelled span without changing the mix.
+        spans=[]
+        for n,c in sorted(enumerate(voices,1),key=lambda pair:pair[1]['at']):
             x=c['at']*scale
-            end=x+c['duration']*scale
+            end=min(lane.winfo_width(),x+c['duration']*scale)
+            if spans and x<spans[-1][1]:
+                spans[-1][1]=max(spans[-1][1],end)
+                spans[-1][3]+=1
+            else:spans.append([x,end,n,1])
+        for x,end,n,count in spans:
+            if end<=x:continue
             lane.create_rectangle(x,2,end,26,fill='#8058a2',outline='#dfc7ef')
-            if end-x>70:lane.create_text(x+6,14,anchor='w',fill='white',text=f'Voice {n}')
-        if any(c['at']+c['duration']>total for c in voices):
-            lane.create_text(lane.winfo_width()-6,14,anchor='e',fill='#ffdc83',text='Voice exceeds video')
+            title=f'Voice {n}' if count==1 else f'{count} voices'
+            if end-x>label_font.measure(title)+12:
+                lane.create_text(x+6,14,anchor='w',fill='white',text=title,font=label_font)
     lane.bind('<Configure>',draw_voice)
     fields=bar()
     values=[]
@@ -384,7 +403,9 @@ def main(recovery_dir=None):
         t.Entry(fields,textvariable=v,width=10).pack(side='left',padx=4)
     values[3].trace_add('write',lambda *_:(request_frame(),cursor()))
     bottom=bar()
-    t.Label(root,textvariable=status,bg='#192028',fg='#86dfda',wraplength=790).pack(pady=2)
+    message=t.Label(root,textvariable=status,bg='#192028',fg='#86dfda',anchor='w',height=1)
+    message.pack(fill='x',padx=16,pady=2)
+    root.hint_bar=(message,status)
     def index():
         if not box.curselection(): raise ValueError('Select a clip first')
         return box.curselection()[0]
@@ -601,11 +622,12 @@ def main(recovery_dir=None):
             if play:os.startfile(msg)
     def button(f,label,fn):
         control=t.Button(f,text=label,command=fn,bg='#ddedea',relief='flat')
+        control.action_icon=label in action_icons.paths
         if f is tools:control.pack(fill='x',padx=8,pady=2)
         else:control.pack(side='left',padx=4)
         guide.hint(control,label)
     guide=helpguide.Guide(root,practice)
-    for w in (shelf.importer,shelf.action,shelf.search,*shelf.panel.winfo_children(),*shelf.options.winfo_children()):
+    for w in (*shelf.panel.winfo_children(),*shelf.options.winfo_children(),*shelf.tabs.winfo_children()):
         if isinstance(w,(t.Button,t.Entry)):guide.hint(w,'Import media')
     guide.hint(shelf.tree,'Import media')
     guide.hint(box,'Clips')
@@ -707,9 +729,19 @@ def main(recovery_dir=None):
         button(bottom,label,lambda k=label:edit({'Up':-1,'Down':1}.get(k,k)))
     controls.wrap(top)
     controls.wrap(bottom)
+    controls.wrap(fields,pairs=True)
     def resize_stage(event):
-        if event.widget is root:stage.configure(height=max(242,event.height-375))
+        if event.widget not in (root,top,bottom,fields,tools,lane,clock,message):return
+        reserved=sum(w.winfo_reqheight()+8 for w in (top,bottom,fields))
+        reserved+=timeline.winfo_reqheight()+clock.winfo_reqheight()+message.winfo_reqheight()+10
+        if lane.winfo_manager():reserved+=lane.winfo_reqheight()
+        minimum=max(224,tools.winfo_reqheight())
+        rows_height=box.winfo_reqheight()
+        root.minsize(960,max(680,reserved+minimum+rows_height))
+        height=max(minimum,root.winfo_height()-reserved-rows_height)
+        if int(stage['height'])!=height:stage.configure(height=height)
     root.bind('<Configure>',resize_stage,add='+')
+    lane.bind('<Unmap>',resize_stage,add='+')
     monitor.bind('<Configure>',lambda _:request_frame())
     shelf.redraw=draw
     draw()

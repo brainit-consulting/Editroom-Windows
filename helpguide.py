@@ -28,7 +28,9 @@ Keep this guide open beside the editor. Select Editing the timeline to watch a c
 3. Each row represents one piece of video. Select a row to edit it.
 4. The timeline shows pieces in playback order. Wider pieces last longer. Thumbnails identify the source file. Use the monitor to inspect the actual cut.
 5. The fields use seconds measured from the original file. Apply changes before selecting another piece.
-6. The bottom buttons edit or play your selection. Read the status line for render results.""",
+6. The bottom buttons edit or play your selection. Hover or tab to a control to see its name and tip below the toolbar. Press F1 for help. Move away to see status messages again.
+
+The folder opens a project and the disk saves a copy. Curved arrows undo and redo. The triangle plays one clip. Scissors split, stacked pages duplicate, the bin removes a timeline clip and arrows move it earlier or later. The time display above the timeline shows the playhead position and total duration. Narrow clips shorten or hide labels. Overlapping voiceovers share a purple span showing the count when space permits. Open Narration to edit individual takes.""",
 'Importing media': """Bring footage into the sequence
 
 Drop files from Explorer onto My media or choose Import media. The local library remembers file paths across projects. Remove from library only forgets a shortcut. Select a thumbnail to see its full path. Filter by filename.
@@ -174,26 +176,24 @@ class Guide:
         if key not in TIPS:return
         topic,description=TIPS[key]
         w.topic=topic
-        def show():
-            self.delay=None
-            self.tip=tk.Toplevel(w)
-            self.tip.overrideredirect(True)
-            tk.Label(self.tip,text=description+'   ·   F1',bg='#fff4cc',padx=8,pady=5).pack()
-            self.tip.update_idletasks()
-            x=min(w.winfo_pointerx()+10,w.winfo_screenwidth()-self.tip.winfo_width())
-            self.tip.geometry(f'+{max(0,x)}+{w.winfo_pointery()+20}')
-        def enter(_):
-            self.hide()
-            self.delay=self.root.after(550,show)
-        w.bind('<Enter>',enter,add='+')
-        for event in ('<Leave>','<ButtonPress>','<Destroy>'):
-            w.bind(event,lambda _:self.hide(),add='+')
+        bar,status=self.root.hint_bar
+        def show(_):
+            self.tip=w
+            title=w.cget('text') if isinstance(w,tk.Button) and w.cget('text') else key
+            bar.configure(textvariable='',text=f'{title}   ·   {description}   ·   F1 for help',fg='#ffdc83')
+        def hide(_):
+            if self.tip is w:self.hide()
+        for event in ('<Enter>','<FocusIn>'):
+            w.bind(event,show,add='+')
+        for event in ('<Leave>','<FocusOut>','<ButtonPress>','<Escape>'):
+            w.bind(event,hide,add='+')
         w.bind('<Button-3>',lambda _:self.open(topic),add='+')
 
     def hide(self):
-        if self.delay:self.root.after_cancel(self.delay)
-        if self.tip:self.tip.destroy()
-        self.delay=self.tip=None
+        if self.tip is not None:
+            bar,status=self.root.hint_bar
+            if bar.winfo_exists():bar.configure(textvariable=status,fg='#86dfda')
+        self.tip=None
 
     def stop(self):
         if self.timer:self.root.after_cancel(self.timer)
