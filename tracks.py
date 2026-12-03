@@ -261,6 +261,13 @@ class Bands:
         self.refresh,self.selected,self.edit,self.status=refresh,selected,edit,status
         self.canvas=w=tk.Canvas(root,height=36,bg='#101820',highlightthickness=0,cursor='hand2')
         self.drag=None
+        self.point=lambda:0
+        self.snap=tk.BooleanVar(w,True)
+        self.active=None
+        w.bind('<Button-3>',self.menu)
+        for key,delta in [('Left',-.04),('Right',.04),('Shift-Left',-.5),('Shift-Right',.5)]:
+            w.bind('<'+key+'>',lambda e,d=delta:self.action('move',d))
+        w.bind('<Escape>',lambda e:self.cancel())
         self.images={};self.pending=set();self.results=queue.Queue()
         w.bind('<Configure>',lambda _:self.draw())
         w.bind('<Button-1>',self.begin)
@@ -307,7 +314,7 @@ class Bands:
                 if x>=w.winfo_width():
                     w.create_text(6,y+16,anchor='w',text=label+' · outside movie',fill='#ffc759',tags=tag)
                 else:
-                    w.create_rectangle(x,y+1,end,y+32,fill=color,outline='#a0c3d9',tags=tag)
+                    w.create_rectangle(x,y+1,end,y+32,fill=color,outline='#40ffff' if c is self.active else '#a0c3d9',width=2,tags=tag)
                     width=int(end-x)
                     if width>104 and kind in SOUNDS:
                         key=(c['path'],c['trim'],min(c['duration'],total-c['at']),width-92)
@@ -323,8 +330,10 @@ class Bands:
                             while len(caption)>len(kind) and face.measure(caption+'…')>width-18:caption=caption[:-1]
                             if caption!=label:caption+='…'
                         w.create_text(x+5,y+16,anchor='w',text=caption,fill='white',tags=tag)
+                    w.create_line(x+2,y+4,x+2,y+28,width=3,fill="#75ebff",tags=tag)
                     w.create_line(end-2,y+4,end-2,y+28,width=3,fill='#ffd572',tags=tag)
                 y+=34
+        self.marker()
         w.configure(height=min(104,y),scrollregion=(0,0,w.winfo_width(),y),yscrollincrement=34)
         w.bind('<MouseWheel>',lambda e:w.yview_scroll(-1 if e.delta>0 else 1,'units'))
 
@@ -336,33 +345,133 @@ class Bands:
         self.drag=None
         self.edit(self.hit())
 
-    def begin(self,e):
+    def marker(self):
+        w=self.canvas
+        w.delete('needle')
+        if self.layers and length(self.rows) and hasattr(self,'scale'):
+            try:x=self.point()*self.scale
+            except (ValueError,IndexError,tk.TclError):return
+            w.create_line(x,0,x,34*len(self.layers),fill='#ffcb60',width=2,state='disabled',tags='needle')
+
+    def cancel(self):
+        self.drag=None
+        self.draw()
+
+    def choose(self):
         i=self.hit()
-        if i is None or not length(self.rows):return
-        c=self.layers[i]
-        edge=min(length(self.rows),c['at']+c['duration'])*self.scale
-        self.drag=(i,e.x,abs(edge-e.x)<=7)
-        self.status.set(Path(c['path']).name+' · drag to move, drag the gold edge for duration, double-click for settings.')
+        self.drag=None
+        self.active=self.layers[i] if i is not None else None
+        self.canvas.focus_set()
+        self.draw()
+        return i
+
+    def menu(self,e):
+        i=self.choose()
+        if i is None:return
+        m=tk.Menu(self.canvas,tearoff=False)
+        m.add_command(label='Layer settings…',command=lambda:self.edit(i))
+        m.add_command(label='Split at playhead',state='disabled' if self.active['kind']==tutorial.KIND else 'normal',command=lambda:self.action('split'))
+        m.add_command(label='Duplicate after layer',command=lambda:self.action('copy'))
+        m.add_command(label='Remove layer',command=lambda:self.action('remove'))
+        m.add_separator()
+        m.add_checkbutton(label='Snap while dragging',variable=self.snap)
+        try:m.tk_popup(e.x_root,e.y_root)
+        finally:m.grab_release()
+
+    def apply(self,items):
+        i=next((j for j,c in enumerate(self.layers) if c is self.active),None)
+        if i is None:return
+        checked=[make(**c) for c in items]
+        self.layers[i:i+1]=checked
+        self.active=checked[-1] if checked else None
+        self.refresh(self.selected())
+        self.canvas.focus_set()
+
+    def action(self,op,delta=0):
+        c=self.active
+        if c is None:return
+        try:
+            if op=='remove':self.apply([])
+            elif op=='split':self.apply(divide(c,self.point()))
+            elif op=='copy':
+                at=c['at']+c['duration']
+                if at>=length(self.rows):raise ValueError('No space after this layer. Move or shorten it first.')
+                self.apply([c,adjust(c,'move',at)])
+            else:self.apply([adjust(c,'move',c['at']+delta)])
+        except (ValueError,OSError,RuntimeError) as exc:self.status.set(str(exc))
+        return 'break'
+
+    def begin(self,e):
+        if self.choose() is None or not length(self.rows):return
+        c=self.active
+        a=c['at']*self.scale
+        b=min(length(self.rows),c['at']+c['duration'])*self.scale
+        margin=min(7,max(0,(b-a)/4))
+        side='left' if abs(a-e.x)<=margin else 'right' if abs(b-e.x)<=margin else 'move'
+        self.drag=(side,e.x)
+        self.status.set('Drag either edge to trim · Right-click for split and more · Arrow keys nudge · Esc cancels')
+
+    def proposal(self,e):
+        side,x=self.drag
+        c=self.active
+        end=c['at']+c['duration']
+        base=min(length(self.rows),end) if side=='right' else c['at']
+        at=base+(e.x-x)/self.scale
+        if self.snap.get() and not e.state&4:
+            marks=[0,self.point()]
+            cut=0
+            for row in self.rows:
+                cut+=row['end']-row['start']
+                marks.append(cut)
+            for other in self.layers:
+                if other is not c:marks.extend([other['at'],other['at']+other['duration']])
+            if side=='move':marks+= [v-c['duration'] for v in marks]
+            nearest=min(marks,key=lambda v:abs(v-at))
+            if abs(nearest-at)*self.scale<=7:at=nearest
+        return adjust(c,side,at)
 
     def move(self,e):
         if not self.drag:return
-        i,x,edge=self.drag
-        self.draw()
-        if edge:self.canvas.create_line(e.x,0,e.x,10000,fill='#ffcc66',width=3)
-        else:self.canvas.move('layer'+str(i),e.x-x,0)
+        c=self.proposal(e)
+        a,b=c['at'],c['at']+c['duration']
+        self.canvas.delete('guide')
+        for t in (a,b):
+            self.canvas.create_line(t*self.scale,0,t*self.scale,34*len(self.layers),fill='#67ffff',dash=(4,2),tags='guide')
+        self.status.set(f'{a:.3f} – {b:.3f} s   ·   {b-a:.3f} s long   ·   Ctrl bypasses snap   ·   Esc cancels')
 
     def finish(self,e):
         if not self.drag:return
-        i,x,edge=self.drag;self.drag=None
-        if abs(e.x-x)<3:self.draw();return
-        item=self.layers[i].copy()
-        if edge:
-            old=item['duration']
-            item['duration']=max(.1 if item['kind']==tutorial.KIND else .04,e.x/self.scale-item['at'])
-            if item['kind']==tutorial.KIND:
-                for key in ('travel','click_at'):item[key]*=item['duration']/old
-        else:item['at']=max(0,item['at']+(e.x-x)/self.scale)
-        item.pop('binding',None)  # A direct drag switches this cue to manual timing.
-        try:self.layers[i]=make(**item)
-        finally:self.draw()
-        self.refresh(self.selected())
+        try:
+            if abs(e.x-self.drag[1])>=3:
+                item=self.proposal(e)
+                if any(item[k]!=self.active[k] for k in ('at','duration')):self.apply([item])
+        except (ValueError,OSError,RuntimeError) as exc:self.status.set(str(exc))
+        finally:self.cancel()
+
+
+def adjust(source,side,time):
+    c=source.copy()
+    c.pop('binding',None)
+    old=c['duration']
+    minimum=.1 if c['kind']==tutorial.KIND else min(.04,old)
+    if side=='move':c['at']=max(0,time)
+    elif side=='left':
+        delta=max(-c['at'],-c.get('trim',86400),min(old-minimum,time-c['at']))
+        c['at']+=delta
+        c['duration']-=delta
+        if 'trim' in c:c['trim']+=delta
+    else:c['duration']=max(minimum,time-c['at'])
+    if c['kind']==tutorial.KIND and old!=c['duration']:
+        for key in ('travel','click_at'):c[key]*=c['duration']/old
+    return c
+
+
+def divide(c,at):
+    offset=at-c['at']
+    if c['kind']==tutorial.KIND or min(offset,c['duration']-offset)<.04:
+        raise ValueError('Place the playhead inside a media layer with at least 0.04 seconds on each side.')
+    if offset<c.get('fade_in',0) or c['duration']-offset<c.get('fade_out',0):
+        raise ValueError('Move the split outside the fade or shorten the fade first.')
+    a,b=adjust(c,'right',at),adjust(c,'left',at)
+    if c['kind'] in SOUNDS:a['fade_out']=b['fade_in']=0.
+    return [a,b]

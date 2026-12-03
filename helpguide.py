@@ -197,6 +197,10 @@ PAGES['B-roll cutaways'] = '''Show another video while the main story and its so
 
 5. Drag the purple B-roll band to move it, drag its gold right edge to resize or double-click for settings. Scroll the bands to see additional layers. Timing stays fixed when you rearrange main clips. Only the portion inside the movie plays. Use Play sequence for the full mix. Play clip shows just the source. Undo reverses a change.
 
+6. Practice a precise cut. Scrub halfway through a band. Follow the gold line down, right-click the band and choose Split at playhead. Move the second piece or double-click it to change its settings independently. Ctrl+Z restores the previous edit. Music and Effects keep their outer fades. Split outside a fade. Animated tutorial pointers stay whole.
+
+7. Drag the cyan left edge to skip source material while keeping the end fixed. The gold right edge changes the end. Snap layers aligns nearby edges to cuts, other bands or the playhead. Hold Ctrl while dragging for free placement or press Esc to cancel. Click a band and tap Left or Right for 0.04 seconds, or hold Shift for half a second. Manual pointer timing releases its spoken word link. Right-click to duplicate after a layer or remove it. Extend the movie if a copy runs past the end.
+
 Press F1 in Tracks for these steps. Try asking your connected agent to choose a video and propose a muted three-second B-roll inset at two seconds. Review the placement before applying. Newly saved B-roll projects require 0.6.1 or newer. Save a separate copy for older editors.'''
 PAGES['Tutorial pointers']='''Show viewers where to click
 
@@ -245,7 +249,7 @@ TIPS={
 'In (s)':(3,'First source second to keep.'),'Out (s)':(3,'Ending source boundary in seconds.'),
 'Volume (1 = original)':(6,'Use 0 to mute or 1 for original volume. Click Apply.'),
 'Split at source second':(3,'Enter a source time inside the clip, then click Split.'),
-'Timeline':(3,'Drag to scrub. Shift-drag to reorder.'),'Clips':(1,'Select a piece to edit.')}
+'Timeline':(3,'Click the seconds ruler or drag to scrub. Shift-drag to reorder. Right-click a layer to split, duplicate or remove it.'),'Clips':(1,'Select a piece to edit.')}
 
 class Guide:
     def __init__(self,root,practice):

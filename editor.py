@@ -248,12 +248,28 @@ def main(recovery_dir=None):
     clock=t.Label(root,text='0.00 / 0.00 s',anchor='e',bg='#192028',fg='#d5e8ef')
     clock.pack(fill='x',padx=16)
     timeline.pack(fill='x',padx=16)
+    ruler=t.Canvas(clock,bg='#192028',highlightthickness=0,height=22)
+    ruler.place(x=0,rely=1,anchor='sw',relwidth=1,height=17)
+    def ticks(*_):
+        ruler.delete('all')
+        total=tracks.length(rows)
+        width=ruler.winfo_width()
+        if not total or width<60:return
+        step=next((n*10**k for k in range(-3,10) for n in (1,2,5) if n*10**k*width/total>=85),total)
+        for j in range(int(total/step)+1):
+            sec=j*step
+            x=sec*width/total
+            ruler.create_line(x,6,x,21,fill='#7295ae')
+            if x+63<width:ruler.create_text(x+5,11,anchor='w',text=f'{sec:g}s',fill='#bdd4e6')
+    ruler.bind('<Configure>',ticks)
+    bands=None
     saved=state()
     future=[]
     history=[]
     previous=state()
     label_font=controls.font.nametofont('TkDefaultFont')
     def draw(*_):
+        ticks()
         timeline.delete('all')
         total=sum(c['end']-c['start'] for c in rows)
         x=0
@@ -285,6 +301,7 @@ def main(recovery_dir=None):
             x+=w
         cursor()
     def cursor():
+        if bands is not None:bands.marker()
         timeline.delete('cursor')
         clock.configure(text='0.00 / 0.00 s')
         if not rows or not box.curselection():return
@@ -360,6 +377,12 @@ def main(recovery_dir=None):
 
                 return
             offset-=length
+    def ruler_seek(e):
+        from types import SimpleNamespace
+        seek(SimpleNamespace(x=e.x*timeline.winfo_width()/max(1,ruler.winfo_width()),num=1))
+    ruler.configure(cursor='hand2')
+    ruler.bind('<Button-1>',ruler_seek)
+    ruler.bind('<B1-Motion>',ruler_seek)
     timeline.bind('<Configure>',draw)
     timeline.bind('<Button-1>',start_seek)
     timeline.bind('<Motion>',lambda e:timeline.configure(cursor='sb_h_double_arrow' if edge(e.x) is not None else 'hand2'))
@@ -794,6 +817,10 @@ def main(recovery_dir=None):
                 return 'break'
             window.bind('<F1>',track_help)
     bands=tracks.Bands(root,rows,layers,fields,refresh_tracks,selected,edit_tracks,status)
+    bands.point=position
+    t.Checkbutton(clock,text="Snap layers",variable=bands.snap,bg="#192028",fg="white",selectcolor="#168486").pack(side="left",anchor="n")
+    clock.pack_propagate(False)
+    clock.configure(height=3,anchor='ne')
     button(tools,'Tracks',edit_tracks)
     def overlay():
         paths=shelf.selected()
