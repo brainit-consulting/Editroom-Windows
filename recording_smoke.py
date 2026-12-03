@@ -38,6 +38,13 @@ def exercise(r):
     assert 2<info['end']<8 and not info['audio'],info
     assert len(info['highlights'])==1
     assert len(json.loads((path.parent/'markers.json').read_text()))==1
+    import recording
+    original=path.read_bytes()
+    (path.parent/'parts.txt').write_text('invalid manifest')
+    recovered=recording.recover(path.parent)
+    restored=e.clip(str(recovered))
+    assert restored['highlights']==info['highlights'] and abs(restored['end']-info['end'])<.1
+    assert path.read_bytes()==original and recovered!=path
     press(w,'Close');r.destroy();print('Preview, cancel, capture, mark, pause, resume, stop and import passed')
 
 with tempfile.TemporaryDirectory() as tmp:

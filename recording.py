@@ -24,6 +24,7 @@ class Audio:
     def __init__(self,folder,system,mic):
         import pyaudiowpatch as pa
         self.host=pa.PyAudio()
+        self.origin=time.monotonic()
         self.streams=[]
         self.levels={}
         self.paths=[]
@@ -43,12 +44,12 @@ class Audio:
         out=wave.open(str(path),'wb')
         out.setparams((channels,2,rate,0,'NONE',''))
         self.levels[name]=0
-        origin=time.monotonic()
+        origin=self.origin
         def write(data,count,timing,status):
             try:
                 # WASAPI can stop delivering packets during silence. Preserve that gap.
                 missing=int((time.monotonic()-origin)*rate)-count-out.tell()
-                if missing>rate//10:
+                if missing>rate//10 or (out.tell()==0 and missing>0):
                     while missing>0:
                         n=min(rate,missing)
                         out.writeframes(bytes(n*channels*2))
@@ -106,6 +107,7 @@ class Take:
                         self.frame=b'P6\n360 202\n255\n'+data
             threading.Thread(target=drain,args=(self.process.stdout,),daemon=True).start()
             self.started=time.monotonic()
+            self.audio_lead=self.started-self.audio.origin if self.audio else 0
         except Exception:
             if self.audio:self.audio.close()
             raise
@@ -116,7 +118,9 @@ class Take:
     def mark(self):
         if not self.process:raise RuntimeError('Start recording first')
         self.markers.append(round(self.position(),3))
-        (self.folder/'markers.json').write_text(json.dumps(self.markers),encoding='utf8')
+        tmp=self.folder/'markers.tmp'
+        tmp.write_text(json.dumps(self.markers),encoding='utf8')
+        tmp.replace(self.folder/'markers.json')
 
     def pause(self):
         if not self.process:return
@@ -141,11 +145,13 @@ class Take:
         if self.audio:
             for path in self.audio.paths:args+=['-i',str(path)]
             mix=''.join(f'[{i+1}:a]' for i in range(len(self.audio.paths)))
-            args+=['-filter_complex',mix+f'amix=inputs={len(self.audio.paths)},apad[a]',
+            args+=['-filter_complex',mix+f'amix=inputs={len(self.audio.paths)},atrim=start={self.audio_lead:.6f},asetpts=PTS-STARTPTS,apad[a]',
                 '-map','0:v','-map','[a]','-ac','2','-ar','48000','-c:a','aac']
-        part=self.part/'part.mkv'
+        part=self.part/'finishing.mkv'
         sp.check_output(args+['-c:v','copy','-t',str(duration),str(part)],stderr=sp.STDOUT,creationflags=HIDDEN)
-        self.parts.append(part)
+        completed=self.part/'part.mkv'
+        part.rename(completed)
+        self.parts.append(completed)
         self.elapsed+=duration
         (self.folder/'parts.txt').write_text(''.join("file '"+p.relative_to(self.folder).as_posix()+"'\n" for p in self.parts))
 
@@ -158,3 +164,33 @@ class Take:
             '-c','copy','-movflags','+faststart',str(tmp)],stderr=sp.STDOUT,creationflags=HIDDEN)
         tmp.rename(output)
         return output
+
+def recover(folder):
+    """Rebuild a new movie from consecutive completed segments without trusting a manifest."""
+    import shutil
+    folder=Path(folder)
+    parts=[]
+    while True:
+        part=folder/str(len(parts)+1)/'part.mkv'
+        if not part.is_file():break
+        if part.resolve().parent.parent!=folder.resolve():raise ValueError('Keep segments inside the take folder.')
+        parts.append(part)
+    if not parts:raise ValueError('No completed segments starting at 1. Check numbered folders for playable video.mkv and audio WAV files.')
+    out=folder/('Recovered-'+uuid4().hex[:8])
+    out.mkdir()
+    # Generate only numeric relative paths. Never execute a user-provided concat list.
+    manifest=folder/(out.name+'.txt')
+    manifest.write_text(''.join(f"file '{i}/part.mkv'\n" for i in range(1,len(parts)+1)),encoding='ascii')
+    tmp=out/'checking.mp4'
+    try:
+        sp.check_output(['ffmpeg','-v','error','-xerror','-n','-f','concat','-safe','1','-i',str(manifest),
+                         '-c','copy','-movflags','+faststart',str(tmp)],stderr=sp.STDOUT,creationflags=HIDDEN)
+        sp.check_output(['ffmpeg','-v','error','-xerror','-i',str(tmp),'-map','0:v:0','-map','0:a?',
+                         '-f','null','-'],stderr=sp.STDOUT,creationflags=HIDDEN)
+        marks=folder/'markers.json'
+        if marks.is_file() and not marks.is_symlink():shutil.copyfile(marks,out/marks.name)
+        result=out/'Recording.mp4'
+        tmp.rename(result)
+        return result
+    finally:
+        manifest.unlink(missing_ok=True)
