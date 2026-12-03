@@ -1,0 +1,159 @@
+1
+00:00:00,000 --> 00:00:04,539
+Watch the turn. If you were
+recording a long drive, how would
+you
+
+2
+00:00:04,539 --> 00:00:08,939
+find that moment again? In Editroom
+for Windows, press F8 as it
+
+3
+00:00:08,939 --> 00:00:10,475
+happens. Let’s try it.
+
+4
+00:00:10,475 --> 00:00:15,189
+In lesson seven we used OBS. This
+time, Editroom handles the
+
+5
+00:00:15,189 --> 00:00:20,375
+recording. Open the window you want
+to record. In My media, choose
+
+6
+00:00:20,375 --> 00:00:20,925
+Record.
+
+7
+00:00:20,925 --> 00:00:24,965
+Choose your game from the list. Use
+Refresh if you opened it
+
+8
+00:00:24,965 --> 00:00:29,341
+later. I’m recording a replay of our
+own Unity driving footage so
+
+9
+00:00:29,341 --> 00:00:33,314
+we can repeat the turn. Choose
+Preview and check the edges.
+
+10
+00:00:33,314 --> 00:00:36,950
+Recording a whole display can
+include private windows.
+
+11
+00:00:36,950 --> 00:00:41,555
+System audio includes other apps.
+Silence notifications first.
+
+12
+00:00:41,555 --> 00:00:46,011
+Microphone uses your default input.
+I’m leaving both off and
+
+13
+00:00:46,011 --> 00:00:50,615
+adding narration afterwards. For
+live commentary, make a short
+
+14
+00:00:50,615 --> 00:00:52,175
+test and listen back.
+
+15
+00:00:52,175 --> 00:00:56,219
+Start with thirty frames per second
+and High quality. Choose
+
+16
+00:00:56,219 --> 00:01:00,600
+Folder to set the destination.
+Select Add to timeline if you want
+
+17
+00:01:00,600 --> 00:01:05,048
+the take inserted automatically.
+Click Record, then switch to your
+
+18
+00:01:05,048 --> 00:01:06,800
+game during the countdown.
+
+19
+00:01:06,800 --> 00:01:11,532
+Here comes the turn. Press F8. You
+can mark several moments in a
+
+20
+00:01:11,532 --> 00:01:15,894
+single take. Press F9 to pause
+during a wait, then again to
+
+21
+00:01:15,894 --> 00:01:20,700
+resume. If another app uses those
+keys, use the recorder buttons.
+
+22
+00:01:20,700 --> 00:01:25,410
+Press F10 to finish. Editroom puts
+the movie in My media. Keep the
+
+23
+00:01:25,410 --> 00:01:29,764
+take folder together. It contains
+the recording, the original
+
+24
+00:01:29,764 --> 00:01:33,475
+segments and a small file with your
+highlight times.
+
+25
+00:01:33,475 --> 00:01:37,292
+Drag the recording onto the timeline
+if you didn’t add it
+
+26
+00:01:37,292 --> 00:01:41,577
+automatically. Find the cyan
+triangle. Start a little before it,
+
+27
+00:01:41,577 --> 00:01:45,996
+play through the action, then trim
+the extra footage. The triangle
+
+28
+00:01:45,996 --> 00:01:50,348
+stays in the editor. Use a tutorial
+pointer if viewers should see
+
+29
+00:01:50,348 --> 00:01:50,750
+a cue.
+
+30
+00:01:50,750 --> 00:01:55,083
+Your challenge is to mark two
+moments in one recording. Cut them
+
+31
+00:01:55,083 --> 00:01:59,214
+into a short story, add a voiceover
+and export. Find the free
+
+32
+00:01:59,214 --> 00:02:03,615
+course on Skool and our open source
+project on GitHub below. Tell
+
+33
+00:02:03,615 --> 00:02:05,375
+us what you would improve.
