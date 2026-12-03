@@ -2,6 +2,8 @@
 
 ## 0.8.0
 
+[Record gameplay with OBS](https://youtu.be/yH5RQavGwnI) · [Free Skool lesson 07](https://www.skool.com/codedungeon-1002/classroom/ca80e4b3?md=6006b30ca8bb47d7afd3e7b156002839) · [Written exercise](docs/obs-gameplay.md)
+
 [Watch the MCP word timing tutorial](https://youtu.be/8dnoQ5OHFlw) · [Follow free Skool lesson 06](https://www.skool.com/codedungeon-1002/classroom/ca80e4b3?md=5d5bd1e6469c4072b7ba0d1f4027bd4e) · [Download the City Drive exercise](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.8.0/City-Drive-Word-Sync.zip)
 
 Extract the ZIP and open `Start.json`. The narrator says “car” twice, once beside the parked car and again on the road. Ask your connected assistant to place a pointer for each mention. Compare `Linked.json`, `Adjusted.json`, `Moved.json` and `Manual.json` to see what follows the narration after you edit it.
