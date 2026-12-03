@@ -1,0 +1,207 @@
+1
+00:00:00,000 --> 00:00:04,727
+Watch the red car squeeze past the
+lamp post. Today we'll record a
+
+2
+00:00:04,727 --> 00:00:08,810
+game in OBS Studio, then turn a
+long drive into a short
+
+3
+00:00:08,810 --> 00:00:13,537
+highlight in Editroom for Windows.
+We're using our own Unity game,
+
+4
+00:00:13,537 --> 00:00:14,325
+City Drive.
+
+5
+00:00:14,325 --> 00:00:18,626
+Open your game in a window. In O B
+S, a scene is the layout
+
+6
+00:00:18,626 --> 00:00:23,074
+viewers see. A source supplies the
+picture or sound. Create a
+
+7
+00:00:23,074 --> 00:00:26,500
+fresh scene, then click the plus
+under Sources.
+
+8
+00:00:26,500 --> 00:00:31,053
+Choose Game Capture. Select capture
+specific window and pick your
+
+9
+00:00:31,053 --> 00:00:35,606
+game. If the preview stays black,
+try Window Capture. Right click
+
+10
+00:00:35,606 --> 00:00:40,019
+the picture and choose Transform,
+Fit to Screen. Check all four
+
+11
+00:00:40,019 --> 00:00:41,700
+edges before you record.
+
+12
+00:00:41,700 --> 00:00:46,410
+Resolution controls detail. For this
+game, twelve eighty by seven
+
+13
+00:00:46,410 --> 00:00:51,048
+twenty is a good starting point.
+Thirty frames a second gives us
+
+14
+00:00:51,048 --> 00:00:55,468
+smooth motion on a modest machine.
+Try sixty if your game and
+
+15
+00:00:55,468 --> 00:00:57,425
+recording both stay smooth.
+
+16
+00:00:57,425 --> 00:01:02,011
+Remember the recording path. An
+encoder compresses each frame.
+
+17
+00:01:02,011 --> 00:01:06,449
+Hardware H.264 can leave more
+processing power for the game.
+
+18
+00:01:06,449 --> 00:01:10,666
+Choose high quality and check free
+disk space. MKV is a
+
+19
+00:01:10,666 --> 00:01:15,400
+container that helps protect a take
+if recording is interrupted.
+
+20
+00:01:15,400 --> 00:01:19,914
+A game window limits the picture.
+Desktop audio can still include
+
+21
+00:01:19,914 --> 00:01:24,428
+notifications. Silence them, then
+check the game meter. If you're
+
+22
+00:01:24,428 --> 00:01:28,664
+speaking live, check the microphone
+separately and keep peaks
+
+23
+00:01:28,664 --> 00:01:32,275
+below red. For narration later, mute
+the microphone.
+
+24
+00:01:32,275 --> 00:01:36,569
+Set convenient shortcuts under
+Settings, Hotkeys. Record ten
+
+25
+00:01:36,569 --> 00:01:41,292
+seconds and stop. Open the saved
+file. Check the edges, motion and
+
+26
+00:01:41,292 --> 00:01:46,015
+sound. If you need an MP4,
+File, Remux Recordings changes the
+
+27
+00:01:46,015 --> 00:01:49,450
+container without compressing the
+picture again.
+
+28
+00:01:49,450 --> 00:01:54,218
+Finish your drive and stop
+recording. In Editroom, open My
+media,
+
+29
+00:01:54,218 --> 00:01:58,765
+choose OBS recordings, then
+Refresh. If the take is missing,
+
+30
+00:01:58,765 --> 00:02:03,166
+choose Folder and point to the
+recording path. Auto restores
+
+31
+00:02:03,166 --> 00:02:03,900
+detection.
+
+32
+00:02:03,900 --> 00:02:08,096
+Drag the take onto the timeline.
+Keep the approach short. Split
+
+33
+00:02:08,096 --> 00:02:11,959
+just before the turn. Remove waiting
+time, then cut to the
+
+34
+00:02:11,959 --> 00:02:16,221
+recovery while the car is moving.
+These practice shots come from
+
+35
+00:02:16,221 --> 00:02:20,550
+separate drives. Watch how the
+direction of travel connects them.
+
+36
+00:02:20,550 --> 00:02:25,189
+Try adding a voiceover. Say, watch
+the lamp post. Place a pointer
+
+37
+00:02:25,189 --> 00:02:29,685
+beside it and use the spoken words
+to time the cue. Preview the
+
+38
+00:02:29,685 --> 00:02:33,825
+result. Nudge it earlier if viewers
+need a moment to look.
+
+39
+00:02:33,825 --> 00:02:37,785
+Save the project and watch your
+export with headphones. Now try
+
+40
+00:02:37,785 --> 00:02:41,620
+opening with the tight turn. Which
+cut makes you want to keep
+
+41
+00:02:41,620 --> 00:02:45,643
+watching? Find the free Skool course
+and our work in progress on
+
+42
+00:02:45,643 --> 00:02:48,975
+GitHub in the description. Tell us
+what you recorded.
+
