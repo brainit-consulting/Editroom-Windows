@@ -82,6 +82,10 @@ def open_recorder(shelf):
     checks=[]
     for label,var in [('Cursor',cursor),('System audio',system),('Microphone',mic),('Add to timeline',append)]:
         c=ttk.Checkbutton(f,text=label,variable=var);c.pack(side='left',padx=4);checks.append(c)
+    editable=tk.BooleanVar(value=False)
+    separate=ttk.Checkbutton(row(),text='Also save Editable.json with separate tracks (uses extra disk and CPU)',variable=editable)
+    separate.pack(anchor='w')
+    checks.append(separate)
     camera=tk.StringVar(value='Off')
     corner=tk.StringVar(value='Bottom right')
     size=tk.IntVar(value=25)
@@ -109,7 +113,7 @@ def open_recorder(shelf):
     for label,var in zip(('System %','Mic %'),gains):
         ttk.Label(f,text=label).pack(side='left',padx=5)
         mixes.append(choice(f,var,[0,10,25,50,75,100,125,150,175,200],5))
-    ttk.Label(row(),text='Preview opens the selected camera. Its inset is permanent. System audio includes other apps.\nMix affects the movie only. Meters show input. Enabled sources keep their original WAVs.',wraplength=470).pack()
+    ttk.Label(row(),text='Preview opens the selected camera. The MP4 has a fixed inset. System audio includes other apps.\nMix affects the movie only. Meters show input. Enabled sources keep their original WAVs.',wraplength=470).pack()
     f=row();meters={}
     for label in ('System','Microphone'):
         ttk.Label(f,text=label).pack(side='left')
@@ -147,7 +151,7 @@ def open_recorder(shelf):
             src=choices[target.get()]
             if sources().get(target.get())!=src:raise ValueError('Source changed. Refresh and select it again.')
             take=rec.Take(dest.get(),src,cursor.get(),fps.get(),system.get(),mic.get(),
-                          {'Standard':24,'High':20,'Very high':16}[quality.get()],**options())
+                          {'Standard':24,'High':20,'Very high':16}[quality.get()],editable=editable.get(),**options())
             busy=True;status.set('Starting capture…');worker('started',take.start)
         except Exception as ex:events.put(('error',str(ex)))
         update()
@@ -215,7 +219,9 @@ def open_recorder(shelf):
                 note.set(str(value))
             elif kind=='finished':
                 take=None;shelf.query.set('');shelf.collect([value])
-                status.set('Saved to My media');note.set(str(value))
+                project=value.with_name('Editable.json')
+                status.set('Open project → Editable.json for separate tracks' if project.exists() else 'Saved to My media')
+                note.set(str(project if project.exists() else value))
                 if append.get():shelf.insert([value],None)
             elif kind=='error':
                 path=take.folder if take else None

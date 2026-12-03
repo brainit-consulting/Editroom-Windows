@@ -100,7 +100,9 @@ class Audio:
 
 class Take:
     def __init__(self,base,target,cursor=True,fps=30,system=False,mic=False,quality=20,
-                 camera='',corner='Bottom right',size=25,system_gain=100,mic_gain=100):
+                 camera='',corner='Bottom right',size=25,system_gain=100,mic_gain=100,editable=False):
+        self.editable=editable
+        self.segments=[]
         self.camera=camera
         self.corner,self.size=corner,size
         self.gains={'System':system_gain,'Microphone':mic_gain}
@@ -121,11 +123,21 @@ class Take:
         self.part.mkdir()
         self.audio=Audio(self.part,self.system,self.mic) if self.system or self.mic else None
         try:
+            graph=compose(self.src,self.camera,self.corner,self.size)
+            separate=[]
+            if self.editable and self.camera:
+                graph=graph.replace(',setpts=PTS-STARTPTS,split[base][ref]',
+                    ',setpts=PTS-STARTPTS,split=3[base][ref][clean]').replace(
+                    '[0:v]setpts=PTS-STARTPTS,setsar=1[cam]',
+                    '[0:v]setpts=PTS-STARTPTS,split[raw][inset];[inset]setsar=1[cam]')
+                for label,name in (('clean','Screen'),('raw','Camera')):
+                    separate+=['-map',f'[{label}]','-c:v','libx264','-preset','veryfast',
+                               '-pix_fmt','yuv420p','-crf',str(self.quality),str(self.part/(name+'.mkv'))]
             with (self.part/'capture.log').open('wb') as log:
                 self.process=sp.Popen(['ffmpeg','-hide_banner','-loglevel','warning','-n',
-                    *camera_input(self.camera),'-filter_complex',compose(self.src,self.camera,self.corner,self.size)+',split=2[main][small];[small]fps=2,scale=360:202:force_original_aspect_ratio=decrease,pad=360:202:(ow-iw)/2:(oh-ih)/2,format=rgb24[preview]','-map','[main]','-c:v','libx264','-preset','veryfast','-crf',str(self.quality),
+                    *camera_input(self.camera),'-filter_complex',graph+',split=2[main][small];[small]fps=2,scale=360:202:force_original_aspect_ratio=decrease,pad=360:202:(ow-iw)/2:(oh-ih)/2,format=rgb24[preview]','-map','[main]','-c:v','libx264','-preset','veryfast','-crf',str(self.quality),
                     '-g','60','-cluster_time_limit','1000','-flush_packets','1',str(self.part/'video.mkv'),
-                    '-map','[preview]','-c:v','rawvideo','-threads','1','-f','rawvideo','pipe:1'],
+                    *separate,'-map','[preview]','-c:v','rawvideo','-threads','1','-f','rawvideo','pipe:1'],
                     stdin=sp.PIPE,stdout=sp.PIPE,stderr=log,creationflags=HIDDEN)
             def drain(pipe):
                 with pipe:
@@ -183,6 +195,8 @@ class Take:
         completed=self.part/'part.mkv'
         part.rename(completed)
         self.parts.append(completed)
+        self.segments.append((self.part,self.elapsed,duration,self.audio_lead,
+                              list(self.audio.paths) if self.audio else []))
         self.elapsed+=duration
         (self.folder/'parts.txt').write_text(''.join("file '"+p.relative_to(self.folder).as_posix()+"'\n" for p in self.parts))
 
@@ -194,7 +208,38 @@ class Take:
         sp.check_output(['ffmpeg','-v','error','-n','-f','concat','-i',str(self.folder/'parts.txt'),
             '-c','copy','-movflags','+faststart',str(tmp)],stderr=sp.STDOUT,creationflags=HIDDEN)
         tmp.rename(output)
+        if self.editable:self.write_edit()
         return output
+
+    def write_edit(self):
+        """Use portable relative paths and existing track types. Never overwrite a saved edit."""
+        def seconds(path):
+            return float(sp.check_output(['ffprobe','-v','error','-show_entries','format=duration',
+                '-of','csv=p=0',str(path)],creationflags=HIDDEN))
+        clips=[]
+        layers=[]
+        at=0.
+        for folder,start,duration,lead,audio in self.segments:
+            screen=folder/('Screen.mkv' if self.camera else 'video.mkv')
+            length=min(duration,seconds(screen))
+            rel=lambda path:path.relative_to(self.folder).as_posix()
+            clips.append(dict(path=rel(screen),start=0,end=length,audio=False,volume=1,
+                highlights=[round(t-start,3) for t in self.markers if start<=t<start+length]))
+            if self.camera:
+                cam=folder/'Camera.mkv'
+                layers.append(dict(kind='B-roll',path=rel(cam),at=at,duration=min(length,seconds(cam)),
+                    width=self.size,x=98 if 'right' in self.corner else 2,
+                    y=98 if 'Bottom' in self.corner else 2,framing='Original shape',
+                    border='On',border_color='#43E3F5',radius=0))
+            for path in audio:
+                with wave.open(str(path)) as wav:available=wav.getnframes()/wav.getframerate()-lead
+                if available>=.001:
+                    layers.append(dict(kind='Effects',path=rel(path),at=at,trim=lead,
+                        duration=min(length,available),gain=self.gains[path.stem]/100))
+            at+=length
+        tmp=self.folder/'Editable.tmp'
+        tmp.write_text(json.dumps(dict(format=6,clips=clips,narration=[],layers=layers),indent=2),encoding='ascii')
+        tmp.rename(self.folder/'Editable.json')
 
 def recover(folder):
     """Rebuild a new movie from consecutive completed segments without trusting a manifest."""
