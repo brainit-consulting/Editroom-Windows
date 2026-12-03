@@ -102,7 +102,7 @@ def open_recorder(shelf):
     f=row()
     def update():
         locked=bool(take or busy or armed)
-        for c in [reload_btn,preview_btn,folder_btn,*checks]:c.configure(state='disabled' if locked else 'normal')
+        for c in [reload_btn,preview_btn,folder_btn,repair,*checks]:c.configure(state='disabled' if locked else 'normal')
         for c in (pick,rate,preset):c.configure(state='disabled' if locked else 'readonly')
         start.configure(text='Pause  F9' if take and take.process else 'Resume  F9' if take else 'Record  F9',
                         state='disabled' if busy or armed else 'normal')
@@ -142,12 +142,23 @@ def open_recorder(shelf):
         update()
     def marker():
         if take and take.process and not busy:
-            take.mark();note.set(f'Highlight {len(take.markers)} at {take.markers[-1]:.2f} s')
+            try:take.mark()
+            except OSError as exc:
+                note.set(f'Marker could not be saved: {exc}')
+                return
+            note.set(f'Highlight {len(take.markers)} at {take.markers[-1]:.2f} s')
     start=btn(f,'Record  F9',toggle);mark=btn(f,'Highlight  F8',marker);stop=btn(f,'Stop  F10',finish)
     def close():
         if busy or take or armed:note.set('Stop or cancel before closing.');return
         quit_keys.set();w.destroy()
     btn(f,'Close',close)
+    def recover():
+        nonlocal busy
+        folder=filedialog.askdirectory(parent=w,title='Choose a take folder containing numbered segments')
+        if not folder:return
+        busy=True;status.set('Checking completed segments…');update()
+        worker('recovered',lambda:rec.recover(folder))
+    repair=btn(f,'Recover…',recover)
     ttk.Label(row(),textvariable=note,wraplength=480).pack()
     w.protocol('WM_DELETE_WINDOW',close)
     def poll():
@@ -166,6 +177,10 @@ def open_recorder(shelf):
                 canvas.create_image(180,101,image=canvas.image)
                 status.set('Check the picture and audio choices before recording.')
             elif kind=='paused':status.set('Paused · Resume or Stop to finish')
+            elif kind=='recovered':
+                shelf.query.set('');shelf.collect([value])
+                status.set('Recovered completed segments to My media')
+                note.set(str(value))
             elif kind=='finished':
                 take=None;shelf.query.set('');shelf.collect([value])
                 status.set('Saved to My media');note.set(str(value))

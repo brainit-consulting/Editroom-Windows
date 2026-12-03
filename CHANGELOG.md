@@ -1,5 +1,10 @@
 # Windows release history
 
+## 0.9.1
+
+- Recover completed segments to a separate verified copy. Preserve original media and highlight times.
+- Align system and microphone clocks at startup, trim device setup time and save marker updates atomically.
+
 ## 0.9.0
 
 - Record a game window or display locally with optional system and microphone sound.

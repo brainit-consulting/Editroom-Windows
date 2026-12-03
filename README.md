@@ -1,6 +1,8 @@
 # Editroom for Windows 11 (early preview)
 
-## 0.9.0
+## 0.9.1
+
+After an interruption choose Record… → Recover… and select the take folder. Editroom rebuilds consecutive completed segments into a separate, checked copy in My media. Inspect later unfinished files manually. Audio inputs now share a timing origin and setup time is trimmed before mixing.
 
 [Watch the built-in recording tutorial](https://youtu.be/aBCUlB_vTRU) · [Free Skool lesson 08](https://www.skool.com/codedungeon-1002/classroom/ca80e4b3?md=490cba30d34c41f29f453498b5c12908) · [All eight lessons](https://www.youtube.com/playlist?list=PLfGJv3BB7IOE)
 
@@ -70,7 +72,7 @@ Editroom is a work in progress. [Tell us what you tried](https://github.com/brai
 
 ## Install on Windows 11 x64
 
-[Download Editroom Setup 0.9.0](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.9.0/Editroom-Setup-0.9.0.exe). This independent preview is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.9.0.exe.sha256) before running it.
+[Download Editroom Setup 0.9.1](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.9.1/Editroom-Setup-0.9.1.exe). This independent preview is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.9.1.exe.sha256) before running it.
 
 Recording requires the gfxcapture filter. Install FFmpeg with ffmpeg, ffprobe and ffplay on PATH first. Setup checks for all three. Python is included. Run Setup, then open Editroom from Start or the optional desktop shortcut. Remove it through Settings > Apps > Installed apps.
 
