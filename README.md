@@ -2,6 +2,12 @@
 
 ## 0.7.0
 
+[Watch the City Drive pointer tutorial](https://youtu.be/YNtdbPQyCAE) · [Follow the free Skool lesson](https://www.skool.com/codedungeon-1002/classroom/ca80e4b3?md=747ac0257a4e44929a5fc7159c37d7d8) · [Download the editable practice project](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.7.0/Practice-070.zip)
+
+Extract the ZIP, open `Tutorial.json` and save a working copy. Double-click a Tutorial bar to see how the arrow reaches the scissors or highlights the car during the replay.
+
+![Editroom pointer settings with the scissors highlighted](guide/tutorial.png)
+
 Choose Tutorial to animate an arrow over a recording. Click the destination and Shift-click the starting point. Set a click ripple, spotlight, zoom or short label. Align the click to a narration line using a manual offset in seconds. Double-click the timeline bar to revise it. Render preview checks the timing.
 
 Connected agents can propose pointers through arrange_media for approval. Try asking “At four seconds, move a pointer to the centre over 0.6 seconds, flash at five seconds and label it Split clip. Show me the proposal.”
