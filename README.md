@@ -12,6 +12,8 @@ Save a separate project copy for older editors. Placement follows movie time whe
 
 ![Built-in cyan inset border](examples/screenshots/border.png)
 
+[Watch the framed replay](https://youtu.be/MT7okWh1IuI) · [Free Editroom course for Skool members](https://www.skool.com/codedungeon-1002/classroom/ca80e4b3)
+
 [Try the 0.6.0 City Drive replay project](examples/city-060). It uses a separate transparent frame for compatibility.
 
 An independent Windows implementation inspired by [Robbie Tilton's Editroom](https://github.com/robbietilton/Editroom), reviewed at b119f9d. The original MIT notice is preserved in LICENSE. This project is unaffiliated with the original developers.
