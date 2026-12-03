@@ -39,10 +39,12 @@ async def test():
                 picked=await call('choose_media')
             assert 'path' not in picked['media'][0]
             items=[dict(kind='Overlay',asset=picked['media'][0]['asset']),
-                   dict(kind='B-roll',asset=picked['media'][1]['asset'],at=1,trim=.5,duration=2,width=35,border='On',border_color='#28EDFF',radius=12)]
+                   dict(kind='B-roll',asset=picked['media'][1]['asset'],at=1,trim=.5,duration=2,width=35,border='On',border_color='#28EDFF',radius=12),
+                   dict(kind='Tutorial',at=1,x=65,y=40,label='Split clip',click_at=1)]
             changed=await call('arrange_media',revision=picked['revision'],items=items)
             assert 'layers' in changed,changed
             assert changed['layers'][0]['name']=='map.png',changed
+            assert changed['layers'][2]['label']=='Split clip' and changed['layers'][2]['click_at']==1
             assert changed['layers'][1]['radius']==12
             assert changed['layers'][1]['kind']=='B-roll' and changed['layers'][1]['gain']==0
             assert 'error' in await call('arrange_media',revision=changed['revision'],items=items)
