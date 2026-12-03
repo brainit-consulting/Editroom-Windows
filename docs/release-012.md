@@ -8,3 +8,7 @@ In My media → Record, turn on **Also save Editable.json** before recording. St
 * Separate capture uses extra processing and storage and retains the full camera image. Recovery restores completed combined segments only. Test a short take on your hardware first.
 
 Unsigned Windows 11 preview. Physical webcam latency and long-session drift still need device testing.
+
+[Watch Lesson 11](https://youtu.be/sLFrCT6PnFI) · [Free Skool exercise](https://www.skool.com/codedungeon-1002/classroom/ca80e4b3?md=9e3e0151a8e94c35aa8191fce556feb8)
+
+Extract Last-Turn.zip and open Start.json. Compare Moved.json and Result.json. The practice camera is illustrated, the voice is synthesized locally and the film combines new street footage with earlier driving takes.

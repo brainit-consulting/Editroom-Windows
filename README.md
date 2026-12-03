@@ -2,6 +2,8 @@
 
 ## 0.12.0
 
+[Watch Lesson 11](https://youtu.be/sLFrCT6PnFI) · [Free Skool exercise](https://www.skool.com/codedungeon-1002/classroom/ca80e4b3?md=9e3e0151a8e94c35aa8191fce556feb8)
+
 In My media → Record, turn on **Also save Editable.json** before recording. Stop normally. Open the project shown in the recorder to edit the clean screen, camera and audio separately. Recording.mp4 remains ready to share.
 
 * In Tracks, select Camera.mkv under B-roll to move, resize, hide, remove or frame it. Set opacity to zero to hide it.
