@@ -9,7 +9,7 @@ def show(agent,options=None):
     if not agent.rows:raise ValueError('Add recordings to the timeline first.')
     rows=deepcopy(agent.rows)
     w=tk.Toplevel(agent.root);w.title('Rough cut · Editroom');w.transient(agent.root)
-    w.geometry('840x620');w.minsize(680,520);w.grab_set()
+    w.geometry('840x620');w.minsize(800,520);w.grab_set()
     items=[];events=queue.Queue();busy=False;preview=None
     opts=dict(mode='markers',before=5,after=3,target=0,threshold=-38,pause=.8)
     opts.update(options or {})
@@ -20,7 +20,7 @@ def show(agent,options=None):
     def error(ex):mb.showerror('Rough cut',str(ex),parent=w)
     def field(f,name,value):
         ttk.Label(f,text=name).pack(side='left',padx=3)
-        v=tk.StringVar(value=str(value));ttk.Entry(f,width=7,textvariable=v).pack(side='left');return v
+        v=tk.StringVar(value=str(value));ttk.Entry(f,width=13 if name in ('Start (s)','End (s)') else 7,textvariable=v).pack(side='left');return v
     f=bar();ttk.Label(f,text='Build from').pack(side='left')
     modes={'Highlights':'markers','Remove quiet pauses':'sound','Highlights minus pauses':'both'}
     mode=ttk.Combobox(f,state='readonly',values=list(modes),width=24)
@@ -109,7 +109,7 @@ def show(agent,options=None):
             busy=False;result=events.get()
             if isinstance(result,Exception):status.set('Analysis failed. Previous suggestions are unchanged.');error(result)
             elif isinstance(result,tuple):
-                key,words=result;agent.cut_words[key]=words;display_words();status.set('Local transcript ready. Select a range to read its words.')
+                key,words=result;agent.cut_words[key]=words;display_words();status.set('Local transcript ready. Choose Save words to export source times.')
             else:items[:]=result;draw()
         if w.winfo_exists():w.after(120,poll)
     def suggest():
@@ -131,7 +131,10 @@ def show(agent,options=None):
         if not c.get('audio'):return error('This clip has no audio track.')
         key=(c['path'],c['start'],c['end'])
         job(lambda:(key,[(word,t) for word,t in word_timing.recognize(c['path']) if c['start']<=t<c['end']]))
-    def close():stop();w.destroy()
+    def close():
+        import gc
+        stop();w.destroy()
+        agent.root.after_idle(gc.collect)
     def finish(save):
         i=selected()
         if i is not None and (a.get()!=f"{items[i]['start']:.6f}" or b.get()!=f"{items[i]['end']:.6f}"):
