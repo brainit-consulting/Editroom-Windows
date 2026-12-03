@@ -59,3 +59,7 @@ Playback uses the sequence snapshot from the button press. The editor cursor doe
 The optional unsigned build includes Python and Tk. Install FFmpeg separately with ffmpeg, ffprobe and ffplay on PATH. Keep the entire Editroom folder together in a writable location and run Editroom.exe. Temporary media is stored alongside the executable.
 
 To build on Windows, install PyInstaller in a Python environment with Tk. Run .\build-portable.ps1 in PowerShell. Use -Python to specify python.exe and -Output to select a fresh destination. The script checks packaged Tk initialization and a generated video import, export and duration probe. It does not install system components or publish binaries.
+
+## Arrange clips on the timeline
+
+Hold Shift and drag a clip onto its desired position. Release to move it. Ctrl+Z reverses the move. Up and Down remain available for short clips. Ordinary dragging scrubs the source. The gold marker and elapsed / total seconds show the selected edit position across the sequence. The desktop test simulates dragging a split clip, checks its new position and reverses the move.

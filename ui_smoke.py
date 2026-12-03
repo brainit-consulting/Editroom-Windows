@@ -34,6 +34,14 @@ with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as d:
         assert box.size()==1
         buttons['Redo'].invoke()
         assert box.size()==2
+        width=canvas.winfo_width()
+        canvas.event_generate('<Shift-Button-1>',x=width//10,y=25)
+        canvas.event_generate('<B1-Motion>',x=width*3//4,y=25)
+        canvas.event_generate('<ButtonRelease-1>',x=width*3//4,y=25)
+        assert '2.000' in box.get(0) and box.curselection()==(1,)
+        assert len(canvas.find_withtag('cursor'))==2
+        buttons['Undo'].invoke()
+        assert '0.500' in box.get(0)
         buttons['Fades'].invoke()
         dialog=next(w for w in root.winfo_children() if isinstance(w,e.t.Toplevel))
         entry=next(w for w in dialog.winfo_children() if isinstance(w,e.t.Entry))

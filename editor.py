@@ -75,7 +75,7 @@ def main():
     root.option_add('*Font','{Segoe UI} 11')
     rows=[]
     events=queue.Queue()
-    status=t.StringVar(value='Import video to begin. Select a clip, edit seconds and volume, then click Apply.')
+    status=t.StringVar(value='Drag to scrub. Shift-drag to reorder clips. Click Apply after changing trim or volume.')
     def error(kind,e,tb):
         mb.showerror('Editroom',getattr(e,'output',str(e)))
     root.report_callback_exception=error
@@ -144,7 +144,48 @@ def main():
             timeline.create_rectangle(x,5,x+w,62,fill='#168486' if i in box.curselection() else '#395575')
             if w>54:timeline.create_text(x+6,30,anchor='w',fill='white',text=f"{i+1}   {c['end']-c['start']:.2f}s" if w>110 else str(i+1))
             x+=w
+        cursor()
+    def cursor():
+        timeline.delete('cursor')
+        if not rows or not box.curselection():return
+        i=index()
+        try:point=float(values[3].get())
+        except ValueError:return
+        if not rows[i]['start']<=point<=rows[i]['end']:return
+        elapsed=sum(c['end']-c['start'] for c in rows[:i])+point-rows[i]['start']
+        total=sum(c['end']-c['start'] for c in rows)
+        width=timeline.winfo_width()
+        x=width*elapsed/total
+        timeline.create_line(x,0,x,70,fill='#ffcb60',width=2,tags='cursor')
+        timeline.create_text(width-6,52,anchor='e',fill='white',tags='cursor',
+                             text=f'{elapsed:.2f} / {total:.2f} s')
+    drag=[None]
+    def target(x):
+        remaining=max(0,x)/timeline.winfo_width()*sum(c['end']-c['start'] for c in rows)
+        for i,c in enumerate(rows):
+            remaining-=c['end']-c['start']
+            if remaining<0:return i
+        return len(rows)-1
+    def begin_move(e):
+        if rows:drag[0]=target(e.x)
+    def moving(e):
+        if drag[0] is not None:
+            status.set(f'Move clip {drag[0]+1} to position {target(e.x)+1}. Release to apply.')
+    def finish_move(e):
+        source=drag[0]
+        drag[0]=None
+        if source is None or source>=len(rows):return
+        dest=target(e.x)
+        if source!=dest:
+            rows.insert(dest,rows.pop(source))
+            refresh(dest)
+        status.set('Shift-drag to reorder clips. Ctrl+Z undoes the move.')
+    timeline.bind('<Shift-Button-1>',begin_move)
+    timeline.bind('<ButtonRelease-1>',finish_move)
     def seek(e):
+        if drag[0] is not None:
+            moving(e)
+            return
         offset=max(0,e.x)/timeline.winfo_width()*sum(c['end']-c['start'] for c in rows)
         for i,c in enumerate(rows):
             length=c['end']-c['start']
@@ -156,8 +197,7 @@ def main():
                     select()
                 timeline.last_clip=i
                 values[3].set(c['start']+offset)
-                timeline.delete('cursor')
-                timeline.create_line(e.x,0,e.x,70,fill='#ffcb60',width=2,tags='cursor')
+
                 return
             offset-=length
     timeline.bind('<Configure>',draw)
@@ -232,7 +272,7 @@ def main():
         v=t.StringVar()
         values.append(v)
         t.Entry(fields,textvariable=v,width=10).pack(side='left',padx=4)
-    values[3].trace_add('write',lambda *_:request_frame())
+    values[3].trace_add('write',lambda *_:(request_frame(),cursor()))
     bottom=bar()
     t.Label(root,textvariable=status,bg='#192028',fg='#86dfda',wraplength=850).pack(pady=8)
     def index():
