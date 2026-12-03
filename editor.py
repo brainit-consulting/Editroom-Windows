@@ -1,7 +1,7 @@
 import tkinter as t, json, subprocess as sp, os, tempfile, threading, queue
 from tkinter import filedialog as fd, messagebox as mb
 from pathlib import Path
-import sys
+import sys, uuid
 
 WORKSPACE = Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
 from fractions import Fraction
@@ -67,7 +67,34 @@ def render(rows,out,size="1920:1080",fps='30',quality='High'):
         (folder/'list.txt').write_text(''.join(f'file {i}.mov\n' for i in range(len(rows))))
         run(['ffmpeg','-v','error','-n','-f','concat','-i',str(folder/'list.txt'),'-c:v','copy','-c:a','aac','-b:a','192k','-movflags','+faststart',out])
 
-def main():
+def write_project(destination,rows):
+    temporary=None
+    try:
+        with tempfile.NamedTemporaryFile(dir=destination.parent,delete=False) as f:
+            temporary=Path(f.name)
+            f.write(json.dumps(rows,indent=2).encode())
+            f.flush()
+            os.fsync(f.fileno())
+        temporary.replace(destination)
+    finally:
+        if temporary:
+            temporary.unlink(missing_ok=True)
+
+def main(recovery_dir=None):
+    recovery_dir=Path(recovery_dir or Path(os.environ['LOCALAPPDATA'])/'Editroom'/'Recovery')
+    recovery=None
+    def snapshot_path():
+        return recovery_dir/('Sequence-'+uuid.uuid4().hex+'.json')
+    def backup():
+        nonlocal recovery
+        try:
+            recovery_dir.mkdir(parents=True,exist_ok=True)
+            if recovery is None:
+                recovery=snapshot_path()
+            write_project(recovery,rows)
+        except OSError as exc:
+            mb.showwarning('Recovery unavailable','Save a project copy manually. '+str(exc))
+
     root=t.Tk()
     root.title('Editroom   /   Windows preview')
     root.geometry('1100x650')
@@ -285,6 +312,7 @@ def main():
             for v,n in zip(values,[c['start'],c['end'],c['volume'],(c['start']+c['end'])/2]): v.set(n)
     box.bind('<<ListboxSelect>>',select)
     def refresh(i=0):
+        backup()
         if previous!=rows:
             future.clear()
             history.append(previous.copy())
@@ -304,26 +332,22 @@ def main():
         for p in fd.askopenfilenames():
             rows.append(clip(p))
             refresh(len(rows)-1)
-    def project(save):
+    def project(save,recover=False):
+        nonlocal recovery
         if save:
             p=fd.asksaveasfilename(defaultextension='.json',filetypes=[('Windows project','*.json')])
             if p:
                 if Path(p).suffix.lower()!='.json': raise ValueError('Use .json')
-                destination=Path(p)
-                with tempfile.NamedTemporaryFile(dir=destination.parent,delete=False) as f:
-                    temporary=Path(f.name)
-                    f.write(json.dumps(rows,indent=2).encode())
-                    f.flush()
-                    os.fsync(f.fileno())
-                try:
-                    temporary.replace(destination)
-                finally:
-                    temporary.unlink(missing_ok=True)
+                write_project(Path(p),rows)
                 saved[:]=[c.copy() for c in rows]
                 status.set('Saved '+p)
                 return True
         else:
-            p=fd.askopenfilename(filetypes=[('Windows project','*.json')])
+            options={}
+            if recover:
+                recovery_dir.mkdir(parents=True,exist_ok=True)
+                options=dict(initialdir=str(recovery_dir),title='Recover a sequence (sort by Date modified)')
+            p=fd.askopenfilename(**options,filetypes=[('Windows project','*.json')])
             if p:
                 data=json.loads(Path(p).read_text())
                 for c in data:
@@ -332,6 +356,7 @@ def main():
                     if not 0<=c['start']<c['end']<=clip(c['path'])['end'] or not 0<=c['volume']<=10: raise ValueError('Invalid project')
                 if not isinstance(data,list): raise ValueError('Expected a clip list')
                 if not can_leave():return
+                recovery=None
                 rows[:]=data
                 saved[:]=[c.copy() for c in rows]
                 refresh()
@@ -437,6 +462,7 @@ def main():
     button(top,'Colour',grade)
     button(top,'Fades',fade_dialog)
     button(top,'Open project',lambda:project(False))
+    button(top,'Recover',lambda:project(False,True))
     button(top,'Save as',lambda:project(True))
     button(top,'Render preview',lambda:export(True))
     button(top,'Export MP4',lambda:export(False))

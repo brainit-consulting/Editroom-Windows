@@ -9,7 +9,7 @@ Install Python 3.13 with Tk and an FFmpeg build including ffmpeg, ffprobe, ffpla
 1. Import one or more videos. Each row represents a clip in playback order.
 2. Click the timeline to choose a source position. Play clip opens that clip in a separate player. Space pauses and Esc closes it.
 3. Set source in/out times in seconds and volume (1 is original). Click Apply before changing selection. Split divides at the selected position. Use Up and Down to reorder. Ctrl+Z undoes recent sequence changes.
-4. Save as JSON before closing. Projects reference original paths. Keep the media in place. There is no autosave.
+4. Save as JSON before closing. Projects reference original paths. Keep the media in place. Use Save as for a permanent named project.
 5. Open Export settings to choose 720p, 1080p or UHD, frame rate and quality. Render preview creates a retained file under tmp* and opens the default player. Export MP4 needs a fresh filename. Keep the app open until rendering finishes. Default output is 30 fps H.264 with stereo AAC and letterboxing as needed.
 
 ## Scope and verification
@@ -63,3 +63,10 @@ To build on Windows, install PyInstaller in a Python environment with Tk. Run .\
 ## Arrange clips on the timeline
 
 Hold Shift and drag a clip onto its desired position. Release to move it. Ctrl+Z reverses the move. Up and Down remain available for short clips. Ordinary dragging scrubs the source. The gold marker and elapsed / total seconds show the selected edit position across the sequence. The desktop test simulates dragging a split clip, checks its new position and reverses the move.
+
+
+## Recover applied edits
+
+Each open sequence keeps a local JSON snapshot under %LOCALAPPDATA%\Editroom\Recovery. Applied changes, including removal and undo, replace the snapshot atomically. Opening a project starts another snapshot. Click Recover, sort by Date modified, open the desired file and use Save as to keep a named copy.
+
+Snapshots remain after closing or discarding edits and contain source filenames and paths. Remove old snapshots manually when no longer needed. They exclude media, uncommitted field changes and export preferences. The desktop test checks separate snapshots and reopens one through Recover.

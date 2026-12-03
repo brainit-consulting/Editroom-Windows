@@ -65,6 +65,14 @@ with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as d:
             assert box.size()==2
         buttons['Undo'].invoke()
         assert box.size()==2
+        backups=list((Path(d)/'recovery').glob('*.json'))
+        assert len(backups)>=2
+        current=next(p for p in backups if len(e.json.loads(p.read_text()))==2)
+        with patch.object(e.fd,'askopenfilename',return_value=str(current)) as choose:
+            buttons['Recover'].invoke()
+            assert Path(choose.call_args.kwargs['initialdir'])==Path(d)/'recovery'
+        assert box.size()==2 and current.exists()
+        print('Recovery snapshot isolation and reopening passed')
         # Run the actual sequence player with SDL dummy devices and check cache reuse.
         import os
         make=e.tempfile.mkdtemp
@@ -92,7 +100,7 @@ with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as d:
                 print('Sequence render, cached seek and headless player exit passed')
         root.destroy()
     with patch.object(e.fd,'askopenfilenames',return_value=[src]),patch.object(e.t.Tk,'mainloop',exercise):
-        e.main()
+        e.main(Path(d)/'recovery')
     for size in ['1280:720','3840:2160']:
         out=str(Path(d)/(size.replace(':','x')+'.mp4'))
         e.render([dict(e.clip(src),end=.2)],out,size)
