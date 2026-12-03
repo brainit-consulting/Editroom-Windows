@@ -107,7 +107,9 @@ def graph(source,cues,folder,fps='30',instant=False):
                 pivot=pct/100
                 return f"'{side}*({pivot}+({far}-{pivot})/{z})'"
             corners=':'.join(axis(side,pct,far) for a,b in [(0,0),(1,0),(0,1),(1,1)] for side,pct,far in [('W',c['x'],a),('H',c['y'],b)])
-            filters.append(f'{source}perspective={corners}:eval=frame[zoom{i}]')
+            # Pass frames outside this cue through untouched, even in long lessons.
+            gate='' if instant else f":enable='gte(t,{start})*lt(t,{start+duration})'"
+            filters.append(f'{source}perspective={corners}:eval=frame{gate}[zoom{i}]')
             source=f'[zoom{i}]'
         first=math.ceil(start*rate-1e-7);last=math.ceil((start+duration)*rate-1e-7)
         # ASS uses centiseconds. Put boundaries halfway between output samples.

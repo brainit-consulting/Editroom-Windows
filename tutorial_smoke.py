@@ -13,4 +13,15 @@ with tempfile.TemporaryDirectory() as tmp:
   data=frame(at);assert len(data)==640*360*3
   bright=sum(x>200 for x in data[::3])
   assert (bright>50)==(at==1.55),(at,bright)
+ # A full-range JPEG after a cutaway used to stall the long lesson export.
+ photo=p/'end.jpg'
+ sp.check_call(['ffmpeg','-loglevel','error','-i',str(src),'-frames:v','1',str(photo)])
+ inset=tracks.make(str(src),'B-roll',.4,duration=1,width=30)
+ mixed=p/'mixed.mp4'
+ original=e.run
+ e.run=lambda args:sp.check_output(args,stderr=sp.STDOUT,timeout=60)
+ try:e.render([e.clip(str(src)),dict(e.clip(str(photo)),end=1)],mixed,'640:360',layers=[cue,inset])
+ finally:e.run=original
+ count=int(sp.check_output(['ffprobe','-v','error','-select_streams','v','-show_entries','stream=nb_frames','-of','csv=p=0',str(mixed)]))
+ assert count==120,count
  print('Tutorial export passed')

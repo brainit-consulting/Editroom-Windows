@@ -68,6 +68,8 @@ def render(rows,out,size="1920:1080",fps='30',quality='High',voices=(),layers=()
         raise ValueError('Unsupported export settings')
     with tempfile.TemporaryDirectory(dir=WORKSPACE) as tmp:
         folder=Path(tmp)
+        # Keep video and full-range JPEG frames in one output colour format.
+        # A mid-sequence pixel format change can restart or stall the overlay graph.
         # Round cumulative cut positions so fractional frames do not accumulate.
         rate=Fraction(fps)
         elapsed=Fraction(0)
@@ -85,7 +87,7 @@ def render(rows,out,size="1920:1080",fps='30',quality='High',voices=(),layers=()
             if not c['audio']:
                 args+=['-f','lavfi','-i','anullsrc']
             run(args+['-map','0:v:0','-map','0:a:0' if c['audio'] else '1:a:0','-t',duration,
-                '-vf',grade_filter(c)+f',scale={size}:force_original_aspect_ratio=decrease:force_divisible_by=2,pad={size}:(ow-iw)/2:(oh-ih)/2,setsar=1{motion},tpad=stop_mode=clone:stop_duration={duration if still and not motion else 1},fps={fps}'+fades(c),
+                '-vf',grade_filter(c)+f',scale={size}:force_original_aspect_ratio=decrease:force_divisible_by=2:out_range=tv:out_color_matrix=bt709,pad={size}:(ow-iw)/2:(oh-ih)/2,setsar=1{motion},format=yuv420p,setparams=range=limited:colorspace=bt709:color_primaries=bt709:color_trc=bt709,tpad=stop_mode=clone:stop_duration={duration if still and not motion else 1},fps={fps}'+fades(c),
                 '-af','volume='+str(c['volume'])+',apad'+fades(c,True),'-ar','48000','-ac','2','-c:a','pcm_s16le','-c:v','libx264','-preset','veryfast','-crf',str(QUALITY[quality]),'-pix_fmt','yuv420p',str(folder/f'{i}.mov')])
         (folder/'list.txt').write_text(''.join(f'file {i}.mov\n' for i in range(len(rows))))
         picture=transitions.video(run,folder,rows,counts,fps,QUALITY[quality])
