@@ -1,0 +1,266 @@
+1
+00:00:00,575 --> 00:00:01,912
+Watch the red car.
+
+2
+00:00:01,912 --> 00:00:05,412
+Two moments from the same drive,
+joined in six seconds.
+
+3
+00:00:05,412 --> 00:00:08,450
+Let’s build that first edit
+using the markers we saved in
+
+4
+00:00:08,450 --> 00:00:10,125
+lesson eight.
+
+5
+00:00:10,825 --> 00:00:13,337
+Download the practice zip from
+the description.
+
+6
+00:00:13,337 --> 00:00:16,800
+Extract it, keep the files
+together, and open Start dot
+
+7
+00:00:16,800 --> 00:00:18,638
+jay son in Editroom.
+
+8
+00:00:18,638 --> 00:00:22,325
+Each cyan triangle marks a
+moment worth keeping.
+
+9
+00:00:23,000 --> 00:00:26,637
+You can do this yourself, or use
+your connected assistant.
+
+10
+00:00:26,637 --> 00:00:30,487
+MCP is the bridge that lets the
+assistant open a review
+
+11
+00:00:30,487 --> 00:00:32,088
+inside Editroom.
+
+12
+00:00:32,088 --> 00:00:34,738
+Enable session access under
+Agents.
+
+13
+00:00:34,738 --> 00:00:38,575
+Reconnect after upgrading if the
+new tools are missing.
+
+14
+00:00:39,275 --> 00:00:42,175
+Ask your agent to inspect the
+timeline and propose a
+
+15
+00:00:42,175 --> 00:00:43,238
+rough cut.
+
+16
+00:00:43,238 --> 00:00:45,850
+Keep two seconds before each
+highlight and one second
+
+17
+00:00:45,850 --> 00:00:46,725
+after.
+
+18
+00:00:46,725 --> 00:00:48,838
+Limit the result to six seconds.
+
+19
+00:00:48,838 --> 00:00:51,625
+Open the review and wait for me.
+
+20
+00:00:52,300 --> 00:00:55,962
+To follow along manually, choose
+Rough cut under My media.
+
+21
+00:00:55,962 --> 00:00:57,200
+Pick Highlights.
+
+22
+00:00:57,200 --> 00:01:00,150
+Enter two seconds before, one
+after, and six for the
+
+23
+00:01:00,150 --> 00:01:01,012
+limit.
+
+24
+00:01:01,012 --> 00:01:02,275
+Click Suggest.
+
+25
+00:01:02,275 --> 00:01:04,912
+The connected agent opened this
+same review for our
+
+26
+00:01:04,912 --> 00:01:06,500
+example.
+
+27
+00:01:07,200 --> 00:01:10,625
+Each row is a proposed piece of
+the original recording.
+
+28
+00:01:10,625 --> 00:01:12,988
+Select one and click Play range.
+
+29
+00:01:12,988 --> 00:01:14,800
+Try skipping the second row.
+
+30
+00:01:14,800 --> 00:01:16,738
+The total drops to three
+seconds.
+
+31
+00:01:16,738 --> 00:01:17,887
+Keep it again.
+
+32
+00:01:17,887 --> 00:01:21,025
+To move a cut, change the start
+or end and click Update
+
+33
+00:01:21,025 --> 00:01:22,550
+times.
+
+34
+00:01:23,200 --> 00:01:26,450
+Our driving example is silent,
+so we use markers.
+
+35
+00:01:26,450 --> 00:01:29,925
+On a spoken recording, try
+Remove quiet pauses.
+
+36
+00:01:29,925 --> 00:01:32,125
+You can also combine both
+methods.
+
+37
+00:01:32,125 --> 00:01:34,012
+Listen before accepting.
+
+38
+00:01:34,012 --> 00:01:37,100
+A quiet moment may still matter,
+and background music can
+
+39
+00:01:37,100 --> 00:01:38,900
+hide a pause.
+
+40
+00:01:39,550 --> 00:01:42,638
+For a clip with speech, choose
+Transcribe clip after
+
+41
+00:01:42,638 --> 00:01:45,438
+setting up the optional local
+English model.
+
+42
+00:01:45,438 --> 00:01:48,262
+Save words gives you a timed
+text file.
+
+43
+00:01:48,262 --> 00:01:51,025
+A connected agent needs your
+approval before it can
+
+44
+00:01:51,025 --> 00:01:54,525
+receive the transcript through
+the sharing tool.
+
+45
+00:01:55,225 --> 00:01:57,912
+Save new project writes a
+separate sequence.
+
+46
+00:01:57,912 --> 00:01:59,950
+Open that file to continue.
+
+47
+00:01:59,950 --> 00:02:03,125
+For this simple timeline, choose
+Apply to timeline and
+
+48
+00:02:03,125 --> 00:02:04,262
+confirm.
+
+49
+00:02:04,262 --> 00:02:06,525
+Undo reverses the whole change.
+
+50
+00:02:06,525 --> 00:02:09,525
+If you already have narration or
+overlays, save a
+
+51
+00:02:09,525 --> 00:02:12,600
+separate project to protect
+their timing.
+
+52
+00:02:13,275 --> 00:02:14,688
+Here are the two cuts.
+
+53
+00:02:14,688 --> 00:02:17,300
+Open the result project to
+compare yours.
+
+54
+00:02:17,300 --> 00:02:18,837
+Now change the balance.
+
+55
+00:02:18,837 --> 00:02:21,400
+Try one second before and two
+after.
+
+56
+00:02:21,400 --> 00:02:23,425
+Which version tells a better
+story?
+
+57
+00:02:23,425 --> 00:02:25,475
+Share it in our free Skool
+course.
+
+58
+00:02:25,475 --> 00:02:28,800
+You’ll find the project and
+GitHub links below.
