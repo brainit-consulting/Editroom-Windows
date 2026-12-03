@@ -15,13 +15,18 @@ async def test():
     async with stdio_client(StdioServerParameters(command=cmd[0],args=cmd[1:],env=dict(os.environ))) as streams:
         async with ClientSession(*streams) as client:
             await client.initialize()
-            assert {t.name for t in (await client.list_tools()).tools}=={'inspect_timeline','edit_timeline','propose_narration'}
+            assert {t.name for t in (await client.list_tools()).tools}=={'inspect_timeline','edit_timeline','propose_narration','sample_frames','propose_scene_scripts'}
             async def call(name,**kw):
                 result=await client.call_tool(name,kw)
                 assert not result.isError,result
                 return (result.structuredContent or e.json.loads(result.content[0].text))
             state=await call('inspect_timeline')
             assert len(state['clips'])==2 and 'path' not in state['clips'][0]
+            images=await client.call_tool('sample_frames',{'revision':state['revision'],'samples':[dict(clip=1,fraction=.5)]})
+            assert not images.isError and images.content[0].type=='image',images
+            batch=await call('propose_scene_scripts',revision=state['revision'],lines=[dict(clip=1,text='First light.')])
+            assert 'review opened' in batch['status'],batch
+            await asyncio.sleep(.5)
             edits=[dict(action='split',clip=1,at=2),dict(action='volume',clip=2,volume=.4)]
             changed=await call('edit_timeline',revision=state['revision'],edits=edits)
             assert len(changed['clips'])==3 and changed['clips'][1]['volume']==.4,changed
@@ -63,6 +68,9 @@ def exercise(root):
     def review():
         root.after(80,review)
         for w in root.winfo_children():
+            if isinstance(w,e.t.Toplevel) and w.title()=='Scene scripts':
+                w.destroy()
+                continue
             if isinstance(w,e.t.Toplevel) and w.title()=='Narration Studio':
                 script=next(x for x in w.winfo_children() if isinstance(x,e.t.Text))
                 drafts.append(script.get('1.0','end-1c'))

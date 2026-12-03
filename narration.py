@@ -80,7 +80,7 @@ def validate(item):
     for key,low,high in [('at',0,86400),('gain',0,4),('bed',0,1),('duration',.001,86400)]:
         if not low<=item[key]<=high:raise ValueError(f'Use {low} to {high} for {key}.')
 
-def mix(voices):
+def mix(voices,picture=0):
     if not voices:return []
     args=[]
     filters=[]
@@ -92,14 +92,15 @@ def mix(voices):
         start=c['at']
         end=start+c['duration']
         if c['gain']>0 and c['bed']<1:
-            factors.append(f"if(between(t,{start},{end}),{c['bed']},1)")
-        filters.append(f"[{i}:a:0]aresample=48000,asetpts=PTS-STARTPTS,volume={c['gain']},adelay={round(start*48000)}S:all=1[v{i}]")
+            # Ease down just before speech and recover gently after the take.
+            factors.append(f"1-(1-{c['bed']})*clip(min((t-{start}+.10)/.10,({end}+.18-t)/.18),0,1)")
+        filters.append(f"[{i+picture}:a:0]aresample=48000,asetpts=PTS-STARTPTS,volume={c['gain']},adelay={round(start*48000)}S:all=1[v{i}]")
         labels.append(f'[v{i}]')
     duck=factors[0]
     for factor in factors[1:]:duck=f'min({duck},{factor})'
     filters.append(f"[0:a]volume='{duck}':eval=frame[bed]")
     filters.append(''.join(labels)+f'amix=inputs={len(labels)}:duration=first:normalize=0,alimiter=limit=0.95:level=0:latency=1[mix]')
-    return args+['-filter_complex',';'.join(filters),'-map','0:v:0','-map','[mix]','-ac','2']
+    return args+['-filter_complex',';'.join(filters),'-map',f'{picture}:v:0','-map','[mix]','-ac','2']
 
 def load(items,folder):
     result=[]
@@ -219,10 +220,17 @@ class Studio:
         field(placement,'Start (s)',self.at)
         field(placement,'Voice level',self.gain)
         field(placement,'Original level during speech',self.bed)
-        actions=bar(5)
+        anchorbar=bar(5)
+        self.links=['Fixed sequence time']+[f"Follow clip {i+1} · {Path(c['path']).name}" for i,c in enumerate(self.rows)]
+        self.link=tk.StringVar(value=self.links[0])
+        label(anchorbar,'Timing')
+        ttk.Combobox(anchorbar,values=self.links,textvariable=self.link,state='readonly',width=38).pack(side='left')
+        label(anchorbar,'Start (s) always uses movie time.')
+        actions=bar(8)
         button(actions,'Add to track',lambda:self.place(False))
         button(actions,'Update selected',lambda:self.place(True))
         button(actions,'Remove selected',self.remove)
+        button(actions,'Mix all',self.mix_all)
         button(actions,'Done',self.close)
         self.list=tk.Listbox(w,height=4,exportselection=False,bg='#263d50',fg='white',selectbackground='#126f78')
         self.list.grid(row=6,column=0,sticky='nsew',padx=16)
@@ -252,12 +260,14 @@ class Studio:
     def redraw(self):
         self.list.delete(0,'end')
         for c in self.voices:
-            self.list.insert('end',f"  {c['at']:.2f} – {c['at']+c['duration']:.2f} s     {c.get('voice','Recording')}     {c.get('text','')[:40] or Path(c['path']).name}")
+            binding=next((f'Clip {i+1}' for i,r in enumerate(self.rows) if r.get('id')==c.get('anchor') and c.get('anchor')),'Missing clip' if c.get('anchor') else 'Fixed')
+            self.list.insert('end',f"  {binding}    {c['at']:.2f} – {c['at']+c['duration']:.2f} s     {c.get('voice','Recording')}     {c.get('text','')[:40] or Path(c['path']).name}")
         self.take_label.set('No take selected' if not self.take else f"  {Path(self.take['path']).name}   /   {self.take['duration']:.2f} s")
 
     def select(self,_):
         if self.busy or not self.list.curselection():return
         self.take=self.voices[self.list.curselection()[0]].copy()
+        self.link.set(next((self.links[i+1] for i,c in enumerate(self.rows) if c.get('id')==self.take.get('anchor') and c.get('id')),self.links[0]))
         for name in ('at','gain','bed'):getattr(self,name).set(str(self.take[name]))
         self.script.delete('1.0','end')
         self.script.insert('1.0',self.take.get('text',''))
@@ -317,6 +327,15 @@ class Studio:
             raise ValueError('The script, voice or speed changed. Generate a fresh take before placing it.')
         c=dict(self.take,at=float(self.at.get()),gain=float(self.gain.get()),bed=float(self.bed.get()))
         validate(c)
+        c.pop('anchor',None)
+        c.pop('offset',None)
+        linked=self.links.index(self.link.get())-1
+        if linked>=0:
+            clip=self.rows[linked]
+            offset=c['at']-sum(r['end']-r['start'] for r in self.rows[:linked])
+            if offset<0 or offset+c['duration']>clip['end']-clip['start']+.001:
+                raise ValueError('Choose a movie start and duration inside that clip, or use fixed sequence time.')
+            c.update(anchor=clip['id'],offset=offset)
         length=sum(row['end']-row['start'] for row in self.rows)
         if c['at']>=length:raise ValueError('Choose a start inside the video sequence')
         if c['at']+c['duration']>length and not mb.askyesno('Narration extends past the video','Playback and export will stop at the video end. Keep this placement?',parent=self.window):return
@@ -325,6 +344,16 @@ class Studio:
         self.refresh(c['at'])
         self.redraw()
         self.note.set('Track updated. Choose Done and Play sequence to hear the mix. Save as to keep the project.')
+
+    def mix_all(self):
+        if not self.voices:return
+        gain,bed=float(self.gain.get()),float(self.bed.get())
+        if not 0<=gain<=4 or not 0<=bed<=1:raise ValueError('Voice level must be 0–4 and original level 0–1.')
+        if not mb.askyesno('Apply mix to all takes?',f'Replace levels on {len(self.voices)} takes with voice {gain:g} and original {bed:g}? Timing and recordings stay unchanged.',parent=self.window):return
+        for item in self.voices:item.update(gain=gain,bed=bed)
+        self.refresh()
+        self.redraw()
+        self.note.set('Mix applied to all takes. Close Studio and use Undo to restore previous levels.')
 
     def remove(self):
         self.voices.pop(self.selected())

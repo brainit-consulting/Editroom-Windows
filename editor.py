@@ -1,3 +1,5 @@
+import controls
+import scenes,transitions
 import narration
 from copy import deepcopy
 import helpguide, agents_ui
@@ -48,6 +50,8 @@ def fades(c,audio=False):
     return result
 
 def render(rows,out,size="1920:1080",fps='30',quality='High',voices=()):
+    issues=scenes.sync(rows,voices)
+    if issues:raise ValueError(' '.join(issues))
     if fps not in RATES or quality not in QUALITY:
         raise ValueError('Unsupported export settings')
     with tempfile.TemporaryDirectory(dir=WORKSPACE) as tmp:
@@ -55,11 +59,13 @@ def render(rows,out,size="1920:1080",fps='30',quality='High',voices=()):
         # Round cumulative cut positions so fractional frames do not accumulate.
         rate=Fraction(fps)
         elapsed=Fraction(0)
+        counts=[]
         frames=0
         for i,c in enumerate(rows):
             elapsed+=Fraction(str(c['end']))-Fraction(str(c['start']))
             stop=max(frames+1,round(elapsed*rate))
             duration=str(float((stop-frames)/rate))
+            counts.append(stop-frames)
             frames=stop
             args=['ffmpeg','-v','error','-ss',str(c['start']),'-i',c['path']]
             if not c['audio']:
@@ -68,11 +74,15 @@ def render(rows,out,size="1920:1080",fps='30',quality='High',voices=()):
                 '-vf',grade_filter(c)+f',scale={size}:force_original_aspect_ratio=decrease:force_divisible_by=2,pad={size}:(ow-iw)/2:(oh-ih)/2,setsar=1,tpad=stop_mode=clone:stop_duration=1,fps={fps}'+fades(c),
                 '-af','volume='+str(c['volume'])+',apad'+fades(c,True),'-ar','48000','-ac','2','-c:a','pcm_s16le','-c:v','libx264','-preset','veryfast','-crf',str(QUALITY[quality]),'-pix_fmt','yuv420p',str(folder/f'{i}.mov')])
         (folder/'list.txt').write_text(''.join(f'file {i}.mov\n' for i in range(len(rows))))
+        picture=transitions.video(run,folder,rows,counts,fps,QUALITY[quality])
+        inputs=['-i',str(picture)] if picture else []
+        mapping=narration.mix(voices,1 if picture else 0)
+        if picture and not voices:mapping=['-map','1:v:0','-map','0:a:0']
         # Windows rename refuses an existing destination, including a late collision.
         destination=Path(out).resolve()
         with tempfile.TemporaryDirectory(dir=destination.parent) as staging:
             complete=Path(staging)/'complete.mp4'
-            run(['ffmpeg','-v','error','-n','-f','concat','-i',str(folder/'list.txt'),*narration.mix(voices),'-c:v','copy','-c:a','aac','-b:a','192k','-movflags','+faststart',str(complete)])
+            run(['ffmpeg','-v','error','-n','-f','concat','-i',str(folder/'list.txt'),*inputs,*mapping,'-c:v','copy','-c:a','aac','-b:a','192k','-movflags','+faststart',str(complete)])
             complete.rename(destination)
 
 def write_project(destination,rows):
@@ -104,8 +114,9 @@ def main(recovery_dir=None):
             mb.showwarning('Recovery unavailable','Save a project copy manually. '+str(exc))
 
     root=t.Tk()
+    controls.install(root)
     root.title('Editroom '+helpguide.VERSION+'   /   Windows preview')
-    root.geometry('1220x710')
+    root.geometry('1320x750')
     root.configure(bg='#192028')
     root.option_add('*Font','{Segoe UI} 11')
     rows=[]
@@ -113,7 +124,8 @@ def main(recovery_dir=None):
     def state():
         return deepcopy([rows,voices])
     def document():
-        return dict(format=2,clips=rows,narration=voices) if voices else rows
+        advanced=any(v.get('anchor') for v in voices) or any(c.get('transition') for c in rows)
+        return dict(format=3 if advanced else 2,clips=rows,narration=voices) if voices or advanced else rows
     events=queue.Queue()
     exports=0
     timers={}
@@ -357,6 +369,9 @@ def main(recovery_dir=None):
             for v,n in zip(values,[c['start'],c['end'],c['volume'],(c['start']+c['end'])/2]): v.set(n)
     box.bind('<<ListboxSelect>>',select)
     def refresh(i=0):
+        scenes.identify(rows)
+        issues=scenes.sync(rows,voices)
+        if issues:status.set(issues[0])
         draw_voice()
         backup()
         if previous!=state():
@@ -368,7 +383,9 @@ def main(recovery_dir=None):
         box.delete(0,'end')
         request_frame()
         for j,c in enumerate(rows):
-            box.insert('end',f"  {j+1:02}     {Path(c['path']).name}       {c['start']:.3f} - {c['end']:.3f} s      volume {c['volume']}")
+            effect=c.get('transition')
+            suffix='    → '+transitions.LABEL[effect['effect']] if effect and j+1<len(rows) else ''
+            box.insert('end',f"  {j+1:02}     {Path(c['path']).name}       {c['start']:.3f} - {c['end']:.3f} s      volume {c['volume']}{suffix}")
         if rows:
             i=min(i,len(rows)-1)
             box.selection_set(i)
@@ -404,15 +421,17 @@ def main(recovery_dir=None):
                 data=json.loads(Path(p).read_text())
                 audio=[]
                 if isinstance(data,dict):
-                    if data.get('format')!=2:raise ValueError('Unsupported project version')
+                    if data.get('format') not in (2,3):raise ValueError('Unsupported project version')
                     audio=data['narration']
                     data=data['clips']
                 if not isinstance(data,list): raise ValueError('Expected a clip list')
+                scenes.identify(data)
                 original=deepcopy([data,audio])
                 linked=narration.load(audio,Path(p).parent)
                 if linked is None:return
                 sources={}
                 for c in data:
+                    if c.get("transition"):transitions.spec(**c["transition"])
                     grade_filter(c)
                     fades(c)
                     old=c['path']
@@ -462,7 +481,7 @@ def main(recovery_dir=None):
             if action=='Split':
                 s=float(values[3].get())
                 if not a<s<b: raise ValueError('Split inside the clip')
-                rows[i:i+1]=[dict(new,end=s),dict(new,start=s)]
+                rows[i:i+1]=scenes.split(new,s,voices)
             else: rows[i]=new
         refresh(i)
     playback=queue.Queue()
@@ -547,6 +566,9 @@ def main(recovery_dir=None):
     button(bottom,'Play clip',play)
     button(bottom,'Play sequence',sequence)
     def close():
+        if root.grab_current():
+            root.grab_current().lift()
+            return
         if studio.window and studio.window.winfo_exists():
             studio.window.lift()
             return
@@ -576,6 +598,10 @@ def main(recovery_dir=None):
     agents=agents_ui.Agents(root,rows,refresh,status)
     agents.voices=voices
     agents.studio=studio
+    def scripts(proposal=None):
+        scenes.dialog(root,rows,voices,refresh_voice,helpguide.PAGES['Scene scripts'],proposal)
+    agents.scripts=scripts
+    button(top,'Scripts',scripts)
     button(top,'Narration',studio.open)
     agents.guide=guide
     agent_button=t.Button(top,textvariable=agents.label,command=agents.panel,bg='#98e4d3',relief='flat')
@@ -585,6 +611,25 @@ def main(recovery_dir=None):
     button(top,'Import video',add)
     button(top,'Colour',grade)
     button(top,'Fades',fade_dialog)
+    def preview_cut(i,effect):
+        if building[0]:return
+        a,b=deepcopy(rows[i:i+2])
+        span=max(2.,(effect or {}).get('seconds',0))
+        a['start']=max(a['start'],a['end']-span)
+        b['end']=min(b['end'],b['start']+span)
+        a['transition']=effect
+        a['fade_in']=b['fade_out']=0
+        path=str(Path(tempfile.mkdtemp(dir=WORKSPACE))/'transition.mp4')
+        rate=fps.get()
+        building[0]=True
+        status.set('Preparing a short transition preview…')
+        def work():
+            try:
+                render([a,b],path,'640:360',rate,'Balanced')
+                playback.put(('transition',path,0,None))
+            except Exception as exc:playback.put(('transition',path,0,str(exc)))
+        threading.Thread(target=work).start()
+    button(top,'Transitions',lambda:transitions.dialog(root,rows,index(),refresh,helpguide.PAGES['Transitions'],preview_cut))
     button(top,'Open project',lambda:project(False))
     button(top,'Recover',lambda:project(False,True))
     button(top,'Save as',lambda:project(True))
@@ -608,6 +653,8 @@ def main(recovery_dir=None):
     button(top,'Export settings',settings)
     for label in ['Apply','Split','Duplicate','Remove','Up','Down']:
         button(bottom,label,lambda k=label:edit({'Up':-1,'Down':1}.get(k,k)))
+    controls.wrap(top)
+    controls.wrap(bottom)
     poll()
     root.mainloop()
 

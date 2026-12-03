@@ -8,16 +8,18 @@ For a single step, review the script and timing and click Generate and add. This
 
 3. Listen plays the take alone. Stop ends playback. Generate again after changing the script, speed or voice. Each generation creates a new WAV. Unplaced drafts are temporary.
 
-4. Set Start (s), Voice level and Original level during speech. Voice level 1 keeps the recorded level. Original level 0.25 lowers video sound to one quarter of its amplitude throughout the take, including pauses. Use 1 to leave it unchanged or 0 to mute it. Overlapping voices mix together and the lowest background setting wins.
+4. Set Start (s), Voice level and Original level during speech. Voice level 1 keeps the recorded level. Original level 0.25 lowers video sound to one quarter of its amplitude throughout the take, including pauses. Use 1 to leave it unchanged or 0 to mute it. The background eases down over 0.10 seconds before speech and returns over 0.18 seconds afterward. Overlapping voices mix together and the lowest background setting wins.
 
 5. Click Add to track and Done. The purple lane shows your recordings. The marker moves to the start of the take you just placed. Click near the beginning and choose Play sequence to hear the mix. Play clip omits narration. Render preview and Export MP4 include it.
 
 To change timing or replace a take, select its row in Studio. Adjust settings or generate another recording and choose Update selected. Remove selected keeps the file on disk. Undo and Redo work after closing Studio.
 
-Video edits leave narration at fixed sequence times. Check timing after rearranging clips. Export cuts off speech beyond the video end.
+Timing defaults to Fixed sequence time. Choose Follow clip to attach a take to one clip. Enter its start in whole-movie seconds inside that clip. Update selected saves the change. Fixed takes stay in place when footage moves. Linked takes move with their clip. Use Scripts to fit several lines together. Check timing after rearranging clips. Export cuts off speech beyond the video end.
 
-Save as stores placed scripts, timing and file paths. Keep the recordings. Recovery snapshots also contain placed scripts. Locate moved audio when prompted. Narrated projects require version 0.2.0 or later.
+Save as stores placed scripts, timing and file paths. Keep the recordings. Recovery snapshots also contain placed scripts. Locate moved audio when prompted. Projects with linked narration or transitions require this newer editor. Save a separate copy when upgrading.
 
 Voice setup
 
 Choose a writable recording folder. Installed Windows desktop voices work locally. Optional Kokoro requires a trusted Python executable with kokoro, its English dependencies, torch, numpy and soundfile. An alternate site-packages folder is optional. Cache hexgrad/Kokoro-82M and English voice weights such as af_heart first. Generation runs offline. If Kokoro is unavailable, use a Windows voice or import a recording.
+
+Mix all applies the current voice and original levels to every placed recording after confirmation. Use Update selected to override just one take afterward.

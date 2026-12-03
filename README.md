@@ -4,11 +4,17 @@ An independent Windows implementation inspired by [Robbie Tilton's Editroom](htt
 
 ## Install on Windows 11 x64
 
-[Download Editroom Setup 0.2.0](https://github.com/brainit-consulting/Editroom-Windows/raw/refs/heads/main/installers/Editroom-Setup-0.2.0.exe). This independent preview is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.2.0.exe.sha256) before running it.
+[Download Editroom Setup 0.3.0](https://github.com/brainit-consulting/Editroom-Windows/raw/refs/heads/main/installers/Editroom-Setup-0.3.0.exe). This independent preview is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.3.0.exe.sha256) before running it.
 
 Install FFmpeg with ffmpeg, ffprobe and ffplay on PATH first. Setup checks for all three. Python is included. Run Setup, then open Editroom from Start or the optional desktop shortcut. Remove it through Settings > Apps > Installed apps.
 
 To reproduce the installer, build a fresh portable folder using the default dist output below, then compile setup.iss with Inno Setup 6. The installer appears under dist. Package only a clean build folder. Test the packaged editor, narration and agent adapter on Windows 11 with FFmpeg installed.
+
+## Scene scripts and transitions
+
+Open Scripts to write a line for each clip. For help drafting, choose Copy agent prompt, close the dialog and paste into your connected assistant. Review its proposed lines and select Generate and fit. Editroom measures local speech, tries a modest speed increase when needed and flags lines that need shortening. Linked speech follows its clip. Use Narration for individual takes, fixed timing and mix adjustments.
+
+Select the outgoing clip and open Transitions. Preview a cut or apply a style across the sequence. Effects hold boundary frames to preserve the timeline length. Preview the sequence to hear narration too. Press F1 for the illustrated guide.
 
 ## Narration Studio
 
@@ -16,7 +22,7 @@ Choose a timeline position and open Narration. Generate a local voice or import 
 
 Windows desktop voices use System.Speech. Optional offline Kokoro requires a trusted Python environment with English Kokoro dependencies, a cached hexgrad/Kokoro-82M model and English voice weights. Select that interpreter under Voice setup. No model weights are bundled. See the [narration guide](guide/narration.txt).
 
-Narrated projects store scripts and audio paths in a versioned JSON object. Keep the recordings. Projects without narration retain the original list format. Recovery snapshots use the same format.
+Narrated projects store scripts and audio paths in a versioned JSON object. Keep the recordings. Save a separate copy before opening newer projects in older versions. Recovery snapshots use the same format.
 
 ## Help inside the editor
 
@@ -26,7 +32,7 @@ Choose Help or press F1. Search the offline guide, enlarge the text, explore the
 
 Agents is off by default. Register the local adapter with Codex, Claude Desktop or Claude Code, restart the client and enable session access. Use your own eligible login. No model key is needed by Editroom. Source users and build environments must install dependencies with python -m pip install -r requirements-agent.txt. The installer bundles the adapter.
 
-The inspect_timeline tool returns clip names and applied settings. The edit_timeline tool proposes a revision-checked batch for approval in the editor. Undo reverses the whole batch. The propose_narration tool opens an approved draft for local generation and placement. Inspection excludes saved scripts and audio paths. No media upload, automatic import or export tool is included. While enabled, local processes can request timeline metadata. Your client may share that metadata with its provider.
+The inspect_timeline tool returns clip names and applied settings. The edit_timeline tool proposes a revision-checked batch for approval in the editor. Undo reverses the whole batch. The propose_narration tool opens an approved draft for local generation and placement. Inspection excludes saved scripts and audio paths. With separate approval, sample_frames shares reduced stills that your assistant may send to its provider. Automatic import and export are unavailable. While enabled, local processes can request timeline metadata. Your client may share that metadata with its provider.
 
 ChatGPT users can sign into Codex. ChatGPT web needs a supported remote connection and appropriate workspace permissions. The optional loopback HTTP transport is for a separately configured private connector. Never expose it publicly. See [OpenAI connection guidance](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt). Registration persists in client settings after uninstall. Remove the editroom entry there when no longer needed.
 
@@ -46,7 +52,7 @@ Install Python 3.13 with Tk and an FFmpeg build including ffmpeg, ffprobe, ffpla
 
 ## Scope and verification
 
-Single sequential video track plus timed narration. Mac projects, integrated continuous timeline playback, layers, titles, overlapping transitions, AI editing remain future work. Use copies of important projects.
+Single sequential video track plus timed narration. Mac projects, integrated continuous timeline playback, layers, titles, moving footage overlaps and unrestricted automated editing remain future work. Use copies of important projects.
 
 Run python smoke.py for synthetic audio and mute checks. Run python ui_smoke.py on a desktop for simulated Tk import, timeline selection, split, undo and 720p/UHD dimension checks. These checks do not assess subjective playback quality or long-form performance.
 
