@@ -53,4 +53,13 @@ with tempfile.TemporaryDirectory() as tmp:
     with patch.object(e.mb,'askyesno',return_value=False):assert 'error' in agent.handle('clip_transcript',params,time.time()+5)
     with patch.object(e.mb,'askyesno',return_value=True):assert agent.handle('clip_transcript',params,time.time()+5)['words']==[('private',1)]
     with patch.object(e.t.Tk,'mainloop',exercise),patch.object(e.mb,'showerror',side_effect=AssertionError):e.main(d/'Recovery')
+    # Windows may keep the movie locked briefly while the last preview decoder exits.
+    deadline=time.monotonic()+10
+    while True:
+        try:
+            movie.unlink()
+            break
+        except PermissionError:
+            if time.monotonic()>=deadline:raise
+            time.sleep(.05)
     print('Highlight overlap, silence, limit, sharing consent, review, save, apply and Undo passed.')

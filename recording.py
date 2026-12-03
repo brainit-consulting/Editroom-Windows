@@ -121,6 +121,7 @@ class Take:
         if self.process is not None:raise RuntimeError('Already recording')
         self.part=self.folder/str(len(self.parts)+1)
         self.part.mkdir()
+        self.first_marker=len(self.markers)
         self.audio=Audio(self.part,self.system,self.mic) if self.system or self.mic else None
         try:
             graph=compose(self.src,self.camera,self.corner,self.size)
@@ -158,6 +159,9 @@ class Take:
     def mark(self):
         if not self.process:raise RuntimeError('Start recording first')
         self.markers.append(round(self.position(),3))
+        self.save_markers()
+
+    def save_markers(self):
         tmp=self.folder/'markers.tmp'
         tmp.write_text(json.dumps(self.markers),encoding='utf8')
         tmp.replace(self.folder/'markers.json')
@@ -181,6 +185,13 @@ class Take:
         video=self.part/'video.mkv'
         duration=float(sp.check_output(['ffprobe','-v','error','-show_entries','format=duration',
             '-of','csv=p=0',str(video)],creationflags=HIDDEN))
+        # A late highlight can fall beyond the encoded segment during device startup.
+        # Keep it in its original segment, including when the user immediately pauses.
+        last=self.elapsed+max(0,duration-.04)
+        local=[max(0,min(t,last)-self.elapsed) for t in self.markers[self.first_marker:]]
+        if local:
+            self.markers[self.first_marker:]=[round(self.elapsed+t,3) for t in local]
+            self.save_markers()
         args=['ffmpeg','-v','error','-n','-i',str(video)]
         if self.audio:
             for path in self.audio.paths:args+=['-i',str(path)]
@@ -195,7 +206,7 @@ class Take:
         completed=self.part/'part.mkv'
         part.rename(completed)
         self.parts.append(completed)
-        self.segments.append((self.part,self.elapsed,duration,self.audio_lead,
+        self.segments.append((self.part,local,duration,self.audio_lead,
                               list(self.audio.paths) if self.audio else []))
         self.elapsed+=duration
         (self.folder/'parts.txt').write_text(''.join("file '"+p.relative_to(self.folder).as_posix()+"'\n" for p in self.parts))
@@ -219,12 +230,12 @@ class Take:
         clips=[]
         layers=[]
         at=0.
-        for folder,start,duration,lead,audio in self.segments:
+        for folder,marks,duration,lead,audio in self.segments:
             screen=folder/('Screen.mkv' if self.camera else 'video.mkv')
             length=min(duration,seconds(screen))
             rel=lambda path:path.relative_to(self.folder).as_posix()
             clips.append(dict(path=rel(screen),start=0,end=length,audio=False,volume=1,
-                highlights=[round(t-start,3) for t in self.markers if start<=t<start+length]))
+                highlights=[round(min(t,max(0,length-.04)),3) for t in marks]))
             if self.camera:
                 cam=folder/'Camera.mkv'
                 layers.append(dict(kind='B-roll',path=rel(cam),at=at,duration=min(length,seconds(cam)),
