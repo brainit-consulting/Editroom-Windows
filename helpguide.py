@@ -35,6 +35,13 @@ The folder opens a project and the disk saves a copy. Curved arrows undo and red
 
 Drop files from Explorer onto My media or choose Import media. The local library remembers file paths across projects. Remove from library only forgets a shortcut. Select a thumbnail to see its full path. Filter by filename.
 
+Record in Editroom
+Choose Record… in My media. Open the game in a window first. Refresh, select its window and choose Preview for a still picture. The display option includes other visible apps. Both audio sources start off. System audio includes notifications. Microphone uses the default input. Check the meters during a short test and play it back.
+
+Choose 30 or 60 frames per second and a quality level. Higher quality uses more disk space. Folder… remembers your destination. Record starts a three-second countdown. F10 cancels it. While the recorder is open, F9 starts with the recorder focused, then pauses or resumes. F8 saves a highlight time in seconds in markers.json alongside the recording. These markers are currently a reference file. F10 finishes. Use the buttons if another app owns a shortcut. Keep the source open and the same size throughout.
+
+Stop adds Recording.mp4 to My media. Select Add to timeline before recording to insert it too. Each take has its own folder. Keep it with your project. Numbered folders retain original video.mkv and selected audio WAV files. After an interruption, check these files and import playable parts manually. A partial last segment may be incomplete.
+
 To record a game in OBS Studio, create a scene and add Game Capture for the game window. Try Window Capture if the preview stays black. Check Settings → Output for the recording folder. Desktop audio can include other apps. Mute unwanted sources and play back a ten-second test. Stop recording before importing. Keep the original file when saving your project.
 
 Choose OBS recordings to browse the active OBS profile, newest first. If detection fails, check the Videos fallback. Folder… remembers another location for Editroom. Auto resumes detection. Refresh after finishing a recording. Only files directly in the folder appear. Keep in library saves selected shortcuts.

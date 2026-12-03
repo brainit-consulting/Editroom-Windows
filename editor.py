@@ -699,6 +699,10 @@ def main(recovery_dir=None):
     button(bottom,'Play clip',play)
     button(bottom,'Play sequence',sequence)
     def close():
+        if getattr(root,'recorder',None) and root.recorder.winfo_exists():
+            root.recorder.lift()
+            mb.showinfo('Recorder','Close the recorder before leaving Editroom.')
+            return
         if root.grab_current():
             root.grab_current().lift()
             return

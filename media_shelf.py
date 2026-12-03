@@ -56,6 +56,8 @@ class Shelf:
         label('My media',16)
         self.importer=tk.Button(p,text='Import media',bg='#98e4d3',command=lambda:self.collect(fd.askopenfilenames(title='Add to My media')))
         self.importer.pack(fill='x',padx=10)
+        from recorder_ui import open_recorder
+        tk.Button(p,text='Record…',bg='#a9def5',command=lambda:open_recorder(self)).pack(fill='x',padx=10,pady=(4,0))
         self.hint=label('Drop video, photos or audio here')
         self.tabs=tabs=tk.Frame(p,bg=BG)
         tabs.pack(fill='x',padx=10)
