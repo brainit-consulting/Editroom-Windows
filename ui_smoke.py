@@ -26,7 +26,7 @@ with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as d:
         while not monitor.cget('image') and time.monotonic()<deadline:
             root.update()
             time.sleep(.01)
-        assert monitor.frame.width()==384 and monitor.frame.height()==216
+        assert monitor.frame.width()*9==monitor.frame.height()*16 and monitor.frame.width()>=384
         canvas.event_generate('<B1-Motion>',x=canvas.winfo_width()//4,y=25)
         buttons['Split'].invoke()
         assert box.size()==2 and '0.500' in box.get(0)

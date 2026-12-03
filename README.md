@@ -4,11 +4,27 @@ An independent Windows implementation inspired by [Robbie Tilton's Editroom](htt
 
 ## Install on Windows 11 x64
 
-[Download Editroom Setup 0.3.0](https://github.com/brainit-consulting/Editroom-Windows/raw/refs/heads/main/installers/Editroom-Setup-0.3.0.exe). This independent preview is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.3.0.exe.sha256) before running it.
+[Download Editroom Setup 0.4.0](https://github.com/brainit-consulting/Editroom-Windows/raw/refs/heads/main/installers/Editroom-Setup-0.4.0.exe). This independent preview is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.4.0.exe.sha256) before running it.
 
 Install FFmpeg with ffmpeg, ffprobe and ffplay on PATH first. Setup checks for all three. Python is included. Run Setup, then open Editroom from Start or the optional desktop shortcut. Remove it through Settings > Apps > Installed apps.
 
 To reproduce the installer, build a fresh portable folder using the default dist output below, then compile setup.iss with Inno Setup 6. The installer appears under dist. Package only a clean build folder. Test the packaged editor, narration and agent adapter on Windows 11 with FFmpeg installed.
+
+## My media and OBS
+
+Drop files from Explorer into My media or choose Import media. Library shortcuts persist locally across projects. OBS recordings reads the active standard Windows OBS profile and lists its recording folder newest first. Use Folder to override the location, Auto to reset and Refresh after recording. Portable OBS and nested recording folders may need manual selection.
+
+Drag footage onto the timeline at the green insertion marker, double-click to append or use Add to timeline. Import video still appends directly. Timeline thumbnails identify the original source. The central monitor shows the selected frame. Only placed clips participate in export and agent editing. The library stays local and separate from project files. Removing a shortcut leaves the recording intact.
+
+## Try the city drive
+
+[Download the practice recording](https://raw.githubusercontent.com/brainit-consulting/Editroom-Windows/main/examples/City-drive.mp4) and save it locally. This silent 30-second, 720p sample comes from Emile du Toit’s own Unity game. It is provided for learning and practising edits in Editroom. The software license does not cover the footage.
+
+1. Drop the downloaded MP4 into My media and drag its thumbnail onto an empty timeline.
+2. Enter 14 for In, 30 for Out and 22 for Split at source second. Choose Split.
+3. Select the first clip. Open Transitions, choose Cross dissolve and apply it.
+4. Open Scripts and write a short line for each eight-second clip. Try “The red car leaves the city streets” and “Ahead, the road opens up.” Choose Generate and fit.
+5. Play sequence, save the project and export your own 16-second cut.
 
 ## Scene scripts and transitions
 
@@ -96,7 +112,7 @@ Playback uses the sequence snapshot from the button press. The editor cursor doe
 
 The optional unsigned build includes Python and Tk. Install FFmpeg separately with ffmpeg, ffprobe and ffplay on PATH. Keep the entire Editroom folder together in a writable location and run Editroom.exe. Temporary media is stored alongside the executable.
 
-To build on Windows, install PyInstaller in a Python environment with Tk. Run .\build-portable.ps1 in PowerShell. Use -Python to specify python.exe and -Output to select a fresh destination. The script checks packaged Tk initialization and a generated video import, export and duration probe. It does not install system components or publish binaries.
+To build on Windows, install PyInstaller and tkinterdnd2==0.7.0 in a Python environment with Tk. Run .\build-portable.ps1 in PowerShell. Use -Python to specify python.exe and -Output to select a fresh destination. The script checks packaged Tk initialization and a generated video import, export and duration probe. It does not install system components or publish binaries.
 
 ## Arrange clips on the timeline
 
