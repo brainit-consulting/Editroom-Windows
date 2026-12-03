@@ -2,6 +2,8 @@
 
 ## 0.11.0
 
+[Watch Lesson 10](https://youtu.be/DFYvbKBJF8I) · [Free Skool exercise](https://www.skool.com/codedungeon-1002/classroom/ca80e4b3?md=87938a7ce4ad418a8ebadec0690d7643)
+
 Record gameplay with a cyan-framed webcam inset. In **My media → Record…**, choose **Find cameras**, select a device and corner, then **Preview**. The inset is permanent. Leave the camera off for clean footage. For commentary try **System % 25** and **Mic % 100** with both sources enabled. Listen to a short take first. Original WAVs remain in each numbered segment even when mixed at zero. Disable unwanted sources before recording.
 
 [Release notes and limitations](docs/release-011.md) · [Video lessons](https://www.youtube.com/playlist?list=PLfGJv3BB7IOE)
