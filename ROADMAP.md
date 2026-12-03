@@ -12,6 +12,6 @@ Personal voice generation is planned. Kokoro stays the starting default. Once a 
 
 ## Recording and personal voice milestones
 
-[Recording recovery](docs/release-091.md) and [assisted rough cuts](docs/release-010.md) are available in preview. Continue testing long recordings and device sync. Improve review with transcript-based selections and clearer cut previews. Proposed next major feature is webcam overlays and audio controls in 0.11.0, followed by reliability and usability work toward 1.0.0. Use 1.x for refinements and local voice experiments.
+[Recording recovery](docs/release-091.md) and [assisted rough cuts](docs/release-010.md) are available in preview. Continue testing long recordings and device sync. Improve review with transcript-based selections and clearer cut previews. 0.11.0 adds webcam overlays and independent mix levels. Next, test physical device sync and improve reliability and usability toward 1.0.0. Use 1.x for refinements and local voice experiments.
 
 Target 2.0.0 for optional My Voice. Prototype offline reference-based speech first and compare with local fine-tuning before requiring training. Reuse the reading sheets above. Let speakers record, retry individual lines, compare unseen sentences and approve a profile before use. Keep samples local and deletable. Agents may draft scripts and request narration with an approved profile. Keep Kokoro available and selected by default until the user changes Preferences. Gate release on consent, model licensing, hardware tests and understandable pronunciation and intonation controls.
