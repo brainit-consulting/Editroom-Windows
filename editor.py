@@ -11,6 +11,17 @@ def clip(path):
         raise ValueError('Select a video file')
     return dict(path=path,start=0,end=float(d['format']['duration']),audio=any(s['codec_type']=='audio' for s in d['streams']),volume=1)
 
+GRADE = [('Brightness',-1,1,0),('Contrast',0,2,1),('Saturation',0,3,1)]
+
+def grade_filter(c):
+    options=[]
+    for name,low,high,default in GRADE:
+        value=float(c.get('grade',{}).get(name,default))
+        if not low<=value<=high:
+            raise ValueError('Invalid '+name)
+        options.append(name.lower()+'='+str(value))
+    return 'eq='+':'.join(options) if c.get('grade') else 'null'
+
 def render(rows,out,size="1920:1080"):
     with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as tmp:
         folder=Path(tmp)
@@ -20,7 +31,7 @@ def render(rows,out,size="1920:1080"):
             if not c['audio']:
                 args+=['-f','lavfi','-i','anullsrc']
             run(args+['-map','0:v:0','-map','0:a:0' if c['audio'] else '1:a:0','-t',duration,
-                '-vf',f'scale={size}:force_original_aspect_ratio=decrease:force_divisible_by=2,pad={size}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30',
+                '-vf',grade_filter(c)+f',scale={size}:force_original_aspect_ratio=decrease:force_divisible_by=2,pad={size}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30',
                 '-af','volume='+str(c['volume'])+',apad','-ar','48000','-ac','2','-c:a','aac','-c:v','libx264','-preset','veryfast','-crf','18','-pix_fmt','yuv420p',str(folder/f'{i}.mp4')])
         (folder/'list.txt').write_text(''.join(f'file {i}.mp4\n' for i in range(len(rows))))
         run(['ffmpeg','-v','error','-n','-f','concat','-i',str(folder/'list.txt'),'-c','copy','-movflags','+faststart',out])
@@ -60,11 +71,11 @@ def main():
         except ValueError:
             return
         if c['start']<=position<c['end']:
-            pending[0]=(generation[0],c['path'],position)
-    def decode(token,path,position):
+            pending[0]=(generation[0],c['path'],position,grade_filter(c))
+    def decode(token,path,position,grade):
         try:
             data=run(['ffmpeg','-v','error','-ss',str(position),'-i',path,'-map','0:v:0','-frames:v','1',
-                      '-vf','scale=384:216:force_original_aspect_ratio=decrease,pad=384:216:(ow-iw)/2:(oh-ih)/2',
+                      '-vf',grade+',scale=384:216:force_original_aspect_ratio=decrease,pad=384:216:(ow-iw)/2:(oh-ih)/2',
                       '-threads','1','-f','image2pipe','-c:v','png','pipe:1'])
         except (OSError,sp.CalledProcessError):
             data=None
@@ -125,13 +136,37 @@ def main():
         c=rows[index()]
         start=float(values[3].get())
         if not c['start']<=start<c['end']:start=c['start']
-        sp.Popen(['ffplay','-autoexit','-ss',str(start),'-t',str(c['end']-start),'-af','volume='+str(c['volume']),c['path']],creationflags=sp.CREATE_NO_WINDOW)
+        sp.Popen(['ffplay','-autoexit','-ss',str(start),'-t',str(c['end']-start),'-vf',grade_filter(c),'-af','volume='+str(c['volume']),c['path']],creationflags=sp.CREATE_NO_WINDOW)
     def restore(source,target):
         if source:
             target.append(previous.copy())
             rows[:]=[c.copy() for c in source.pop()]
             previous[:]=[c.copy() for c in rows]
             refresh()
+    def grade():
+        i=index()
+        dialog=t.Toplevel(root)
+        dialog.title('Clip colour')
+        dialog.transient(root)
+        sliders={}
+        for name,low,high,default in GRADE:
+            control=t.Scale(dialog,label=name,from_=low,to=high,resolution=.01,length=360,orient='horizontal')
+            control.set(rows[i].get('grade',{}).get(name,default))
+            control.pack()
+            sliders[name]=control
+        def commit(reset=False):
+            updated=rows[i].copy()
+            if reset:
+                updated.pop('grade',None)
+            else:
+                updated['grade']={name:slider.get() for name,slider in sliders.items()}
+            rows[i]=updated
+            dialog.destroy()
+            refresh(i)
+        button(dialog,'Apply colour',commit)
+        button(dialog,'Reset colour',lambda:commit(True))
+        button(dialog,'Cancel',dialog.destroy)
+        dialog.grab_set()
     def undo(*_):
         restore(history,future)
     def redo(*_):
@@ -200,6 +235,7 @@ def main():
             if p:
                 data=json.loads(Path(p).read_text())
                 for c in data:
+                    grade_filter(c)
                     if not 0<=c['start']<c['end']<=clip(c['path'])['end'] or not 0<=c['volume']<=10: raise ValueError('Invalid project')
                 if not isinstance(data,list): raise ValueError('Expected a clip list')
                 if not can_leave():return
@@ -261,6 +297,7 @@ def main():
     button(bottom,'Play from split point',play)
     root.protocol('WM_DELETE_WINDOW',lambda:root.destroy() if can_leave() else None)
     button(top,'Import video',add)
+    button(top,'Colour',grade)
     button(top,'Open project',lambda:project(False))
     button(top,'Save as',lambda:project(True))
     button(top,'Render preview',lambda:export(True))

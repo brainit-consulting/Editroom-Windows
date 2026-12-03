@@ -27,9 +27,15 @@ with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as d:
         assert box.size()==1
         buttons['Redo'].invoke()
         assert box.size()==2
+        buttons['Colour'].invoke()
+        dialog=next(w for w in root.winfo_children() if isinstance(w,e.t.Toplevel))
+        for w in dialog.winfo_children():
+            if isinstance(w,e.t.Scale) and w.cget('label')=='Saturation':w.set(0)
+        next(w for w in dialog.winfo_children() if isinstance(w,e.t.Button) and w['text']=='Apply colour').invoke()
         project=str(Path(d)/'test.json')
         with patch.object(e.fd,'asksaveasfilename',return_value=project):
             buttons['Save as'].invoke()
+        assert e.json.loads(Path(project).read_text())[0]['grade']['Saturation']==0
         buttons['Remove'].invoke()
         with patch.object(e.fd,'askopenfilename',return_value=project),patch.object(e.mb,'askyesnocancel',side_effect=[None,False]):
             buttons['Open project'].invoke()
@@ -46,3 +52,11 @@ with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as d:
         e.render([dict(e.clip(src),end=.2)],out,size)
         assert size.encode() in e.run(['ffprobe','-v','error','-select_streams','v','-show_entries','stream=width,height','-of','csv=p=0',out]).replace(b',',b':')
     print('Timeline, split, undo and output dimensions passed')
+
+    mono=str(Path(d)/'mono.mp4')
+    e.render([dict(e.clip(src),end=.25,grade={'Saturation':0})],mono,'1280:720')
+    rgb=e.run(['ffmpeg','-v','error','-i',mono,'-frames:v','1','-pix_fmt','rgb24','-f','rawvideo','pipe:1'])
+    assert len(rgb)==1280*720*3 and max(rgb)-min(rgb)>100
+    # Allow small YUV to RGB conversion rounding differences.
+    assert all(max(pixel)-min(pixel)<=3 for pixel in zip(rgb[::3],rgb[1::3],rgb[2::3]))
+    print('Colour dialog, saved grade and monochrome export passed')

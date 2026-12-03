@@ -14,7 +14,7 @@ Install Python 3.13 with Tk and an FFmpeg build including ffmpeg, ffprobe, ffpla
 
 ## Scope and verification
 
-Single sequential video track. Mac projects, integrated continuous timeline playback, layers, titles, grading, transitions, AI editing and an installer remain future work. Use copies of important projects.
+Single sequential video track. Mac projects, integrated continuous timeline playback, layers, titles, transitions, AI editing and an installer remain future work. Use copies of important projects.
 
 Run python smoke.py for synthetic audio and mute checks. Run python ui_smoke.py on a desktop for simulated Tk import, timeline selection, split, undo and 720p/UHD dimension checks. These checks do not assess subjective playback quality or long-form performance.
 
@@ -27,3 +27,7 @@ The automated desktop check also exercises redo, saving, cancelling an open, dis
 ## Inspect a cut
 
 Click or drag across the timeline to inspect the source frame at the split point inside the editor. Typing a valid source second also updates the monitor. Frame decoding runs in the background and skips superseded requests during dragging. The desktop test checks that a decoded frame reaches the Tk monitor. Continuous playback still opens separately.
+
+## Clip colour
+
+Apply any pending trim edits first. Select a clip and choose Colour to adjust brightness, contrast and saturation. Apply colour updates the monitor, playback and export. Reset colour removes the adjustment. Changes support undo and are saved with the project. The desktop test exercises the dialog and checks decoded monochrome output with a small colour conversion tolerance. LUTs and advanced grading remain future work.
