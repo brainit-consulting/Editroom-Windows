@@ -17,6 +17,19 @@ with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as d:
         assert box.size()==2 and '0.500' in box.get(0)
         buttons['Undo'].invoke()
         assert box.size()==1
+        buttons['Redo'].invoke()
+        assert box.size()==2
+        project=str(Path(d)/'test.json')
+        with patch.object(e.fd,'asksaveasfilename',return_value=project):
+            buttons['Save as'].invoke()
+        buttons['Remove'].invoke()
+        with patch.object(e.fd,'askopenfilename',return_value=project),patch.object(e.mb,'askyesnocancel',side_effect=[None,False]):
+            buttons['Open project'].invoke()
+            assert box.size()==1
+            buttons['Open project'].invoke()
+            assert box.size()==2
+        buttons['Undo'].invoke()
+        assert box.size()==2
         root.destroy()
     with patch.object(e.fd,'askopenfilenames',return_value=[src]),patch.object(e.t.Tk,'mainloop',exercise):
         e.main()

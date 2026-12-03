@@ -46,6 +46,8 @@ def main():
     box.pack(fill='both',expand=True,padx=16)
     timeline=t.Canvas(root,height=70,bg='#101820',highlightthickness=0)
     timeline.pack(fill='x',padx=16)
+    saved=[]
+    future=[]
     history=[]
     previous=[]
     def draw(*_):
@@ -77,12 +79,18 @@ def main():
         start=float(values[3].get())
         if not c['start']<=start<c['end']:start=c['start']
         sp.Popen(['ffplay','-autoexit','-ss',str(start),'-t',str(c['end']-start),'-af','volume='+str(c['volume']),c['path']],creationflags=sp.CREATE_NO_WINDOW)
-    def undo(*_):
-        if history:
-            rows[:]=history.pop()
+    def restore(source,target):
+        if source:
+            target.append(previous.copy())
+            rows[:]=[c.copy() for c in source.pop()]
             previous[:]=[c.copy() for c in rows]
             refresh()
+    def undo(*_):
+        restore(history,future)
+    def redo(*_):
+        restore(future,history)
     root.bind('<Control-z>',undo)
+    root.bind('<Control-y>',redo)
     fields=bar()
     values=[]
     for label in ['In (s)','Out (s)','Volume (1 = original)','Split at source second']:
@@ -103,6 +111,7 @@ def main():
     box.bind('<<ListboxSelect>>',select)
     def refresh(i=0):
         if previous!=rows:
+            future.clear()
             history.append(previous.copy())
             del history[:-100]
             previous[:]=[c.copy() for c in rows]
@@ -124,15 +133,38 @@ def main():
             p=fd.asksaveasfilename(defaultextension='.json',filetypes=[('Windows project','*.json')])
             if p:
                 if Path(p).suffix.lower()!='.json': raise ValueError('Use .json')
-                Path(p).write_text(json.dumps(rows,indent=2))
+                destination=Path(p)
+                with tempfile.NamedTemporaryFile(dir=destination.parent,delete=False) as f:
+                    temporary=Path(f.name)
+                    f.write(json.dumps(rows,indent=2).encode())
+                    f.flush()
+                    os.fsync(f.fileno())
+                try:
+                    temporary.replace(destination)
+                finally:
+                    temporary.unlink(missing_ok=True)
+                saved[:]=[c.copy() for c in rows]
+                status.set('Saved '+p)
+                return True
         else:
             p=fd.askopenfilename(filetypes=[('Windows project','*.json')])
             if p:
                 data=json.loads(Path(p).read_text())
                 for c in data:
                     if not 0<=c['start']<c['end']<=clip(c['path'])['end'] or not 0<=c['volume']<=10: raise ValueError('Invalid project')
+                if not isinstance(data,list): raise ValueError('Expected a clip list')
+                if not can_leave():return
                 rows[:]=data
+                saved[:]=[c.copy() for c in rows]
                 refresh()
+                history.clear()
+                future.clear()
+                status.set('Opened '+p)
+    def can_leave():
+        if rows==saved:return True
+        answer=mb.askyesnocancel('Unsaved edits','Save the current sequence before continuing?')
+        if answer is None:return False
+        return not answer or project(True)
     def edit(action):
         i=index()
         c=rows[i]
@@ -176,8 +208,9 @@ def main():
         t.Button(f,text=label,command=fn,bg='#ddedea',relief='flat').pack(side='left',padx=4)
     resolution=t.StringVar(value='1920:1080')
     button(bottom,'Undo',undo)
+    button(bottom,'Redo',redo)
     button(bottom,'Play from split point',play)
-    root.protocol('WM_DELETE_WINDOW',lambda:root.destroy() if not history or mb.askyesno('Close Editroom','Close editor? Save any edits you want to keep before closing.') else None)
+    root.protocol('WM_DELETE_WINDOW',lambda:root.destroy() if can_leave() else None)
     button(top,'Import video',add)
     button(top,'Open project',lambda:project(False))
     button(top,'Save as',lambda:project(True))

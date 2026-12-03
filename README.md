@@ -17,3 +17,9 @@ Install Python 3.13 with Tk and an FFmpeg build including ffmpeg, ffprobe, ffpla
 Single sequential video track. Mac projects, integrated continuous timeline playback, layers, titles, grading, transitions, AI editing and an installer remain future work. Use copies of important projects.
 
 Run python smoke.py for synthetic audio and mute checks. Run python ui_smoke.py on a desktop for simulated Tk import, timeline selection, split, undo and 720p/UHD dimension checks. These checks do not assess subjective playback quality or long-form performance.
+
+## Project safety
+
+Ctrl+Y redoes an undone sequence change. Opening a project starts a fresh history. Opening or closing with unsaved sequence changes offers Save, Discard (No), or Cancel. Apply field edits first. Saves write a temporary file beside the destination before replacing it. Export settings remain session-only.
+
+The automated desktop check also exercises redo, saving, cancelling an open, discarding edits and reopening the saved split sequence.
