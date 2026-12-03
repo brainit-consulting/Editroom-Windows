@@ -363,19 +363,37 @@ def main(recovery_dir=None):
             p=fd.askopenfilename(**options,filetypes=[('Windows project','*.json')])
             if p:
                 data=json.loads(Path(p).read_text())
+                if not isinstance(data,list): raise ValueError('Expected a clip list')
+                original=[c.copy() for c in data]
+                sources={}
                 for c in data:
                     grade_filter(c)
                     fades(c)
-                    if not 0<=c['start']<c['end']<=clip(c['path'])['end'] or not 0<=c['volume']<=10: raise ValueError('Invalid project')
-                if not isinstance(data,list): raise ValueError('Expected a clip list')
+                    old=c['path']
+                    if old not in sources:
+                        path=Path(old)
+                        if not path.is_absolute():
+                            path=Path(p).parent/path
+                        if not path.is_file():
+                            replacement=fd.askopenfilename(
+                                title=f'Locate missing video: {path.name}',
+                                initialdir=str(Path(p).parent))
+                            if not replacement:return
+                            path=Path(replacement)
+                        sources[old]=clip(str(path.resolve()))
+                    media=sources[old]
+                    if not 0<=c['start']<c['end']<=media['end']:
+                        raise ValueError(f"{media['path']} cannot cover the saved cut through {c['end']} seconds")
+                    if not 0<=c['volume']<=10:raise ValueError('Invalid project volume')
+                    c.update(path=media['path'],audio=media['audio'])
                 if not can_leave():return
                 recovery=None
                 rows[:]=data
-                saved[:]=[c.copy() for c in rows]
+                saved[:]=original
                 refresh()
                 history.clear()
                 future.clear()
-                status.set('Opened '+p)
+                status.set('Media links updated. Use Save as to keep them.' if rows!=saved else 'Opened '+p)
     def can_leave():
         if rows==saved:return True
         answer=mb.askyesnocancel('Unsaved edits','Save the current sequence before continuing?')

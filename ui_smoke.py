@@ -73,6 +73,22 @@ with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as d:
             assert Path(choose.call_args.kwargs['initialdir'])==Path(d)/'recovery'
         assert box.size()==2 and current.exists()
         print('Recovery snapshot isolation and reopening passed')
+        moved=Path(d)/'moved.json'
+        moved.write_text(e.json.dumps([dict(c,path=str(Path(d)/'missing.mp4'),audio=True)
+                                       for c in e.json.loads(Path(project).read_text())]))
+        with patch.object(e.fd,'askopenfilename',side_effect=[str(moved),'']):
+            buttons['Open project'].invoke()
+            assert box.size()==2
+        with patch.object(e.fd,'askopenfilename',side_effect=[str(moved),src]) as choose:
+            buttons['Open project'].invoke()
+            assert choose.call_count==2
+        repaired=Path(d)/'repaired.json'
+        with patch.object(e.fd,'asksaveasfilename',return_value=str(repaired)):
+            buttons['Save as'].invoke()
+        assert all(Path(c['path'])==Path(src).resolve() and not c['audio']
+                   for c in e.json.loads(repaired.read_text()))
+        assert 'missing.mp4' in moved.read_text()
+        print('Cancelled relink, shared source repair and Save as passed')
         # Run the actual sequence player with SDL dummy devices and check cache reuse.
         import os
         make=e.tempfile.mkdtemp

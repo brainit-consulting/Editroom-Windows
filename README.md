@@ -74,3 +74,7 @@ Snapshots remain after closing or discarding edits and contain source filenames 
 ## Export safety
 
 On Windows, the final MP4 appears only after encoding succeeds. If another file takes the chosen name during rendering, Editroom preserves it and reports the collision. Leave space beside the destination for the staged MP4. The editor waits for active renders before allowing normal window closure. Automated checks cover destination collisions and closing during sequence preparation.
+
+## Reconnect moved media
+
+Open a project or recovery snapshot. If a video is missing, select its new location once for all cuts using that path. Cancel leaves the current sequence open. Editroom checks that each cut fits and detects audio again. Verify that you selected the right footage, then use Save as to retain the repaired links. Relative paths are resolved from the project folder. The desktop test covers cancellation, shared source replacement and saving without changing the original project.
