@@ -14,3 +14,6 @@ People who installed Editroom should be able to discover a newer version, review
 - Update the offline guide and test upgrade, dismissal, offline use and preservation of projects and settings.
 
 **Rollout note** Version 0.4.0 has no update checker. Announce the first update-enabled installer through GitHub and the Editroom YouTube playlist so existing users know to upgrade manually.
+
+## Personal narration (planned)
+See [My Voice](docs/my-voice-plan.md). Kokoro remains the default. Users can explicitly select an approved personal voice in Preferences.
