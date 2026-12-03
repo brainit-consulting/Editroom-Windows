@@ -1,6 +1,9 @@
 import tkinter as t, json, subprocess as sp, os, tempfile, threading, queue
 from tkinter import filedialog as fd, messagebox as mb
 from pathlib import Path
+import sys
+
+WORKSPACE = Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
 from fractions import Fraction
 
 def run(args):
@@ -44,7 +47,7 @@ def fades(c,audio=False):
 def render(rows,out,size="1920:1080",fps='30',quality='High'):
     if fps not in RATES or quality not in QUALITY:
         raise ValueError('Unsupported export settings')
-    with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as tmp:
+    with tempfile.TemporaryDirectory(dir=WORKSPACE) as tmp:
         folder=Path(tmp)
         # Round cumulative cut positions so fractional frames do not accumulate.
         rate=Fraction(fps)
@@ -342,7 +345,7 @@ def main():
         if key in cache and Path(cache[key]).exists():
             launch_sequence(cache[key],offset)
             return
-        path=str(Path(tempfile.mkdtemp(dir=Path(__file__).parent))/'sequence.mp4')
+        path=str(Path(tempfile.mkdtemp(dir=WORKSPACE))/'sequence.mp4')
         building[0]=True
         status.set('Preparing 720p sequence playback. Subsequent seeks reuse this render.')
         def work():
@@ -354,7 +357,7 @@ def main():
         threading.Thread(target=work).start()
     def export(preview):
         if not rows:return
-        p=str(Path(tempfile.mkdtemp(dir=Path(__file__).parent))/'preview.mp4') if preview else fd.asksaveasfilename(defaultextension='.mp4')
+        p=str(Path(tempfile.mkdtemp(dir=WORKSPACE))/'preview.mp4') if preview else fd.asksaveasfilename(defaultextension='.mp4')
         if not p:return
         if Path(p).exists() or Path(p).suffix.lower()!='.mp4':raise ValueError('Choose a new MP4 filename')
         snapshot=[c.copy() for c in rows]

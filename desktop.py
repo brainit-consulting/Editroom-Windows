@@ -1,0 +1,35 @@
+"""Windows application entry point for the optional portable build."""
+import shutil
+import sys
+from pathlib import Path
+from tkinter import messagebox
+import editor
+
+
+def check():
+    root = editor.t.Tk()
+    root.withdraw()
+    root.update()
+    with editor.tempfile.TemporaryDirectory() as directory:
+        src = str(Path(directory) / 'input.mp4')
+        out = str(Path(directory) / 'output.mp4')
+        editor.run(['ffmpeg', '-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=d=1', src])
+        editor.render([editor.clip(src)], out, '1280:720')
+        if abs(editor.clip(out)['end'] - 1) > .05:
+            raise RuntimeError('Unexpected export duration')
+    root.destroy()
+
+
+if __name__ == '__main__':
+    try:
+        missing = [name for name in ('ffmpeg', 'ffprobe', 'ffplay') if not shutil.which(name)]
+        if missing:
+            raise RuntimeError('Install FFmpeg and add its bin folder to PATH. Missing ' + ', '.join(missing))
+        if '--check' in sys.argv:
+            check()
+        else:
+            editor.main()
+    except Exception as exc:
+        if '--check' not in sys.argv:
+            messagebox.showerror('Editroom could not start', str(exc))
+        raise

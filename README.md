@@ -53,3 +53,9 @@ The media test joins twelve 117 ms edits at 30000/1001 fps. The measured result 
 Click a timeline position and choose Play sequence. The first play prepares a 720p copy with applied colour, volume and fades. FFplay opens separately at the selected position. Space pauses and Esc closes it. Seeking again reuses the copy during this session. Edits, source modification times and frame rate affect reuse. Temporary sequence files remain in tmp* folders beside the editor. Close playback before clearing them.
 
 Playback uses the sequence snapshot from the button press. The editor cursor does not follow the player. The automated desktop test launches FFplay with dummy audio and video devices and checks a second seek into the next clip. Physical audio and visual sync remain unverified.
+
+## Windows portable folder
+
+The optional unsigned build includes Python and Tk. Install FFmpeg separately with ffmpeg, ffprobe and ffplay on PATH. Keep the entire Editroom folder together in a writable location and run Editroom.exe. Temporary media is stored alongside the executable.
+
+To build on Windows, install PyInstaller in a Python environment with Tk. Run .\build-portable.ps1 in PowerShell. Use -Python to specify python.exe and -Output to select a fresh destination. The script checks packaged Tk initialization and a generated video import, export and duration probe. It does not install system components or publish binaries.
