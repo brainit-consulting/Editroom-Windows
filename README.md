@@ -2,6 +2,8 @@
 
 ## 0.9.0
 
+[Watch the built-in recording tutorial](https://youtu.be/aBCUlB_vTRU) · [Free Skool lesson 08](https://www.skool.com/codedungeon-1002/classroom/ca80e4b3?md=490cba30d34c41f29f453498b5c12908) · [All eight lessons](https://www.youtube.com/playlist?list=PLfGJv3BB7IOE)
+
 Choose **Record…** under My media. Select an open game or window, or the first display. Preview the source and choose audio deliberately. Both audio switches start off. System audio includes other applications. Preview checks a still frame and updates during recording. Recording uses local FFmpeg at source size with software H.264 encoding.
 
 Start with Record or F9 in the recorder. F9 pauses and resumes. F8 marks a highlight. F10 stops or cancels the countdown. Stop adds the MP4 to your library. Drag it onto the timeline to see cyan highlight triangles. Keep the take folder, including markers.json and the original segments. See Help for recovery and OBS alternatives.

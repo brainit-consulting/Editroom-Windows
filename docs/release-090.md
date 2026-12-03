@@ -1,5 +1,7 @@
 # Editroom for Windows 0.9.0 · Recording preview
 
+[Watch the built-in recording tutorial](https://youtu.be/aBCUlB_vTRU) · [Free Skool lesson 08](https://www.skool.com/codedungeon-1002/classroom/ca80e4b3?md=490cba30d34c41f29f453498b5c12908) · [All eight lessons](https://www.youtube.com/playlist?list=PLfGJv3BB7IOE)
+
 Choose **Record…** in My media. Preview a game window or the first display, select audio deliberately and start a local take. F8 marks highlights, F9 pauses or resumes, and F10 stops. Cyan triangles appear when you add the recording to the timeline. OBS browsing remains available.
 
 Install the unsigned Windows 11 preview below. Compare the installer with the SHA-256 file. Install FFmpeg with gfxcapture, libx264, ffprobe and ffplay on PATH. Python is included.
