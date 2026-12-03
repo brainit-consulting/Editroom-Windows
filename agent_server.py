@@ -119,6 +119,16 @@ def narration_words(revision:str,narration:int,share:bool=False)->dict:
     """Prepare word timing for a one-based narration take. Missing times require approval for local offline analysis. If pending, wait then inspect_timeline for a fresh revision and retry. By default returns only a count. Request share=true only if you need the transcript and word offsets, which require separate approval. Use arrange_media Tutorial with narration and phrase to place a click."""
     return bridge.request('words',revision=revision,narration=narration,share=share)
 
+@server.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,openWorldHint=False))
+def propose_rough_cut(revision:str,mode:Literal['markers','sound','both']='markers',before:float=5,after:float=3,target:float=0,threshold:float=-38,pause:float=.8)->dict:
+    """Open local review, never apply automatically. Markers uses source highlights. Sound removes quiet intervals from original audio. Both combines them. Before and after are seconds. Target is a maximum total in seconds (0 unlimited). Threshold is dB and pause is minimum silence in seconds. Wait for review before further edits."""
+    return bridge.request('rough_cut',revision=revision,options=dict(mode=mode,before=before,after=after,target=target,threshold=threshold,pause=pause))
+
+@server.tool(annotations=ToolAnnotations(readOnlyHint=True,openWorldHint=False))
+def clip_transcript(revision:str,clip:int,share:bool=False)->dict:
+    """Get availability of locally prepared source words for one timeline clip. Explicit share requests require a separate user approval. Times are source seconds."""
+    return bridge.request('clip_transcript',revision=revision,clip=clip,share=share)
+
 if __name__=='__main__':
     if '--http' in sys.argv:
         server.run(transport='streamable-http')

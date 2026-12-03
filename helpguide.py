@@ -35,6 +35,17 @@ The folder opens a project and the disk saves a copy. Curved arrows undo and red
 
 Drop files from Explorer onto My media or choose Import media. The local library remembers file paths across projects. Remove from library only forgets a shortcut. Select a thumbnail to see its full path. Filter by filename.
 
+Make a rough cut
+Add recordings to your timeline. Choose Rough cut… under My media. Highlights keeps time around F8 markers and combines overlapping ranges. Remove quiet pauses analyses original audio, ignoring timeline volume. It keeps clips without audio and leaves a short margin at quiet boundaries. Highlights minus pauses combines both. Music and background noise can hide pauses. Quiet action can be worth keeping.
+
+Choose seconds before and after each marker. Limit sets an approximate maximum duration before manual changes. Zero keeps all suggested time. Short limits can omit individual markers. Choose Suggest. Select a row and Play range to check the original footage. Double-click or use Keep / skip. Type source start and end seconds and choose Update times. Suggest again replaces your choices.
+
+Save new project writes a separate straight-cut sequence. Open it from the folder button. Apply to timeline replaces the sequence with one undo step. Existing narration or layers require a separate project. Neither option carries across transitions, fades, narration or layers. Add those after reviewing your cuts.
+
+For speech, select a source and choose Transcribe clip. This uses the same optional offline English Faster Whisper setup as spoken word timing. It analyses the original file locally. Only words inside the current trim are available for sharing. Save words writes a new text file with source seconds. Otherwise transcripts stay in memory until you close Editroom. Sharing words with an assistant requires approval.
+
+Try asking your connected agent, “Use my highlights to suggest a 60-second rough cut. Keep five seconds before and three after each marker. Open the review and wait for me.” The propose_rough_cut tool opens review. inspect_timeline includes source highlights. clip_transcript reports availability and requests permission before sharing words. Reconnect your agent after upgrading to refresh its tool list.
+
 Record in Editroom
 Choose Record… in My media. Open the game in a window first. Refresh, select its window and choose Preview for a still picture. The preview updates during recording. The display option includes other visible apps. Both audio sources start off. System audio includes notifications. Microphone uses the default input. Check the meters during a short test and play it back.
 
@@ -215,7 +226,7 @@ TIPS={
     'Add B-roll':(NAMES.index('B-roll cutaways'),'Show the selected video over the main picture at the playhead. Its sound starts muted.'),
     'Tracks':(NAMES.index('Photos, music and overlays'),'Adjust photos, overlays, music and effects.'),
     'Add image overlay':(NAMES.index('Photos, music and overlays'),'Place a picture over the sequence.'),
-'Scripts':(13,'Write or review timed lines across clips.'),'Transitions':(14,'Choose an effect after this clip.'),'Narration':(12,'Generate speech, import audio and place recordings on the purple track.'),'Agents':(11,'Connect your assistant and control session access.'),'Record…':(2,'Capture a game window or display. Preview first and check audio. F10 stops.'),'Import media':(2,'Browse OBS or drag files here, then drag to the timeline.'),'Import video':(2,'Append one or more videos.'),'Colour':(5,'Adjust brightness, contrast and saturation.'),
+'Scripts':(13,'Write or review timed lines across clips.'),'Transitions':(14,'Choose an effect after this clip.'),'Narration':(12,'Generate speech, import audio and place recordings on the purple track.'),'Agents':(11,'Connect your assistant and control session access.'),'Rough cut…':(2,'Review highlight and quiet-pause suggestions. Save a separate project or apply with Undo.'),'Record…':(2,'Capture a game window or display. Preview first and check audio. F10 stops.'),'Import media':(2,'Browse OBS or drag files here, then drag to the timeline.'),'Import video':(2,'Append one or more videos.'),'Colour':(5,'Adjust brightness, contrast and saturation.'),
 'Fades':(6,'Fade picture and sound together.'),'Recover':(8,'Find an automatic recovery snapshot.'),
 'Open project':(8,'Open a saved JSON sequence.'),'Save as':(8,'Save applied edits as an editable project.'),
 'Render preview':(4,'Render the full sequence using export settings.'),'Export MP4':(7,'Write a new playable movie.'),

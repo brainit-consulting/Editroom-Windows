@@ -11,7 +11,7 @@ def describe(rows,voices=(),layers=()):
     digest=hashlib.sha256(json.dumps([rows,voices,layers],sort_keys=True).encode()).hexdigest()
     clips=[]
     for i,c in enumerate(rows,1):
-        item={k:c[k] for k in ('start','end','volume','audio','grade','fade_in','fade_out','transition','motion') if k in c}
+        item={k:c[k] for k in ('start','end','volume','audio','grade','fade_in','fade_out','transition','motion','highlights') if k in c}
         clips.append(dict(item,clip=i,name=Path(c['path']).name,sequence_start=sum(r['end']-r['start'] for r in rows[:i-1])))
     return dict(revision=digest,clips=clips,layers=[dict({k:v for k,v in c.items() if k!="path"},layer=i,name=Path(c["path"]).name) for i,c in enumerate(layers,1)],narration=[
         dict({k:c[k] for k in ('at','duration','gain','bed','voice') if k in c},timed_words=len(c.get('words',[]))) for c in voices])
@@ -119,6 +119,7 @@ def register(client):
 class Agents:
     def __init__(self,root,rows,refresh,status):
         self.root,self.rows,self.refresh,self.status=root,rows,refresh,status
+        self.cut_words={}
         self.assets={};self.layers=[];self.listening=set();self.analysis_errors=set()
         self.token=self.http=self.timer=None
         self.label=tk.StringVar(value='Agents · Off')
@@ -151,6 +152,21 @@ class Agents:
     def handle(self,action,params,deadline):
         current=describe(self.rows,self.voices,self.layers)
         if action=='inspect':return current
+        if action in ('rough_cut','clip_transcript'):
+            if params['revision']!=current['revision']:raise ValueError('Inspect the timeline again')
+            if action=='rough_cut':
+                import roughcut_ui
+                roughcut_ui.show(self,params['options'])
+                return dict(status='Rough cut review opened. No edits applied. Wait for the user to review, then inspect again.')
+            n=params['clip']
+            if not 1<=n<=len(self.rows):raise ValueError('Unknown clip')
+            c=self.rows[n-1]
+            words=self.cut_words.get((c['path'],c['start'],c['end']))
+            if not words:return dict(status='In Rough cut, choose this clip and use Transcribe clip locally first.')
+            if not params.get('share'):return dict(timed_words=len(words))
+            if not mb.askyesno('Share clip transcript?',f'Send all {len(words)} words and source times from clip {n} to your connected assistant and its provider?',parent=self.root):return dict(error='Declined')
+            if time.time()>deadline:return dict(error='Request expired')
+            return dict(words=words)
         if action=='words':
             import queue,threading
             if params['revision']!=current['revision']:raise ValueError('Inspect the timeline again')

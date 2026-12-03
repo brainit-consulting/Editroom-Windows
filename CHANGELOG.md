@@ -1,5 +1,11 @@
 # Windows release history
 
+## 0.10.0
+
+- Review marker-based and quiet-pause cuts, preview and adjust individual ranges, save a separate project or apply with Undo.
+- Transcribe source clips locally with the optional English speech runtime. Share timed words only after approval.
+- Added propose_rough_cut and clip_transcript to MCP.
+
 ## 0.9.1
 
 - Recover completed segments to a separate verified copy. Preserve original media and highlight times.
