@@ -8,9 +8,15 @@ An independent Windows implementation inspired by [Robbie Tilton's Editroom](htt
 
 *One recording, two eight-second clips and a voiceover for each scene. The practice exercise below walks you through this edit.*
 
+## Join the project
+
+Editroom is a work in progress. [Tell us what you tried](https://github.com/brainit-consulting/Editroom-Windows/discussions), [report a Windows issue](https://github.com/brainit-consulting/Editroom-Windows/issues/new/choose) or [send a pull request](CONTRIBUTING.md). Maintainers review and merge contributions manually.
+
+[Roadmap](ROADMAP.md) · [Release history](CHANGELOG.md) · [Community guidelines](CODE_OF_CONDUCT.md)
+
 ## Install on Windows 11 x64
 
-[Download Editroom Setup 0.4.0](https://github.com/brainit-consulting/Editroom-Windows/raw/refs/heads/main/installers/Editroom-Setup-0.4.0.exe). This independent preview is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.4.0.exe.sha256) before running it.
+[Download Editroom Setup 0.4.0](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.4.0/Editroom-Setup-0.4.0.exe). This independent preview is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.4.0.exe.sha256) before running it.
 
 Install FFmpeg with ffmpeg, ffprobe and ffplay on PATH first. Setup checks for all three. Python is included. Run Setup, then open Editroom from Start or the optional desktop shortcut. Remove it through Settings > Apps > Installed apps.
 
