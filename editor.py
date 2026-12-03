@@ -22,7 +22,12 @@ def grade_filter(c):
         options.append(name.lower()+'='+str(value))
     return 'eq='+':'.join(options) if c.get('grade') else 'null'
 
-def render(rows,out,size="1920:1080"):
+RATES=('24','25','30','50','60','24000/1001','30000/1001','60000/1001')
+QUALITY={'High':18,'Balanced':23,'Compact':28}
+
+def render(rows,out,size="1920:1080",fps='30',quality='High'):
+    if fps not in RATES or quality not in QUALITY:
+        raise ValueError('Unsupported export settings')
     with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as tmp:
         folder=Path(tmp)
         for i,c in enumerate(rows):
@@ -31,8 +36,8 @@ def render(rows,out,size="1920:1080"):
             if not c['audio']:
                 args+=['-f','lavfi','-i','anullsrc']
             run(args+['-map','0:v:0','-map','0:a:0' if c['audio'] else '1:a:0','-t',duration,
-                '-vf',grade_filter(c)+f',scale={size}:force_original_aspect_ratio=decrease:force_divisible_by=2,pad={size}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30',
-                '-af','volume='+str(c['volume'])+',apad','-ar','48000','-ac','2','-c:a','aac','-c:v','libx264','-preset','veryfast','-crf','18','-pix_fmt','yuv420p',str(folder/f'{i}.mp4')])
+                '-vf',grade_filter(c)+f',scale={size}:force_original_aspect_ratio=decrease:force_divisible_by=2,pad={size}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps={fps}',
+                '-af','volume='+str(c['volume'])+',apad','-ar','48000','-ac','2','-c:a','aac','-c:v','libx264','-preset','veryfast','-crf',str(QUALITY[quality]),'-pix_fmt','yuv420p',str(folder/f'{i}.mp4')])
         (folder/'list.txt').write_text(''.join(f'file {i}.mp4\n' for i in range(len(rows))))
         run(['ffmpeg','-v','error','-n','-f','concat','-i',str(folder/'list.txt'),'-c','copy','-movflags','+faststart',out])
 
@@ -277,9 +282,11 @@ def main():
         snapshot=[c.copy() for c in rows]
         status.set('Rendering applied edits. Keep Editroom open.')
         size=resolution.get()
+        rate=fps.get()
+        preset=quality.get()
         def work():
             try:
-                render(snapshot,p,size)
+                render(snapshot,p,size,rate,preset)
                 events.put((p,preview))
             except Exception as e:events.put((str(getattr(e,'output',e)),False))
         threading.Thread(target=work).start()
@@ -302,7 +309,21 @@ def main():
     button(top,'Save as',lambda:project(True))
     button(top,'Render preview',lambda:export(True))
     button(top,'Export MP4',lambda:export(False))
-    t.OptionMenu(top,resolution,'1280:720','1920:1080','3840:2160').pack(side='left')
+    fps=t.StringVar(value='30')
+    quality=t.StringVar(value='High')
+    def settings():
+        dialog=t.Toplevel(root)
+        dialog.title('Preview and export settings')
+        dialog.transient(root)
+        for label,var,options in [('Resolution',resolution,('1280:720','1920:1080','3840:2160')),
+                                  ('Frames per second',fps,RATES),
+                                  ('H.264 quality',quality,tuple(QUALITY))]:
+            t.Label(dialog,text=label).pack(padx=36,pady=4)
+            t.OptionMenu(dialog,var,*options).pack(fill='x',padx=24)
+        t.Label(dialog,text='High preserves more detail. Compact saves space.\nChanges apply to the next render in this session.').pack(padx=18,pady=12)
+        t.Button(dialog,text='Done',command=dialog.destroy).pack(pady=8)
+        dialog.grab_set()
+    button(top,'Export settings',settings)
     for label in ['Apply','Split','Duplicate','Remove','Up','Down']:
         button(bottom,label,lambda k=label:edit({'Up':-1,'Down':1}.get(k,k)))
     poll()

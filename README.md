@@ -10,7 +10,7 @@ Install Python 3.13 with Tk and an FFmpeg build including ffmpeg, ffprobe, ffpla
 2. Click the timeline to choose a source position. Play from split point opens that clip in a separate player. Space pauses and Esc closes it.
 3. Set source in/out times in seconds and volume (1 is original). Click Apply before changing selection. Split divides at the selected position. Use Up and Down to reorder. Ctrl+Z undoes recent sequence changes.
 4. Save as JSON before closing. Projects reference original paths. Keep the media in place. There is no autosave.
-5. Choose 720p, 1080p or UHD. Render preview creates a retained file under tmp* and opens the default player. Export MP4 needs a fresh filename. Keep the app open until rendering finishes. Output is 30 fps H.264 with stereo AAC and letterboxing as needed.
+5. Open Export settings to choose 720p, 1080p or UHD, frame rate and quality. Render preview creates a retained file under tmp* and opens the default player. Export MP4 needs a fresh filename. Keep the app open until rendering finishes. Default output is 30 fps H.264 with stereo AAC and letterboxing as needed.
 
 ## Scope and verification
 
@@ -31,3 +31,7 @@ Click or drag across the timeline to inspect the source frame at the split point
 ## Clip colour
 
 Apply any pending trim edits first. Select a clip and choose Colour to adjust brightness, contrast and saturation. Apply colour updates the monitor, playback and export. Reset colour removes the adjustment. Changes support undo and are saved with the project. The desktop test exercises the dialog and checks decoded monochrome output with a small colour conversion tolerance. LUTs and advanced grading remain future work.
+
+## Delivery settings
+
+Preview and export share session settings. Choose 24, 25, 30, 50 or 60 fps, or fractional rates 24000/1001, 30000/1001 and 60000/1001. High, Balanced and Compact use H.264 CRF 18, 23 and 28 respectively. File size varies with footage. The desktop test checks the settings menu and probes single-clip exports at 25, 30000/1001 and 60 fps. Long multi-clip timing remains unverified.

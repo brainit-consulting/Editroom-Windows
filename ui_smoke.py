@@ -11,6 +11,13 @@ with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as d:
         buttons={b['text']:b for f in widgets for b in f.winfo_children() if isinstance(b,e.t.Button)}
         box=next(w for w in widgets if isinstance(w,e.t.Listbox))
         canvas=next(w for w in widgets if isinstance(w,e.t.Canvas))
+        buttons['Export settings'].invoke()
+        settings=next(w for w in root.winfo_children() if isinstance(w,e.t.Toplevel))
+        menus=[w for w in settings.winfo_children() if isinstance(w,e.t.OptionMenu)]
+        assert len(menus)==3
+        menus[1]['menu'].invoke(1)
+        assert menus[1].getvar(menus[1].cget('textvariable'))=='25'
+        settings.destroy()
         buttons['Import video'].invoke()
         canvas.event_generate('<Button-1>',x=canvas.winfo_width()//4,y=25)
         import time
@@ -60,3 +67,11 @@ with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as d:
     # Allow small YUV to RGB conversion rounding differences.
     assert all(max(pixel)-min(pixel)<=3 for pixel in zip(rgb[::3],rgb[1::3],rgb[2::3]))
     print('Colour dialog, saved grade and monochrome export passed')
+
+    for rate,quality in [('25','Compact'),('30000/1001','Balanced'),('60','High')]:
+        out=str(Path(d)/(quality+'.mp4'))
+        e.render([dict(e.clip(src),end=1)],out,'1280:720',rate,quality)
+        actual=e.run(['ffprobe','-v','error','-select_streams','v','-show_entries','stream=r_frame_rate','-of','csv=p=0',out]).decode().strip()
+        from fractions import Fraction
+        assert Fraction(actual)==Fraction(rate),(actual,rate)
+    print('Export settings dialog and encoded frame rates passed')
