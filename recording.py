@@ -14,9 +14,32 @@ def graph(target, cursor, fps):
     return (f'gfxcapture={key}={value}:capture_cursor={int(bool(cursor))}:display_border=1:'
             f'max_framerate={fps},hwdownload,format=bgra')
 
-def preview(target,cursor):
-    return sp.check_output(['ffmpeg','-loglevel','error','-filter_complex',
-        graph(target,cursor,30)+',scale=360:202:force_original_aspect_ratio=decrease',
+def cameras():
+    """Enumerate DirectShow names without starting a capture."""
+    import re
+    result=sp.run(['ffmpeg','-hide_banner','-list_devices','true','-f','dshow','-i','dummy'],
+                  capture_output=True,timeout=6,creationflags=HIDDEN)
+    names=re.findall(r'"([^"]+)" [(](video|none)[)]',result.stderr.decode('utf8','replace'))
+    return [name for name,kind in names if kind=='video' or name=='OBS Virtual Camera']
+
+def camera_input(camera):
+    return ['-thread_queue_size','64','-f','dshow','-i','video='+camera] if camera else []
+
+def compose(source,camera,corner,size):
+    if not camera:return source
+    x,y={'Top left':('12','12'),'Top right':('W-w-12','12'),
+         'Bottom left':('12','H-h-12'),'Bottom right':('W-w-12','H-h-12')}[corner]
+    if size not in (20,25,33):raise ValueError('Choose a webcam size.')
+    return (source+',setpts=PTS-STARTPTS,split[base][ref];'
+            '[0:v]setpts=PTS-STARTPTS,setsar=1[cam];'
+            f'[cam][ref]scale=w=trunc(rw*{size}/200)*2:h=trunc(rh*0.42/2)*2:'
+            'force_original_aspect_ratio=decrease:force_divisible_by=2,setsar=1,'
+            'pad=iw+4:ih+4:2:2:color=0x43e3f5[face];'
+            f'[base][face]overlay=x={x}:y={y}:shortest=1')
+
+def preview(target,cursor,camera='',corner='Bottom right',size=25):
+    return sp.check_output(['ffmpeg','-loglevel','error',*camera_input(camera),'-filter_complex',
+        compose(graph(target,cursor,30),camera,corner,size)+',scale=360:202:force_original_aspect_ratio=decrease',
         '-frames:v','1','-c:v','png','-f','image2pipe','pipe:1'],
         creationflags=HIDDEN,timeout=5,stderr=sp.PIPE)
 
@@ -76,7 +99,12 @@ class Audio:
         self.host.terminate()
 
 class Take:
-    def __init__(self,base,target,cursor=True,fps=30,system=False,mic=False,quality=20):
+    def __init__(self,base,target,cursor=True,fps=30,system=False,mic=False,quality=20,
+                 camera='',corner='Bottom right',size=25,system_gain=100,mic_gain=100):
+        self.camera=camera
+        self.corner,self.size=corner,size
+        self.gains={'System':system_gain,'Microphone':mic_gain}
+        if any(not 0<=v<=200 for v in self.gains.values()):raise ValueError('Mix levels must be 0–200%.')
         self.src=graph(target,cursor,fps)+f',fps={fps},pad=ceil(iw/2)*2:ceil(ih/2)*2,format=yuv420p'
         self.folder=Path(base)/(datetime.now().strftime('Take-%Y%m%d-%H%M%S-')+uuid4().hex[:6])
         self.folder.mkdir(parents=True)
@@ -95,7 +123,7 @@ class Take:
         try:
             with (self.part/'capture.log').open('wb') as log:
                 self.process=sp.Popen(['ffmpeg','-hide_banner','-loglevel','warning','-n',
-                    '-filter_complex',self.src+',split=2[main][small];[small]fps=2,scale=360:202:force_original_aspect_ratio=decrease,pad=360:202:(ow-iw)/2:(oh-ih)/2,format=rgb24[preview]','-map','[main]','-c:v','libx264','-preset','veryfast','-crf',str(self.quality),
+                    *camera_input(self.camera),'-filter_complex',compose(self.src,self.camera,self.corner,self.size)+',split=2[main][small];[small]fps=2,scale=360:202:force_original_aspect_ratio=decrease,pad=360:202:(ow-iw)/2:(oh-ih)/2,format=rgb24[preview]','-map','[main]','-c:v','libx264','-preset','veryfast','-crf',str(self.quality),
                     '-g','60','-cluster_time_limit','1000','-flush_packets','1',str(self.part/'video.mkv'),
                     '-map','[preview]','-c:v','rawvideo','-threads','1','-f','rawvideo','pipe:1'],
                     stdin=sp.PIPE,stdout=sp.PIPE,stderr=log,creationflags=HIDDEN)
@@ -144,8 +172,11 @@ class Take:
         args=['ffmpeg','-v','error','-n','-i',str(video)]
         if self.audio:
             for path in self.audio.paths:args+=['-i',str(path)]
-            mix=''.join(f'[{i+1}:a]' for i in range(len(self.audio.paths)))
-            args+=['-filter_complex',mix+f'amix=inputs={len(self.audio.paths)},atrim=start={self.audio_lead:.6f},asetpts=PTS-STARTPTS,apad[a]',
+            filters=[]
+            for i,path in enumerate(self.audio.paths,1):
+                filters.append(f'[{i}:a]volume={self.gains[path.stem]/100},aformat=channel_layouts=stereo[g{i}]')
+            mix=';'.join(filters)+';'+''.join(f'[g{i+1}]' for i in range(len(filters)))
+            args+=['-filter_complex',mix+f'amix=inputs={len(filters)}:normalize=0,alimiter=limit=0.95:level=0:latency=1,atrim=start={self.audio_lead:.6f},asetpts=PTS-STARTPTS,apad[a]',
                 '-map','0:v','-map','[a]','-ac','2','-ar','48000','-c:a','aac']
         part=self.part/'finishing.mkv'
         sp.check_output(args+['-c:v','copy','-t',str(duration),str(part)],stderr=sp.STDOUT,creationflags=HIDDEN)

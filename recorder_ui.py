@@ -72,7 +72,8 @@ def open_recorder(shelf):
         if target.get() not in choices:return
         busy=True;update()
         src,cur=choices[target.get()],cursor.get()
-        worker('image',lambda:rec.preview(src,cur))
+        settings=options().copy()
+        worker('image',lambda:rec.preview(src,cur,settings['camera'],settings['corner'],settings['size']))
     preview_btn=btn(f,'Preview',preview)
     canvas=tk.Canvas(w,width=360,height=202,bg='#0b1020',highlightthickness=0)
     canvas.pack(pady=5)
@@ -81,7 +82,34 @@ def open_recorder(shelf):
     checks=[]
     for label,var in [('Cursor',cursor),('System audio',system),('Microphone',mic),('Add to timeline',append)]:
         c=ttk.Checkbutton(f,text=label,variable=var);c.pack(side='left',padx=4);checks.append(c)
-    ttk.Label(row(),text='System audio includes other apps and notifications. Preview refreshes while recording.').pack()
+    camera=tk.StringVar(value='Off')
+    corner=tk.StringVar(value='Bottom right')
+    size=tk.IntVar(value=25)
+    gains=[tk.IntVar(value=100) for _ in range(2)]
+    def options():
+        return dict(camera='' if camera.get()=='Off' else camera.get(),corner=corner.get(),
+                    size=size.get(),system_gain=gains[0].get(),mic_gain=gains[1].get())
+    f=row()
+    def choice(parent,var,values,width):
+        box=ttk.Combobox(parent,textvariable=var,values=values,width=width,state='readonly')
+        box.pack(side='left',padx=3)
+        box.bind('<<ComboboxSelected>>',lambda _:canvas.delete('all'))
+        return box
+    ttk.Label(f,text='Webcam').pack(side='left')
+    cam=choice(f,camera,['Off'],21)
+    scan=btn(f,'Find cameras',lambda:scan_devices())
+    def scan_devices():
+        nonlocal busy
+        busy=True;update();worker('devices',rec.cameras)
+    place=choice(f,corner,['Top left','Top right','Bottom left','Bottom right'],13)
+    f=row()
+    ttk.Label(f,text='Width %').pack(side='left')
+    width=choice(f,size,[20,25,33],4)
+    mixes=[]
+    for label,var in zip(('System %','Mic %'),gains):
+        ttk.Label(f,text=label).pack(side='left',padx=5)
+        mixes.append(choice(f,var,[0,10,25,50,75,100,125,150,175,200],5))
+    ttk.Label(row(),text='Preview opens the selected camera. Its inset is permanent. System audio includes other apps.\nMix affects the movie only. Meters show input. Enabled sources keep their original WAVs.',wraplength=470).pack()
     f=row();meters={}
     for label in ('System','Microphone'):
         ttk.Label(f,text=label).pack(side='left')
@@ -102,8 +130,8 @@ def open_recorder(shelf):
     f=row()
     def update():
         locked=bool(take or busy or armed)
-        for c in [reload_btn,preview_btn,folder_btn,repair,*checks]:c.configure(state='disabled' if locked else 'normal')
-        for c in (pick,rate,preset):c.configure(state='disabled' if locked else 'readonly')
+        for c in [reload_btn,preview_btn,folder_btn,repair,scan,*checks]:c.configure(state='disabled' if locked else 'normal')
+        for c in (pick,rate,preset,cam,place,width,*mixes):c.configure(state='disabled' if locked else 'readonly')
         start.configure(text='Pause  F9' if take and take.process else 'Resume  F9' if take else 'Record  F9',
                         state='disabled' if busy or armed else 'normal')
         stop.configure(text='Cancel  F10' if armed else 'Stop  F10',state='normal' if (armed or take) and not busy else 'disabled')
@@ -119,7 +147,7 @@ def open_recorder(shelf):
             src=choices[target.get()]
             if sources().get(target.get())!=src:raise ValueError('Source changed. Refresh and select it again.')
             take=rec.Take(dest.get(),src,cursor.get(),fps.get(),system.get(),mic.get(),
-                          {'Standard':24,'High':20,'Very high':16}[quality.get()])
+                          {'Standard':24,'High':20,'Very high':16}[quality.get()],**options())
             busy=True;status.set('Starting capture…');worker('started',take.start)
         except Exception as ex:events.put(('error',str(ex)))
         update()
@@ -172,7 +200,11 @@ def open_recorder(shelf):
                 continue
             if kind=='warning':note.set(value);continue
             busy=False
-            if kind=='image':
+            if kind=='devices':
+                cam.configure(values=['Off',*value])
+                if camera.get() not in value:camera.set('Off')
+                status.set('Choose a webcam and Preview.' if value else 'No cameras found. Connect one and try again.')
+            elif kind=='image':
                 canvas.image=tk.PhotoImage(data=value);canvas.delete('all')
                 canvas.create_image(180,101,image=canvas.image)
                 status.set('Check the picture and audio choices before recording.')
