@@ -2,6 +2,8 @@
 
 ## 0.10.0
 
+[Watch Lesson 9](https://youtu.be/Qy0OSU76Ktg) · [Free Skool exercise](https://www.skool.com/codedungeon-1002/classroom/ca80e4b3?md=ead3ea018fe84c12bc31088a0deee655) · [Download the practice project](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.10.0/City-Drive-Rough-Cuts.zip)
+
 Make a rough cut
 Add recordings to your timeline. Choose Rough cut… under My media. Highlights keeps time around F8 markers and combines overlapping ranges. Remove quiet pauses analyses original audio, ignoring timeline volume. It keeps clips without audio and leaves a short margin at quiet boundaries. Highlights minus pauses combines both. Music and background noise can hide pauses. Quiet action can be worth keeping.
 
@@ -17,7 +19,7 @@ Try asking your connected agent, “Use my highlights to suggest a 60-second rou
 
 After an interruption choose Record… → Recover… and select the take folder. Editroom rebuilds consecutive completed segments into a separate, checked copy in My media. Inspect later unfinished files manually. Audio inputs now share a timing origin and setup time is trimmed before mixing.
 
-[Watch the built-in recording tutorial](https://youtu.be/aBCUlB_vTRU) · [Free Skool lesson 08](https://www.skool.com/codedungeon-1002/classroom/ca80e4b3?md=490cba30d34c41f29f453498b5c12908) · [All eight lessons](https://www.youtube.com/playlist?list=PLfGJv3BB7IOE)
+[Watch the built-in recording tutorial](https://youtu.be/aBCUlB_vTRU) · [Free Skool lesson 08](https://www.skool.com/codedungeon-1002/classroom/ca80e4b3?md=490cba30d34c41f29f453498b5c12908) · [Tutorial playlist](https://www.youtube.com/playlist?list=PLfGJv3BB7IOE)
 
 Choose **Record…** under My media. Select an open game or window, or the first display. Preview the source and choose audio deliberately. Both audio switches start off. System audio includes other applications. Preview checks a still frame and updates during recording. Recording uses local FFmpeg at source size with software H.264 encoding.
 
