@@ -10,6 +10,22 @@ Install FFmpeg with ffmpeg, ffprobe and ffplay on PATH first. Setup checks for a
 
 To reproduce the installer, build a fresh portable folder using the default dist output below, then compile setup.iss with Inno Setup 6. The installer appears under dist. Package only a clean build folder. Version 0.1.0 was tested by installing, running the packaged media check, uninstalling, reinstalling and checking both shortcuts on Windows 11 with FFmpeg already installed.
 
+## Help inside the editor
+
+Choose Help or press F1. Search the offline guide, enlarge the text, explore the numbered interface map and play the embedded split demonstration. Your first edit adds two silent practice clips to the current timeline. Right-click a main control for its topic. Drag the gold grip to scrub.
+
+## Bring your own agent
+
+Agents is off by default. Register the local adapter with Codex, Claude Desktop or Claude Code, restart the client and enable session access. Use your own eligible login. No model key is needed by Editroom. Source users and build environments must install dependencies with python -m pip install -r requirements-agent.txt. The installer bundles the adapter.
+
+The inspect_timeline tool returns clip names and applied settings. The edit_timeline tool proposes a revision-checked batch for approval in the editor. Undo reverses the whole batch. No media upload, automatic import or export tool is included. While enabled, local processes can request timeline metadata. Your client may share that metadata with its provider.
+
+ChatGPT users can sign into Codex. ChatGPT web needs a supported remote connection and appropriate workspace permissions. The optional loopback HTTP transport is for a separately configured private connector. Never expose it publicly. See [OpenAI connection guidance](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt). Registration persists in client settings after uninstall. Remove the editroom entry there when no longer needed.
+
+## Release maintenance
+
+VERSION controls the title, guide, Windows executable metadata and installer version. Follow AGENTS.md for each release. Review guide content and visuals alongside changes. Run help_smoke.py, ui_smoke.py, smoke.py and agent_smoke.py in the build environment. Install PyInstaller before running build-portable.ps1.
+
 ## Run from source
 
 Install Python 3.13 with Tk and an FFmpeg build including ffmpeg, ffprobe, ffplay and libx264. Put the executables on PATH. Download and extract this repository, then double-click Launch Editroom.cmd.

@@ -1,0 +1,280 @@
+"""Offline help, contextual hints and an embedded animated demonstration."""
+import subprocess, tempfile
+import tkinter as tk
+from tkinter import messagebox, ttk
+from pathlib import Path
+
+BASE = Path(__file__).resolve().parent
+VERSION = (BASE / 'VERSION').read_text().strip()
+MEDIA = BASE / 'guide'
+PAGES = {
+'Your first edit': """Make a short film in five minutes
+
+1. Choose Add practice clips below. This appends two four-second animations to your timeline. Start with an empty editor if you want only the exercise. The samples are silent.
+
+2. Select Evening. Enter 0.5 in In (s) and click Apply. You just trimmed half a second without changing the source.
+
+3. Enter 2 in Split at source second. Click Split. The two pieces still play in order. Select the first piece and click Down to swap them. Try Undo and Redo.
+
+4. Select Morning. Choose Fades, enter 0.5 for fade out and click Apply fades. Click near the left edge of the timeline and choose Play sequence to see the complete edit.
+
+5. Choose Save as and name the project. Then choose Export settings, select 1280:720 and 30 fps, and click Done. Choose Export MP4 and enter a new filename. An exercise started in an empty editor lasts about 7.5 seconds.
+
+Keep this guide open beside the editor. Select Editing the timeline to watch a cut being made.""",
+'Find your way around': """Read the numbered picture below
+
+1. The toolbar opens media, project, colour, fade and export controls.
+2. The monitor shows the source frame at the selected position.
+3. Each row represents one piece of video. Select a row to edit it.
+4. The timeline shows pieces in playback order. Wider pieces last longer.
+5. The fields use seconds measured from the original file. Apply changes before selecting another piece.
+6. The bottom buttons edit or play your selection. Read the status line for render results.""",
+'Importing media': """Bring footage into the sequence
+
+Choose Import video and select one or more files. New clips appear at the end. Try MP4, MOV, MKV or WebM. Actual support depends on the codecs your FFmpeg installation can decode. A file must contain video. Silent clips are supported.
+
+Keep originals in a stable folder. Project files reference the media. Importing, trimming and removing clips leave the originals untouched.""",
+'Editing the timeline': """Choose the part you want to keep
+
+Select a row. In (s) is the first source second to keep and Out (s) is the ending boundary. For example, 3 and 8 keep five seconds. Click Apply before switching clips.
+
+Drag the gold center grip or anywhere along the timeline to inspect frames. Click Split at an interior position to create two pieces. For a precise cut, type the source time first. To remove a middle section, split at both ends, select the middle and click Remove.
+
+Hold Shift and drag a piece onto its new position, or use Up and Down. Duplicate repeats a piece. Undo reverses an applied change. Redo restores it.
+
+The silent demonstration below shows the actual editor during a split. Watch the row count and timeline change.""",
+'Playback': """Choose what to watch
+
+Click the timeline to set the starting position. The gold marker shows the edit position and elapsed time. It stays put while the separate player runs.
+
+Play clip starts one source piece with its colour and volume. Play sequence prepares a 720p copy including cuts and fades. The first run takes time. Later seeks reuse the copy until edits change. Space pauses in the player. Esc closes it.
+
+Render preview uses your chosen export settings and opens the result in the default player. Wait for rendering to finish before closing Editroom.""",
+'Colour adjustments': """Make one change at a time
+
+Select a clip and choose Colour. Brightness lightens or darkens the image. Contrast increases or reduces separation between light and dark areas. Saturation controls colour intensity. Set it to zero for black and white.
+
+Choose Apply colour and inspect the monitor. Reset colour removes the grade. Undo restores the previous change. The neutral values are 0 brightness, 1 contrast and 1 saturation.""",
+'Volume and fades': """Balance sound and soften a cut
+
+Volume is a multiplier. Enter 0 to mute, 0.5 for half amplitude or 1 for the original level. Click Apply. Values above 1 can distort loud passages.
+
+Fades changes picture and sound together. Try a 0.5 second fade out on one piece and a 0.5 second fade in on the next for a transition through black. Zero disables a fade. Long fades shrink to fit. Splitting copies fades to both pieces.
+
+Use Play sequence or Render preview to check fades. The source monitor and Play clip omit them.""",
+'Exporting MP4': """Make a video you can share
+
+Choose Export settings. Start with 1080p, 30 fps and High. Use 720p for smaller previews or UHD for detailed 4K sources. Match the source frame rate when possible. 30000/1001 means about 29.97 fps.
+
+High retains more detail. Balanced and Compact usually produce smaller files. Click Done and choose Export MP4. Pick a fresh filename and keep the app open until the status line shows the result.
+
+Output is widescreen H.264 with stereo AAC. Other shapes are padded to fit. Settings last for this session. Leave space for temporary video and audio plus the final file.""",
+'Projects and recovery': """Keep an editable copy
+
+Save as writes a JSON project. Open project restores your cuts and clears undo history. Export MP4 makes a playable movie. Keep both the project and its source files.
+
+Recover opens local snapshots. Sort by Date modified, open the desired snapshot and use Save as. Snapshots contain paths and applied edits. Unapplied fields and media are excluded. Snapshots remain after closing or discarding changes under %LOCALAPPDATA%\\Editroom\\Recovery.
+
+If footage moved, locate the correct replacement when prompted. Editroom reconnects all cuts sharing that path. Check the result and save a new copy.""",
+'Keyboard and mouse': """Quick reference
+
+F1 opens help for the focused control. Right-click a main editor control for its topic. Hover for a short hint.
+
+Ctrl+Z undoes a sequence change. Ctrl+Y redoes it.
+Drag scrubs the timeline. Shift-drag reorders pieces.
+Up and Down buttons move the selected piece.
+Space pauses or resumes in the separate player. Esc closes it.
+
+In this guide, search matches titles and instructions. A− and A+ change reading size. Clear restores the full list.""",
+'Troubleshooting': """When something looks wrong
+
+No picture? Select a clip and click inside its timeline segment. Check that the original still exists. Try an earlier frame near the end.
+
+No sound? The practice clips are silent. Check the source, Volume and the Windows output device. Apply changes and restart playback.
+
+Missing edits? Apply trim and volume changes before switching clips. Start Play sequence again after editing. Check fades in the sequence.
+
+Export failed? Choose a new MP4 name in a writable folder. Check free space and source paths. Close playback before clearing old preview files.
+
+Missing tools? Install FFmpeg with ffmpeg, ffprobe and ffplay on PATH, then reopen Editroom. The guide works offline.""",
+ 'Bring your own agent': """Connect your own assistant
+
+Open Agents in the toolbar. Use your existing signed-in Codex, Claude Desktop or Claude Code account. Editroom does not charge for model calls or request API keys. Your provider’s plan, limits and permissions still apply.
+
+1. Install the client. Codex and Claude Code registration require their command-line tools on PATH. For Claude Desktop, registration adds an editroom entry to its Windows configuration and backs up an existing file. Choose Register for your client and confirm. Restart the client and open a new conversation.
+
+2. Import footage and apply any pending fields. Choose Enable session access. Only enable this on a trusted computer. Local programs can now request clip names, times, volume, colour and fade settings. Your assistant may send these details to its provider. Media bytes and full source paths are excluded.
+
+3. Try asking “Use Editroom to inspect my timeline. Split the first clip at its midpoint and fade out the last clip over half a second.” The assistant can trim, split, move, duplicate, remove, adjust volume, grade and fade. It cannot see the footage, import files or export for you. Review the numbered proposal in Editroom within 90 seconds. Positions change after each operation. Decline or Apply edits. Undo reverses the whole batch.
+
+4. Save your project yourself. Disable access when finished. Closing Editroom ends access. Registration stays in your client settings until removed there. Only one editor can own the connection.
+
+ChatGPT subscribers can use Codex with an eligible ChatGPT login. ChatGPT web requires a supported remote connection. The optional HTTP button starts a local-only MCP endpoint at http://127.0.0.1:8765/mcp for a separately configured private connector such as OpenAI Secure MCP Tunnel. Check your workspace permissions. Never expose this unauthenticated endpoint publicly. No tunnel is installed automatically.
+
+If tools are missing, restart the client, verify the registered executable and enable access. Close modal dialogs before requesting edits. Source users must install requirements-agent.txt in the same Python environment.""",
+'About Editroom': f"""Editroom for Windows {VERSION}
+
+An independent Windows preview inspired by Robbie Tilton’s Editroom. The original MIT notice is included with the application.
+
+This version edits one sequential video track. Playback opens separately. Mac project files, layered tracks and titles are unsupported."""
+}
+NAMES=list(PAGES)
+TIPS={
+'Agents':(11,'Connect your assistant and control session access.'),'Import video':(2,'Append one or more videos.'),'Colour':(5,'Adjust brightness, contrast and saturation.'),
+'Fades':(6,'Fade picture and sound together.'),'Recover':(8,'Find an automatic recovery snapshot.'),
+'Open project':(8,'Open a saved JSON sequence.'),'Save as':(8,'Save applied edits as an editable project.'),
+'Render preview':(4,'Render the full sequence using export settings.'),'Export MP4':(7,'Write a new playable movie.'),
+'Export settings':(7,'Choose resolution, frame rate and quality.'),'Play clip':(4,'Play this piece from the selected source time.'),
+'Play sequence':(4,'Play across cuts with fades from the selected position.'),
+'Apply':(3,'Keep the entered trim and volume changes.'),'Split':(3,'Cut this piece at the selected source second.'),
+'Duplicate':(3,'Repeat the selected piece.'),'Remove':(3,'Remove this piece from the edit.'),
+'Up':(3,'Move earlier.'),'Down':(3,'Move later.'),'Undo':(9,'Reverse an edit (Ctrl+Z).'),
+'Redo':(9,'Restore an undone edit (Ctrl+Y).'),'Help':(0,'Open the offline guide (F1).'),
+'In (s)':(3,'First source second to keep.'),'Out (s)':(3,'Ending source boundary in seconds.'),
+'Volume (1 = original)':(6,'Use 0 to mute or 1 for original volume. Click Apply.'),
+'Split at source second':(3,'Enter a source time inside the clip, then click Split.'),
+'Timeline':(3,'Drag to scrub. Shift-drag to reorder.'),'Clips':(1,'Select a piece to edit.')}
+
+class Guide:
+    def __init__(self,root,practice):
+        self.root,self.practice=root,practice
+        self.win=self.timer=self.tip=self.delay=None
+        self.size=13
+        root.bind('<F1>',lambda e:self.open(getattr(e.widget,'topic',0)))
+        root.bind('<Control-F1>',lambda e:self.open(0))
+
+    def hint(self,w,key):
+        if key not in TIPS:return
+        topic,description=TIPS[key]
+        w.topic=topic
+        def show():
+            self.delay=None
+            self.tip=tk.Toplevel(w)
+            self.tip.overrideredirect(True)
+            tk.Label(self.tip,text=description+'   ·   F1',bg='#fff4cc',padx=8,pady=5).pack()
+            self.tip.update_idletasks()
+            x=min(w.winfo_pointerx()+10,w.winfo_screenwidth()-self.tip.winfo_width())
+            self.tip.geometry(f'+{max(0,x)}+{w.winfo_pointery()+20}')
+        def enter(_):
+            self.hide()
+            self.delay=self.root.after(550,show)
+        w.bind('<Enter>',enter,add='+')
+        for event in ('<Leave>','<ButtonPress>','<Destroy>'):
+            w.bind(event,lambda _:self.hide(),add='+')
+        w.bind('<Button-3>',lambda _:self.open(topic),add='+')
+
+    def hide(self):
+        if self.delay:self.root.after_cancel(self.delay)
+        if self.tip:self.tip.destroy()
+        self.delay=self.tip=None
+
+    def stop(self):
+        if self.timer:self.root.after_cancel(self.timer)
+        self.timer=None
+
+    def open(self,index=0):
+        self.hide()
+        if not self.win or not self.win.winfo_exists():self.build()
+        self.query.set('')
+        self.nav.selection_clear(0,'end')
+        self.nav.selection_set(index)
+        self.nav.see(index)
+        self.read()
+        self.win.lift()
+        self.search.focus_set()
+
+    def build(self):
+        w=self.win=tk.Toplevel(self.root)
+        w.title('Editroom '+VERSION+'   /   Offline help')
+        w.geometry(f'{min(1060,w.winfo_screenwidth()-60)}x{min(740,w.winfo_screenheight()-100)}')
+        w.configure(bg='#162633')
+        w.bind('<Destroy>',lambda e:self.stop() if e.widget is w else None)
+        w.bind('<Escape>',lambda _:w.destroy())
+        header=tk.Frame(w,bg='#162633')
+        header.pack(fill='x',padx=14,pady=12)
+        tk.Label(header,text='EDITROOM   /   '+VERSION+'     •     Offline guide',bg='#162633',fg='#98e4d3',font=('Segoe UI',14,'bold')).pack(side='left')
+        for label,delta in [('A+',1),('A−',-1)]:
+            ttk.Button(header,text=label,width=5,command=lambda d=delta:self.zoom(d)).pack(side='right')
+        side=tk.Frame(w,bg='#162633')
+        side.pack(side='left',fill='y',padx=12,pady=10)
+        tk.Label(side,text='Search the guide',bg='#162633',fg='white').pack(anchor='w')
+        self.query=tk.StringVar()
+        self.search=ttk.Entry(side,textvariable=self.query)
+        self.search.pack(fill='x')
+        ttk.Button(side,text='Clear',command=lambda:self.query.set('')).pack(fill='x',pady=5)
+        self.nav=tk.Listbox(side,width=24,bg='#203748',fg='white',selectbackground='#147567',exportselection=False)
+        self.nav.pack(fill='both',expand=True)
+        self.nav.bind('<<ListboxSelect>>',lambda _:self.read())
+        self.query.trace_add('write',lambda *_:self.filter())
+        self.actions=tk.Frame(w,bg='#162633')
+        self.actions.pack(side='bottom',fill='x')
+        scroll=ttk.Scrollbar(w)
+        scroll.pack(side='right',fill='y')
+        self.body=tk.Text(w,wrap='word',bg='#fffdf6',fg='#162633',padx=20,pady=18,spacing2=4,spacing3=9,yscrollcommand=scroll.set)
+        self.body.pack(fill='both',expand=True)
+        scroll.configure(command=self.body.yview)
+        self.zoom(0)
+
+    def zoom(self,delta):
+        self.size=max(11,min(23,self.size+delta))
+        self.body.configure(font=('Segoe UI',self.size))
+        self.body.tag_configure('title',font=('Segoe UI',self.size+6,'bold'),foreground='#116558')
+
+    def filter(self):
+        words=self.query.get().casefold().split()
+        self.nav.delete(0,'end')
+        for title,body in PAGES.items():
+            if all(word in (title+' '+body).casefold() for word in words):self.nav.insert('end',title)
+        if self.nav.size():self.nav.selection_set(0)
+        self.read()
+
+    def read(self):
+        self.stop()
+        for child in self.actions.winfo_children():child.destroy()
+        self.frames=[]
+        b=self.body
+        b.configure(state='normal')
+        b.delete('1.0','end')
+        title=self.nav.get(self.nav.curselection()[0]) if self.nav.curselection() else ''
+        b.insert('end',title or 'No matching topics','title')
+        b.insert('end','\n'+PAGES.get(title,'Try a shorter word or choose Clear.')+'\n')
+        if title==NAMES[0]:
+            ttk.Button(self.actions,text='Add practice clips to timeline',command=self.practice).pack(pady=8)
+        if title in (NAMES[1],NAMES[3]):
+            if title==NAMES[1]:
+                self.frames=[tk.PhotoImage(file=str(MEDIA/'map.png'))]
+            else:
+                with tempfile.TemporaryDirectory() as folder:
+                    subprocess.run(['ffmpeg','-v','error','-i',str(MEDIA/'cut.mp4'),
+                                    '-frames:v','60',str(Path(folder)/'%03d.ppm')],
+                                   check=True,creationflags=subprocess.CREATE_NO_WINDOW)
+                    self.frames=[tk.PhotoImage(file=str(p)) for p in sorted(Path(folder).glob('*.ppm'))]
+            self.image=b.image_create('end',image=self.frames[0])
+            if len(self.frames)>1:
+                self.frame=0
+                self.toggle=ttk.Button(self.actions,text='Play split demonstration',command=self.animate)
+                self.toggle.pack(pady=8)
+        b.configure(state='disabled')
+        b.yview_moveto(0)
+
+    def animate(self):
+        if self.timer:
+            self.stop()
+            self.toggle.configure(text='Resume demonstration')
+            return
+        self.toggle.configure(text='Pause demonstration')
+        self.body.see('end')
+        def advance():
+            self.frame=(self.frame+1)%len(self.frames)
+            self.body.image_configure(self.image,image=self.frames[self.frame])
+            self.timer=self.root.after(167,advance)
+        advance()
+
+
+def modal_help(dialog):
+    topic={'Clip colour':5,'Fade through black':6,'Preview and export settings':7}.get(dialog.title(),0)
+    def explain(event=None):
+        title=NAMES[topic]
+        messagebox.showinfo(title,PAGES[title],parent=dialog)
+    dialog.bind('<F1>',explain)
+    tk.Button(dialog,text='Help (F1)',command=explain).pack(side='bottom')

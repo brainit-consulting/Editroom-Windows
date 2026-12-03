@@ -1,11 +1,15 @@
+#define VFile FileOpen(SourcePath + "VERSION")
+#define V FileRead(VFile)
+#expr FileClose(VFile)
 #ifndef Payload
 #define Payload SourcePath + "dist\Editroom"
 #endif
 [Setup]
 AppId=BrainIT.Editroom.Windows
 AppName=Editroom
-AppVersion=0.1.0
-AppVerName=Editroom 0.1.0 Preview
+VersionInfoVersion={#V}.0
+AppVersion={#V}
+AppVerName=Editroom {#V} Preview
 AppPublisher=BrainIT Consulting
 AppPublisherURL=https://github.com/brainit-consulting/Editroom-Windows
 DefaultDirName={localappdata}\Programs\Editroom
@@ -14,7 +18,7 @@ ArchitecturesAllowed=x64compatible
 MinVersion=10.0.22000
 UninstallDisplayIcon={app}\Editroom.exe
 OutputDir=dist
-OutputBaseFilename=Editroom-Setup-0.1.0
+OutputBaseFilename=Editroom-Setup-{#V}
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern

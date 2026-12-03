@@ -1,0 +1,79 @@
+"""Exercise the actual MCP transports and Tk review dialog with synthetic edits."""
+import asyncio,os,sys,tempfile,threading,time,subprocess
+from pathlib import Path
+from unittest.mock import patch
+from mcp import ClientSession,StdioServerParameters
+from mcp.client.stdio import stdio_client
+from mcp.client.streamable_http import streamable_http_client
+import editor as e
+import agents_ui as a
+
+cmd=sys.argv[1:] or [sys.executable,str(Path('agent_server.py').resolve())]
+errors=[]
+done=threading.Event()
+async def test():
+    async with stdio_client(StdioServerParameters(command=cmd[0],args=cmd[1:],env=dict(os.environ))) as streams:
+        async with ClientSession(*streams) as client:
+            await client.initialize()
+            assert {t.name for t in (await client.list_tools()).tools}=={'inspect_timeline','edit_timeline'}
+            async def call(name,**kw):
+                result=await client.call_tool(name,kw)
+                assert not result.isError,result
+                return (result.structuredContent or e.json.loads(result.content[0].text))
+            state=await call('inspect_timeline')
+            assert len(state['clips'])==2 and 'path' not in state['clips'][0]
+            edits=[dict(action='split',clip=1,at=2),dict(action='volume',clip=2,volume=.4)]
+            changed=await call('edit_timeline',revision=state['revision'],edits=edits)
+            assert len(changed['clips'])==3 and changed['clips'][1]['volume']==.4,changed
+            assert 'error' in await call('edit_timeline',revision=state['revision'],edits=edits)
+            assert 'error' in await call('edit_timeline',revision=changed['revision'],edits=edits)
+    process=subprocess.Popen(cmd+['--http'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    try:
+        await asyncio.sleep(4)
+        assert process.poll() is None
+        async with streamable_http_client('http://127.0.0.1:8765/mcp') as streams:
+            async with ClientSession(*streams[:2]) as client:
+                await client.initialize()
+                result=await client.call_tool('inspect_timeline',{})
+                assert (result.structuredContent or e.json.loads(result.content[0].text))==changed
+    finally:
+        process.terminate()
+        process.wait(timeout=10)
+
+def worker():
+    try:asyncio.run(test())
+    except BaseException as exc:errors.append(exc)
+    finally:done.set()
+
+def exercise(root):
+    root.update()
+    root.report_callback_exception=lambda *args:errors.append(args[1])
+    buttons=[w for f in root.winfo_children() for w in f.winfo_children() if isinstance(w,e.t.Button)]
+    with patch.object(e.fd,'askopenfilenames',return_value=[str(e.helpguide.MEDIA/f) for f in ('Evening.mp4','Morning.mp4')]):
+        next(w for w in buttons if w['text']=='Import video').invoke()
+    next(w for w in buttons if w['text']=='Agents · Off').invoke()
+    panel=next(w for w in root.winfo_children() if isinstance(w,e.t.Toplevel))
+    next(w for w in panel.winfo_children() if isinstance(w,e.t.Button) and w['text']=='Enable session access').invoke()
+    panel.destroy()
+    answers=iter(['Apply edits','Decline'])
+    def review():
+        root.after(80,review)
+        for w in root.winfo_children():
+            if isinstance(w,e.t.Toplevel) and w.title()=='Review agent edits':
+                label=next(answers)
+                next(b for b in w.winfo_children() if isinstance(b,e.t.Button) and b['text']==label).invoke()
+    review()
+    threading.Thread(target=worker,daemon=True).start()
+    deadline=time.time()+75
+    while not done.is_set() and time.time()<deadline:
+        root.update()
+        time.sleep(.01)
+    if errors:raise errors[0]
+    assert done.is_set()
+    next(w for w in buttons if w['text']=='Undo').invoke()
+    assert next(w for w in root.winfo_children() if isinstance(w,e.t.Listbox)).size()==2
+    root.destroy()
+    print('MCP stdio and loopback HTTP, live editor, approval, rejection, revision and undo passed')
+
+with tempfile.TemporaryDirectory() as d,patch.dict(os.environ,EDITROOM_BRIDGE_DIR=d),patch.object(e.t.Tk,'mainloop',exercise):
+    e.main(Path(d))

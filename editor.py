@@ -1,3 +1,4 @@
+import helpguide, agents_ui
 import tkinter as t, json, subprocess as sp, os, tempfile, threading, queue
 from tkinter import filedialog as fd, messagebox as mb
 from pathlib import Path
@@ -101,8 +102,8 @@ def main(recovery_dir=None):
             mb.showwarning('Recovery unavailable','Save a project copy manually. '+str(exc))
 
     root=t.Tk()
-    root.title('Editroom   /   Windows preview')
-    root.geometry('1100x650')
+    root.title('Editroom '+helpguide.VERSION+'   /   Windows preview')
+    root.geometry('1220x710')
     root.configure(bg='#192028')
     root.option_add('*Font','{Segoe UI} 11')
     rows=[]
@@ -169,7 +170,7 @@ def main(recovery_dir=None):
     pump()
     box=t.Listbox(root,bg='#263342',fg='white',selectbackground='#126f78',exportselection=False)
     box.pack(fill='both',expand=True,padx=16)
-    timeline=t.Canvas(root,height=70,bg='#101820',highlightthickness=0)
+    timeline=t.Canvas(root,cursor='hand2',height=70,bg='#101820',highlightthickness=0)
     timeline.pack(fill='x',padx=16)
     saved=[]
     future=[]
@@ -196,7 +197,11 @@ def main(recovery_dir=None):
         total=sum(c['end']-c['start'] for c in rows)
         width=timeline.winfo_width()
         x=width*elapsed/total
-        timeline.create_line(x,0,x,70,fill='#ffcb60',width=2,tags='cursor')
+        timeline.create_line(x,0,x,70,fill='#ffcb60',width=5,tags='cursor')
+        grip=max(10,min(width-10,x))
+        timeline.create_oval(grip-9,25,grip+9,45,fill='#ffcb60',outline='#122334',width=2,tags='cursor')
+        for dx in (-2,2):
+            timeline.create_line(grip+dx,31,grip+dx,39,fill='#122334',tags='cursor')
         timeline.create_text(width-6,52,anchor='e',fill='white',tags='cursor',
                              text=f'{elapsed:.2f} / {total:.2f} s')
     drag=[None]
@@ -226,7 +231,7 @@ def main(recovery_dir=None):
         if drag[0] is not None:
             moving(e)
             return
-        offset=max(0,e.x)/timeline.winfo_width()*sum(c['end']-c['start'] for c in rows)
+        offset=min(0.999999,max(0,e.x)/timeline.winfo_width())*sum(c['end']-c['start'] for c in rows)
         for i,c in enumerate(rows):
             length=c['end']-c['start']
             if offset<length:
@@ -259,6 +264,7 @@ def main(recovery_dir=None):
         dialog=t.Toplevel(root)
         dialog.title('Fade through black')
         dialog.transient(root)
+        helpguide.modal_help(dialog)
         entries={}
         for key,label in [('fade_in','Fade in (seconds)'),('fade_out','Fade out (seconds)')]:
             t.Label(dialog,text=label).pack()
@@ -280,6 +286,7 @@ def main(recovery_dir=None):
         dialog=t.Toplevel(root)
         dialog.title('Clip colour')
         dialog.transient(root)
+        helpguide.modal_help(dialog)
         sliders={}
         for name,low,high,default in GRADE:
             control=t.Scale(dialog,label=name,from_=low,to=high,resolution=.01,length=360,orient='horizontal')
@@ -341,6 +348,12 @@ def main(recovery_dir=None):
             box.selection_set(i)
             box.see(i)
             select()
+    def practice():
+        samples=[clip(str(helpguide.MEDIA/name)) for name in ('Evening.mp4','Morning.mp4')]
+        first=len(rows)
+        rows.extend(samples)
+        refresh(first)
+        status.set('Practice clips added. Follow Your first edit in Help.')
     def add():
         for p in fd.askopenfilenames():
             rows.append(clip(p))
@@ -486,7 +499,14 @@ def main(recovery_dir=None):
             status.set(msg)
             if play:os.startfile(msg)
     def button(f,label,fn):
-        t.Button(f,text=label,command=fn,bg='#ddedea',relief='flat').pack(side='left',padx=4)
+        control=t.Button(f,text=label,command=fn,bg='#ddedea',relief='flat')
+        control.pack(side='left',padx=4)
+        guide.hint(control,label)
+    guide=helpguide.Guide(root,practice)
+    guide.hint(box,'Clips')
+    guide.hint(timeline,'Timeline')
+    for label,entry in zip(*[iter(fields.winfo_children())]*2):
+        guide.hint(entry,label.cget('text'))
     resolution=t.StringVar(value='1920:1080')
     button(bottom,'Undo',undo)
     button(bottom,'Redo',redo)
@@ -498,6 +518,12 @@ def main(recovery_dir=None):
             return
         if can_leave():root.destroy()
     root.protocol('WM_DELETE_WINDOW',close)
+    agents=agents_ui.Agents(root,rows,refresh,status)
+    agents.guide=guide
+    agent_button=t.Button(top,textvariable=agents.label,command=agents.panel,bg='#98e4d3',relief='flat')
+    agent_button.pack(side='right',padx=2)
+    guide.hint(agent_button,'Agents')
+    button(top,'Help',guide.open)
     button(top,'Import video',add)
     button(top,'Colour',grade)
     button(top,'Fades',fade_dialog)
@@ -512,6 +538,7 @@ def main(recovery_dir=None):
         dialog=t.Toplevel(root)
         dialog.title('Preview and export settings')
         dialog.transient(root)
+        helpguide.modal_help(dialog)
         for label,var,options in [('Resolution',resolution,('1280:720','1920:1080','3840:2160')),
                                   ('Frames per second',fps,RATES),
                                   ('H.264 quality',quality,tuple(QUALITY))]:
