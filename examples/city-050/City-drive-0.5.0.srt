@@ -1,0 +1,128 @@
+1
+00:00:00,000 --> 00:00:04,993
+Remember City Drive? This time, we’ll give
+it a title, a voice, and an
+
+2
+00:00:04,993 --> 00:00:10,197
+original soundtrack. Here’s how the new
+Editroom for Windows handles them
+
+3
+00:00:10,197 --> 00:00:10,900
+together.
+
+4
+00:00:10,900 --> 00:00:16,083
+Download the silent practice clip linked
+below. Import it into My media,
+
+5
+00:00:16,083 --> 00:00:21,407
+then drag it onto the timeline. Hover over
+any toolbar icon to see what it
+
+6
+00:00:21,407 --> 00:00:21,833
+does.
+
+7
+00:00:21,833 --> 00:00:27,077
+Set In to fourteen seconds, Out to thirty,
+and the split point to twenty
+
+8
+00:00:27,077 --> 00:00:32,033
+two. Click the scissors. Select the first
+clip and open Transitions.
+
+9
+00:00:32,033 --> 00:00:36,515
+Choose Cross dissolve and apply it. Watch
+the join in the sequence
+
+10
+00:00:36,515 --> 00:00:41,464
+preview. A short transition keeps the car
+moving without distracting from
+
+11
+00:00:41,464 --> 00:00:42,133
+the road.
+
+12
+00:00:42,133 --> 00:00:47,118
+Open Scripts. Give each scene a short
+line, choose a voice, then select
+
+13
+00:00:47,118 --> 00:00:52,033
+Generate and fit. Listen back and shorten
+any line that sounds rushed.
+
+14
+00:00:52,033 --> 00:00:57,291
+Import a transparent title image. Select
+it in My media and choose Add
+
+15
+00:00:57,291 --> 00:01:02,475
+image overlay. In Tracks, set its start to
+zero and duration to three
+
+16
+00:01:02,475 --> 00:01:05,733
+seconds. The road stays visible
+underneath.
+
+17
+00:01:05,733 --> 00:01:10,680
+Drag your music to the start of the
+timeline. Double click its band. Trim
+
+18
+00:01:10,680 --> 00:01:15,494
+it to the movie length, fade the ending,
+and enable ducking. Listen for
+
+19
+00:01:15,494 --> 00:01:17,700
+the music to rise between lines.
+
+20
+00:01:17,700 --> 00:01:22,448
+Want a hand with a longer edit? Copy this
+example from Help into your
+
+21
+00:01:22,448 --> 00:01:27,467
+connected assistant. You choose the files,
+review its proposed edits, and
+
+22
+00:01:27,467 --> 00:01:29,367
+generate the voice locally.
+
+23
+00:01:29,367 --> 00:01:34,692
+Play the sequence, save your project, and
+export an MP4. This is still a
+
+24
+00:01:34,692 --> 00:01:39,799
+preview. Tell us what you’d improve, or
+join us on GitHub. Here’s the
+
+25
+00:01:39,799 --> 00:01:40,967
+finished drive.
+
+26
+00:01:40,967 --> 00:01:45,967
+A red sports car cuts through the city.
+Watch the road ahead.
+
+27
+00:01:48,967 --> 00:01:54,967
+One continuous drive, two clips, and a
+voice track that follows each scene.
