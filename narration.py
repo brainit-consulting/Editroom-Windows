@@ -80,8 +80,9 @@ def validate(item):
     for key,low,high in [('at',0,86400),('gain',0,4),('bed',0,1),('duration',.001,86400)]:
         if not low<=item[key]<=high:raise ValueError(f'Use {low} to {high} for {key}.')
 
-def mix(voices,picture=0):
-    if not voices:return []
+def mix(voices,picture=0,layers=(),size="1920:1080",quality=18):
+    import tracks
+    if not voices and not layers:return []
     args=[]
     filters=[]
     factors=['1']
@@ -98,9 +99,24 @@ def mix(voices,picture=0):
         labels.append(f'[v{i}]')
     duck=factors[0]
     for factor in factors[1:]:duck=f'min({duck},{factor})'
+    sounds=[c for c in layers if c['kind']!='Overlay']
+    for j,c in enumerate(sounds):
+        args+=['-i',c['path']]
+        idx=picture+len(voices)+1+j
+        chain=f"[{idx}:a:0]atrim=start={c['trim']}:duration={c['duration']},asetpts=PTS-STARTPTS,aresample=48000,volume={c['gain']}"
+        if c['fade_in']:chain+=f",afade=t=in:d={c['fade_in']}"
+        if c['fade_out']:chain+=f",afade=t=out:st={c['duration']-c['fade_out']}:d={c['fade_out']}"
+        chain+=f",adelay={round(c['at']*48000)}S:all=1"
+        if c['duck']:chain+=f",volume='{duck}':eval=frame"
+        filters.append(chain+f'[sound{j}]')
+        labels.append(f'[sound{j}]')
     filters.append(f"[0:a]volume='{duck}':eval=frame[bed]")
     filters.append(''.join(labels)+f'amix=inputs={len(labels)}:duration=first:normalize=0,alimiter=limit=0.95:level=0:latency=1[mix]')
-    return args+['-filter_complex',';'.join(filters),'-map',f'{picture}:v:0','-map','[mix]','-ac','2']
+    overlays=[c for c in layers if c['kind']=='Overlay']
+    extra,graph,video=tracks.composite(f'[{picture}:v]',overlays,size,picture+len(voices)+len(sounds)+1)
+    codec=['libx264','-preset','veryfast','-crf',str(quality),'-pix_fmt','yuv420p'] if overlays else ['copy']
+    return args+extra+['-filter_complex',';'.join(filters+graph),'-map',video if overlays else f'{picture}:v:0','-map','[mix]','-ac','2','-c:v',*codec]
+
 
 def load(items,folder):
     result=[]

@@ -37,6 +37,13 @@ def exercise(root):
         nav.event_generate('<<ListboxSelect>>')
         root.update()
         assert title in body.get('1.0','end')
+        if title=='Agent movie example':
+            assert any(x['text']=='Copy example prompt' for x in descendants(w) if x.winfo_class()=='TButton')
+            assert h.tracks.PROMPT in body.get('1.0','end')
+            with patch.object(body,'clipboard_clear') as clear,patch.object(body,'clipboard_append') as append:
+                click('Copy example prompt')
+                clear.assert_called_once()
+                append.assert_called_once_with(h.tracks.PROMPT)
         if i in (1,3) or title in ("Narration Studio","Scene scripts","Transitions"):assert body.image_names()
         if i==3:
             click('Play split demonstration')

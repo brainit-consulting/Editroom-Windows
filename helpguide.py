@@ -37,9 +37,9 @@ Drop files from Explorer onto My media or choose Import media. The local library
 
 Choose OBS recordings to browse the active OBS profile, newest first. If detection fails, check the Videos fallback. Folder… remembers another location for Editroom. Auto resumes detection. Refresh after finishing a recording. Only files directly in the folder appear. Keep in library saves selected shortcuts.
 
-Drag from either list to the lower timeline. The green line marks the nearest cut. Drop on the clip list to insert there, or double-click or choose Add to timeline to append. Explorer files can also go straight onto the timeline. Undo reverses a batch. Only timeline clips enter the movie and become available to connected agents. Use Scripts and Narration after arranging your footage.
+Drag from either list to the lower timeline. The green line marks the nearest cut. Drop on the clip list to insert there, or double-click or choose Add to timeline to append. Explorer files can also go straight onto the timeline. Undo reverses a batch. Use Tracks for photos, overlays, music and effects. Agents can inspect timeline metadata and request additional files through your picker. Use Scripts and Narration after arranging your footage.
 
-For the original direct import shortcut, choose Import video and select one or more files. New clips appear at the end. Try MP4, MOV, MKV or WebM. Actual support depends on the codecs your FFmpeg installation can decode. A file must contain video. Silent clips are supported.
+For the original direct import shortcut, choose Import video and select one or more files. New clips appear at the end. Try MP4, MOV, MKV or WebM. Actual support depends on the codecs your FFmpeg installation can decode. For photos and audio use Import media in My media. Silent clips are supported.
 
 Try the optional City drive practice video below. Save the silent 30-second MP4 from GitHub. Drag it into My media and onto an empty timeline. Set In to 14, Out to 30 and Split at source second to 22. Choose Split. Select the first clip, apply a cross dissolve in Transitions, then use Scripts to narrate both clips. Play sequence to check your edit.
 
@@ -115,7 +115,7 @@ Open Agents in the toolbar. Use your existing signed-in Codex, Claude Desktop or
 
 2. Import footage and apply any pending fields. Choose Enable session access. Only enable this on a trusted computer. Local programs can now request clip names, times, volume, colour and fade settings. Your assistant may send these details to its provider. Timeline inspection excludes media and full paths. The optional sample_frames tool sends reduced source pictures only after approval. Visible content may reach your provider.
 
-3. Try asking “Use Editroom to inspect my timeline. Split the first clip at its midpoint and fade out the last clip over half a second.” The assistant can trim, split, move, duplicate, remove, adjust volume, grade, fade and propose transitions. With permission it can sample pictures and draft scene scripts. It cannot hear footage, import files or export for you. Review the numbered proposal in Editroom within 90 seconds. Positions change after each operation. Decline or Apply edits. Undo reverses the whole batch.
+3. Try asking “Use Editroom to inspect my timeline. Split the first clip at its midpoint and fade out the last clip over half a second.” The assistant can trim, split, move, duplicate, remove, adjust volume, grade, fade and propose transitions. With permission it can sample pictures and draft scene scripts. It cannot hear footage or export for you. Review the numbered proposal in Editroom within 90 seconds. Positions change after each operation. Decline or Apply edits. Undo reverses the whole batch.
 
 Ask your agent to propose narration at a sequence time. Review the draft in Studio. Choose Generate and add, or generate and listen before placing it. Close Studio before the next tool call. Inspection includes timing and mix levels but excludes saved scripts.
 
@@ -145,10 +145,24 @@ Transitions hold boundary frames briefly and blend around the cut. They preserve
 
 An independent Windows preview inspired by Robbie Tilton’s Editroom. The original MIT notice is included with the application.
 
-This version edits one sequential video track and a timed narration track. Playback opens separately. Mac project files, layered tracks and titles are unsupported."""
+This version edits one picture sequence with overlays, narration, music and effects. Playback opens separately. Mac project files, multiple video tracks and titles are unsupported."""
 }
+import tracks
+PAGES['Photos, music and overlays']="""Drag files into My media and then onto the timeline. Photos start at five seconds. Drag the right edge or open Tracks for duration and motion. Apply transitions between pictures.
+
+Select a transparent PNG and choose Add image overlay for a logo. Set placement and timing in Tracks. Audio drops start on Music. Use Tracks for effects, source trim, volume, fades and lowering music under narration. Drag a band to move it or double-click for precise settings.
+
+Preview the sequence to hear the mix. Pictures determine export length. Trim longer music before setting its fade. Save a separate copy for older editors."""
+PAGES['Agent movie example']=tracks.PROMPT+"""
+
+Copy this prompt into your connected assistant. Enable session access in Agents. Ask it to use choose_media and select your pictures, footage and music in Editroom. Filenames, settings, scripts and approved sample frames may reach your assistant provider.
+
+Review the arrangement and check duration after transitions. Review scene scripts, generate speech in Narration Studio and listen before exporting. Adjust music in Tracks."""
+PAGES['Updates']="""Choose Check for updates above. Optional startup checks contact GitHub. Include previews for early releases. Save before running the installer from the release page."""
 NAMES=list(PAGES)
 TIPS={
+    'Tracks':(NAMES.index('Photos, music and overlays'),'Adjust photos, overlays, music and effects.'),
+    'Add image overlay':(NAMES.index('Photos, music and overlays'),'Place a picture over the sequence.'),
 'Scripts':(13,'Write or review timed lines across clips.'),'Transitions':(14,'Choose an effect after this clip.'),'Narration':(12,'Generate speech, import audio and place recordings on the purple track.'),'Agents':(11,'Connect your assistant and control session access.'),'Import media':(2,'Browse OBS or drag files here, then drag to the timeline.'),'Import video':(2,'Append one or more videos.'),'Colour':(5,'Adjust brightness, contrast and saturation.'),
 'Fades':(6,'Fade picture and sound together.'),'Recover':(8,'Find an automatic recovery snapshot.'),
 'Open project':(8,'Open a saved JSON sequence.'),'Save as':(8,'Save applied edits as an editable project.'),
@@ -218,6 +232,8 @@ class Guide:
         w.bind('<Destroy>',lambda e:self.stop() if e.widget is w else None)
         w.bind('<Escape>',lambda _:w.destroy())
         header=tk.Frame(w,bg='#162633')
+        if hasattr(self,'updates'):
+            ttk.Button(header,text='Check for updates',command=self.updates.show).pack(side='right',padx=4)
         header.pack(fill='x',padx=14,pady=12)
         tk.Label(header,text='EDITROOM   /   '+VERSION+'     •     Offline guide',bg='#162633',fg='#98e4d3',font=('Segoe UI',14,'bold')).pack(side='left')
         for label,delta in [('A+',1),('A−',-1)]:
@@ -270,6 +286,13 @@ class Guide:
         if title==NAMES[2]:
             import webbrowser
             ttk.Button(self.actions,text='Open City drive practice video on GitHub (9 MB)',command=lambda:webbrowser.open('https://raw.githubusercontent.com/brainit-consulting/Editroom-Windows/main/examples/City-drive.mp4')).pack(pady=6)
+        if title=='Agent movie example':
+            def copy_prompt():
+                b.clipboard_clear()
+                b.clipboard_append(tracks.PROMPT)
+                copy.configure(text='Prompt copied')
+            copy=ttk.Button(self.actions,text='Copy example prompt',command=copy_prompt)
+            copy.pack(pady=6)
         pictures={'Narration Studio':'narration.png','Scene scripts':'scripts.png','Transitions':'transitions.png'}
         if title in pictures:
             self.frames=[tk.PhotoImage(file=str(MEDIA/pictures[title]))]

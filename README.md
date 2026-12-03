@@ -1,5 +1,10 @@
 # Editroom for Windows 11 (early preview)
 
+## 0.5.0
+
+Import stills and audio alongside footage. Use Tracks for photo motion, timed image overlays, music and effects. Pictures set export length. Search Help for Agent movie example to copy a promotional video prompt. Connected assistants can request files through your picker and propose arrangements. Review edits and generate narration locally. Help offers optional GitHub release checks and a link to upgrade manually.
+
+
 An independent Windows implementation inspired by [Robbie Tilton's Editroom](https://github.com/robbietilton/Editroom), reviewed at b119f9d. The original MIT notice is preserved in LICENSE. This project is unaffiliated with the original developers.
 
 [Install on Windows](#install-on-windows-11-x64) · [Try the practice edit](#try-the-city-drive) · [Browse screenshots](examples/screenshots)
@@ -16,7 +21,7 @@ Editroom is a work in progress. [Tell us what you tried](https://github.com/brai
 
 ## Install on Windows 11 x64
 
-[Download Editroom Setup 0.4.1](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.4.1/Editroom-Setup-0.4.1.exe). This independent preview is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.4.1.exe.sha256) before running it.
+[Download Editroom Setup 0.5.0](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.5.0/Editroom-Setup-0.5.0.exe). This independent preview is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.5.0.exe.sha256) before running it.
 
 Install FFmpeg with ffmpeg, ffprobe and ffplay on PATH first. Setup checks for all three. Python is included. Run Setup, then open Editroom from Start or the optional desktop shortcut. Remove it through Settings > Apps > Installed apps.
 
@@ -80,7 +85,7 @@ Choose Help or press F1. Search the offline guide, enlarge the text, explore the
 
 Agents is off by default. Register the local adapter with Codex, Claude Desktop or Claude Code, restart the client and enable session access. Use your own eligible login. No model key is needed by Editroom. Source users and build environments must install dependencies with python -m pip install -r requirements-agent.txt. The installer bundles the adapter.
 
-The inspect_timeline tool returns clip names and applied settings. The edit_timeline tool proposes a revision-checked batch for approval in the editor. Undo reverses the whole batch. The propose_narration tool opens an approved draft for local generation and placement. Inspection excludes saved scripts and audio paths. With separate approval, sample_frames shares reduced stills that your assistant may send to its provider. Automatic import and export are unavailable. While enabled, local processes can request timeline metadata. Your client may share that metadata with its provider.
+The inspect_timeline tool returns clip names and applied settings. The edit_timeline tool proposes a revision-checked batch for approval in the editor. Undo reverses the whole batch. The propose_narration tool opens an approved draft for local generation and placement. Inspection excludes saved scripts and audio paths. With separate approval, sample_frames shares reduced stills that your assistant may send to its provider. choose_media opens a local picker and arrange_media proposes placements for review. Export stays manual. While enabled, local processes can request timeline metadata. Your client may share that metadata with its provider.
 
 ChatGPT users can sign into Codex. ChatGPT web needs a supported remote connection and appropriate workspace permissions. The optional loopback HTTP transport is for a separately configured private connector. Never expose it publicly. See [OpenAI connection guidance](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt). Registration persists in client settings after uninstall. Remove the editroom entry there when no longer needed.
 
@@ -100,9 +105,9 @@ Install Python 3.13 with Tk and an FFmpeg build including ffmpeg, ffprobe, ffpla
 
 ## Scope and verification
 
-Single sequential video track plus timed narration. Mac projects, integrated continuous timeline playback, layers, titles, moving footage overlaps and unrestricted automated editing remain future work. Use copies of important projects.
+One picture sequence with timed narration, music, effects and image overlays. Mac projects, integrated continuous timeline playback, stacked video, titles, moving footage overlaps and unrestricted automated editing remain future work. Use copies of important projects.
 
-Run python smoke.py for synthetic audio and mute checks. Run python ui_smoke.py on a desktop for simulated Tk import, timeline selection, split, undo and 720p/UHD dimension checks. These checks do not assess subjective playback quality or long-form performance.
+Run python mixed_smoke.py for photo, overlay and audio checks. Run python smoke.py for synthetic audio and mute checks. Run python ui_smoke.py on a desktop for simulated Tk import, timeline selection, split, undo and 720p/UHD dimension checks. These checks do not assess subjective playback quality or long-form performance.
 
 ## Project safety
 

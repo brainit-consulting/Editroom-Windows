@@ -1,0 +1,251 @@
+"""Timed image and sound layers, shared by the editor, renderer and agent."""
+from pathlib import Path
+import math,subprocess as sp,threading,queue
+import tkinter as tk
+from tkinter import ttk,filedialog as fd,messagebox as mb
+import narration
+
+IMAGES={'.jpg','.jpeg','.png','.webp','.bmp','.tif','.tiff'}
+AUDIO={'.wav','.mp3','.m4a','.aac','.flac','.ogg','.opus','.wma','.aif','.aiff'}
+MOTION=('Still','Zoom in','Zoom out','Pan left','Pan right')
+KINDS=('Overlay','Music','Effects')
+PROMPT='Create a two-minute promotional video using these photographs and video clips. Add gentle transitions, write and generate a voiceover, synchronize it with the visuals, and add background music.'
+
+def image(path):return Path(path).suffix.lower() in IMAGES
+def sound(path):return Path(path).suffix.lower() in AUDIO
+def length(rows):return sum(c['end']-c['start'] for c in rows)
+
+def number(value,lo,hi,label):
+    if isinstance(value,bool) or not isinstance(value,(int,float)) or not lo<=value<=hi:
+        raise ValueError(f'{label} must be between {lo:g} and {hi:g}.')
+    return float(value)
+
+def photo(c):
+    if c.get('motion','Still') not in MOTION:raise ValueError('Unknown photo motion')
+    number(c['end']-c['start'],.04,86400,'Photo duration')
+    return c
+
+def motion(c,size,fps,frames,fraction=None):
+    mode=photo(c).get('motion','Still')
+    if mode=='Still':return ''
+    progress=str(min(1,max(0,fraction))) if fraction is not None else f'on/{max(1,frames-1)}'
+    z={'Zoom in':f'1+0.18*({progress})','Zoom out':f'1.18-0.18*({progress})'}.get(mode,'1.18')
+    x={'Pan left':f'(iw-iw/zoom)*(1-({progress}))','Pan right':f'(iw-iw/zoom)*({progress})'}.get(mode,'(iw-iw/zoom)/2')
+    return f",scale=3840:-2,zoompan=z='{z}':x='{x}':y='(ih-ih/zoom)/2':d={frames}:s={size.replace(':','x')}:fps={fps}"
+
+def make(path,kind,at,**opts):
+    path=str(Path(path).resolve())
+    if kind not in KINDS:raise ValueError('Choose Overlay, Music or Effects.')
+    if kind=='Overlay':
+        if not image(path):raise ValueError('Choose a still image for an overlay.')
+        narration.execute(['ffmpeg','-v','error','-i',path,'-frames:v','1','-f','null','-'])
+        item=dict(duration=5.,width=30.,x=95.,y=5.,opacity=1.)
+        limits=dict(width=(1,100),x=(0,100),y=(0,100),opacity=(0,1))
+    else:
+        source=narration.duration(path)
+        item=dict(duration=source-opts.get('trim',0),trim=0.,gain=.35 if kind=='Music' else 1.,fade_in=0.,fade_out=0.,duck=kind=='Music')
+        limits=dict(trim=(0,source),gain=(0,4),fade_in=(0,86400),fade_out=(0,86400))
+    if set(opts)-set(item):raise ValueError('Unsupported layer settings')
+    item.update(opts)
+    for key,bounds in dict(limits,duration=(.001,86400)).items():item[key]=number(item[key],*bounds,key)
+    if kind!='Overlay':
+        if not isinstance(item['duck'],bool):raise ValueError('Choose whether to lower sound during narration.')
+        if item['trim']+item['duration']>source+.001:raise ValueError('Trim and duration exceed the source recording.')
+        if item['fade_in']+item['fade_out']>item['duration']+.001:raise ValueError('Fades exceed the selected duration.')
+    return dict(path=path,kind=kind,at=number(at,0,86400,'Start'),**item)
+
+def load(items,folder):
+    out=[]
+    replacements={}
+    for item in items:
+        old=item['path']
+        path=replacements.get(old,folder/old)
+        if not path.is_file():
+            chosen=fd.askopenfilename(title='Locate '+path.name,initialdir=str(folder))
+            if not chosen:return None
+            path=replacements[old]=Path(chosen)
+        out.append(make(**dict(item,path=str(path))))
+    return out
+
+def composite(source,overlays,size,first,instant=False):
+    args=[];filters=[]
+    width,height=map(int,size.split(':'))
+    for i,c in enumerate(overlays):
+        w=max(2,round(width*number(c['width'],1,100,'Width')/100))
+        x=number(c['x'],0,100,'X')/100
+        y=number(c['y'],0,100,'Y')/100
+        alpha=number(c['opacity'],0,1,'Opacity')
+        at=number(c['at'],0,86400,'Start')
+        end=at+number(c['duration'],.001,86400,'Duration')
+        args+=['-i',c['path']]
+        filters.append(f'[{first+i}:v]scale={w}:{height}:force_original_aspect_ratio=decrease,format=rgba,colorchannelmixer=aa={alpha}[logo{i}]')
+        enable='' if instant else f":enable='gte(t,{at})*lt(t,{end})'"
+        filters.append(f'{source}[logo{i}]overlay=x=(W-w)*{x}:y=(H-h)*{y}:eof_action=repeat{enable}[paint{i}]')
+        source=f'[paint{i}]'
+    return args,filters,source
+
+def waveform(path,width,height):
+    return sp.check_output(['ffmpeg','-v','error','-i',str(path),'-filter_complex',f'aformat=channel_layouts=mono,showwavespic=s={width}x{height}:colors=0x72e9d2:scale=sqrt','-frames:v','1','-f','image2pipe','-c:v','png','-'],stderr=sp.DEVNULL,creationflags=sp.CREATE_NO_WINDOW,timeout=45)
+
+def dialog(root,rows,layers,selected,refresh,position,initial=None):
+    w=tk.Toplevel(root);w.title('Tracks and photos');w.transient(root);w.grab_set()
+    pane=ttk.Frame(w,padding=14);pane.pack(fill='both',expand=True)
+    ttk.Label(pane,text='Tracks and photos',font=('Segoe UI',16,'bold')).pack(anchor='w')
+    ttk.Label(pane,text='Times are in seconds. Only the part inside the movie is exported. Later overlays appear on top.').pack(anchor='w')
+    box=tk.Listbox(pane,width=74,height=6,exportselection=False);box.pack(fill='x',pady=8)
+    form=ttk.Frame(pane);form.pack(fill='x')
+    actions=ttk.Frame(pane);actions.pack(fill='x',pady=8)
+    def reload(index=0):
+        box.delete(0,'end')
+        photos[:]=[i for i,c in enumerate(rows) if image(c['path'])]
+        for i in photos:box.insert('end',f"Photo · clip {i+1}    {Path(rows[i]['path']).name}")
+        for c in layers:box.insert('end',f"{c['kind']}    {c['at']:.2f}–{c['at']+c['duration']:.2f}    {Path(c['path']).name}")
+        if box.size():
+            index=max(0,min(index,box.size()-1));box.selection_set(index);box.see(index)
+        select()
+    photos=[]
+    def add(kind):
+        path=fd.askopenfilename(parent=w,title='Add '+kind.lower())
+        if path:
+            layers.append(make(path,kind,position()));refresh(selected());reload(len(photos)+len(layers)-1)
+    def select(*_):
+        for child in form.winfo_children():child.destroy()
+        if not box.curselection():return
+        n=box.curselection()[0];i=n-len(photos)
+        still=i<0
+        item=rows[photos[n]] if still else layers[i]
+        values={}
+        def field(key,title,value,choices=None):
+            line=ttk.Frame(form);line.pack(fill='x',pady=2)
+            ttk.Label(line,text=title,width=32).pack(side='left')
+            var=values[key]=tk.StringVar(value=str(value))
+            entry=ttk.Combobox(line,textvariable=var,values=choices,state='readonly') if choices else ttk.Entry(line,textvariable=var)
+            entry.pack(side='left',fill='x',expand=True)
+        if still:
+            field('duration','Display duration',item['end']-item['start'])
+            field('motion','Camera movement',item.get('motion','Still'),MOTION)
+        else:
+            if item['kind']!='Overlay':field('kind','Audio track',item['kind'],KINDS[1:])
+            for key,title in [('at','Timeline start'),('trim','Trim from source start'),('duration','Duration'),('gain','Volume (1 = original)'),('fade_in','Fade in'),('fade_out','Fade out'),('width','Width (% of frame)'),('x','Horizontal (0 left, 100 right)'),('y','Vertical (0 top, 100 bottom)'),('opacity','Opacity (0–1)')]:
+                if key in item:field(key,title,item[key])
+            if 'duck' in item:
+                values['duck']=tk.BooleanVar(value=item['duck'])
+                ttk.Checkbutton(form,text='Lower during narration using each voice’s background level',variable=values['duck']).pack(anchor='w')
+        def apply():
+            opts={k:v.get() if k in ('kind','duck','motion') else float(v.get()) for k,v in values.items()}
+            if still:
+                rows[photos[n]]=photo(dict(item,end=item['start']+opts['duration'],motion=opts['motion']))
+            else:layers[i]=make(**dict(item,**opts))
+            refresh(photos[n] if still else selected());reload(n)
+        def remove():
+            layers.pop(i);refresh(selected());reload(n)
+        row=ttk.Frame(form);row.pack(fill='x',pady=5)
+        ttk.Button(row,text='Apply changes',command=apply).pack(side='left')
+        if not still:ttk.Button(row,text='Remove layer',command=remove).pack(side='left')
+    box.bind('<<ListboxSelect>>',select)
+    for kind in KINDS:ttk.Button(actions,text='Add '+kind.lower(),command=lambda k=kind:add(k)).pack(side='left',padx=2)
+    ttk.Button(actions,text='Done',command=w.destroy).pack(side='right')
+    reload()
+    if initial is not None:reload(len(photos)+initial)
+    elif selected() in photos:reload(photos.index(selected()))
+    w.bind('<Escape>',lambda _:w.destroy())
+
+class Bands:
+    """Compact track display. Drag a block to move, double-click for exact settings."""
+    def __init__(self,root,rows,layers,before,refresh,selected,edit,status):
+        self.rows,self.layers,self.before=rows,layers,before
+        self.refresh,self.selected,self.edit,self.status=refresh,selected,edit,status
+        self.canvas=w=tk.Canvas(root,height=36,bg='#101820',highlightthickness=0,cursor='hand2')
+        self.drag=None
+        self.images={};self.pending=set();self.results=queue.Queue()
+        w.bind('<Configure>',lambda _:self.draw())
+        w.bind('<Button-1>',self.begin)
+        w.bind('<B1-Motion>',self.move)
+        w.bind('<ButtonRelease-1>',self.finish)
+        w.bind('<Double-Button-1>',self.open)
+        self.poll()
+
+    def poll(self):
+        if not self.results.empty():
+            key,data=self.results.get()
+            self.pending.discard(key)
+            if len(self.images)>48:self.images.clear()
+            self.images[key]=tk.PhotoImage(data=data,format='png') if data else None
+            self.draw()
+        self.canvas.after(150,self.poll)
+
+    def wave(self,key):
+        path,start,duration,width=key
+        try:
+            data=sp.check_output(['ffmpeg','-v','error','-ss',str(start),'-t',str(duration),'-i',path,'-filter_complex',f'aformat=channel_layouts=mono,aresample=8000,showwavespic=s={width}x20:colors=0x96f4db:scale=sqrt','-frames:v','1','-f','image2pipe','-c:v','png','-'],stderr=sp.DEVNULL,creationflags=sp.CREATE_NO_WINDOW,timeout=60)
+        except (OSError,sp.SubprocessError):data=None
+        self.results.put((key,data))
+
+    def draw(self):
+        w=self.canvas;w.delete('all')
+        if not self.layers:
+            w.pack_forget();return
+        if not w.winfo_manager():w.pack(before=self.before,fill='x',padx=16)
+        total=length(self.rows)
+        if not total:
+            w.configure(height=32)
+            w.create_text(8,16,anchor='w',fill='white',text='Add a photo or video to set the movie length. Use Tracks to edit layers.')
+            return
+        self.scale=max(1,w.winfo_width())/total
+        y=0
+        for kind,color in zip(KINDS,('#775635','#174e57','#384880')):
+            for i,c in enumerate(self.layers):
+                if c['kind']!=kind:continue
+                tag='layer'+str(i)
+                x=c['at']*self.scale
+                end=min(total,c['at']+c['duration'])*self.scale
+                label=kind+'   '+Path(c['path']).name
+                if x>=w.winfo_width():
+                    w.create_text(6,y+16,anchor='w',text=label+' · outside movie',fill='#ffc759',tags=tag)
+                else:
+                    w.create_rectangle(x,y+1,end,y+32,fill=color,outline='#a0c3d9',tags=tag)
+                    width=int(end-x)
+                    if width>104 and kind!='Overlay':
+                        key=(c['path'],c['trim'],min(c['duration'],total-c['at']),width-92)
+                        if self.images.get(key):w.create_image(x+82,y+16,anchor='w',image=self.images[key],tags=tag)
+                        elif key not in self.images and not self.pending:
+                            self.pending.add(key);threading.Thread(target=self.wave,args=(key,),daemon=True).start()
+                    if width>66:w.create_text(x+5,y+16,anchor='w',text=kind,fill='white',tags=tag)
+                    w.create_line(end-2,y+4,end-2,y+28,width=3,fill='#ffd572',tags=tag)
+                y+=34
+        w.configure(height=min(104,y),scrollregion=(0,0,w.winfo_width(),y),yscrollincrement=34)
+        w.bind('<MouseWheel>',lambda e:w.yview_scroll(-1 if e.delta>0 else 1,'units'))
+
+    def hit(self):
+        for tag in self.canvas.gettags('current'):
+            if tag.startswith('layer'):return int(tag[5:])
+
+    def open(self,event):
+        self.drag=None
+        self.edit(self.hit())
+
+    def begin(self,e):
+        i=self.hit()
+        if i is None or not length(self.rows):return
+        c=self.layers[i]
+        edge=min(length(self.rows),c['at']+c['duration'])*self.scale
+        self.drag=(i,e.x,abs(edge-e.x)<=7)
+        self.status.set(Path(c['path']).name+' · drag to move, drag the gold edge for duration, double-click for settings.')
+
+    def move(self,e):
+        if not self.drag:return
+        i,x,edge=self.drag
+        self.draw()
+        if edge:self.canvas.create_line(e.x,0,e.x,10000,fill='#ffcc66',width=3)
+        else:self.canvas.move('layer'+str(i),e.x-x,0)
+
+    def finish(self,e):
+        if not self.drag:return
+        i,x,edge=self.drag;self.drag=None
+        if abs(e.x-x)<3:self.draw();return
+        item=self.layers[i].copy()
+        if edge:item['duration']=max(.04,e.x/self.scale-item['at'])
+        else:item['at']=max(0,item['at']+(e.x-x)/self.scale)
+        try:self.layers[i]=make(**item)
+        finally:self.draw()
+        self.refresh(self.selected())

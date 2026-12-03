@@ -1,4 +1,5 @@
-import base64,scenes,transitions
+import base64,scenes,transitions,tracks,uuid
+from tkinter import filedialog as fd
 from copy import deepcopy
 import hashlib,json,os,shutil,subprocess,sys,time
 from pathlib import Path
@@ -6,13 +7,13 @@ import tkinter as tk
 from tkinter import messagebox as mb
 import bridge
 
-def describe(rows,voices=()):
-    digest=hashlib.sha256(json.dumps([rows,voices],sort_keys=True).encode()).hexdigest()
+def describe(rows,voices=(),layers=()):
+    digest=hashlib.sha256(json.dumps([rows,voices,layers],sort_keys=True).encode()).hexdigest()
     clips=[]
     for i,c in enumerate(rows,1):
-        item={k:c[k] for k in ('start','end','volume','audio','grade','fade_in','fade_out','transition') if k in c}
+        item={k:c[k] for k in ('start','end','volume','audio','grade','fade_in','fade_out','transition','motion') if k in c}
         clips.append(dict(item,clip=i,name=Path(c['path']).name,sequence_start=sum(r['end']-r['start'] for r in rows[:i-1])))
-    return dict(revision=digest,clips=clips,narration=[
+    return dict(revision=digest,clips=clips,layers=[dict({k:v for k,v in c.items() if k!="path"},layer=i,name=Path(c["path"]).name) for i,c in enumerate(layers,1)],narration=[
         {k:c[k] for k in ('at','duration','gain','bed','voice') if k in c} for c in voices])
 
 def propose(rows,edits,voices=None):
@@ -23,7 +24,11 @@ def propose(rows,edits,voices=None):
         if not 0<=i<len(out):raise ValueError('Unknown clip')
         c=out[i]
         action=op['action']
-        if action=='transition':
+        if action=='photo':
+            if not tracks.image(c['path']):raise ValueError('Choose a photo clip')
+            c.update(end=c['start']+op.get('seconds',c['end']-c['start']),motion=op.get('motion',c.get('motion','Still')))
+            tracks.photo(c)
+        elif action=='transition':
             if i+1==len(out):raise ValueError('Choose a clip with a following cut')
             value=transitions.spec(op.get('effect'),op.get('seconds',.6))
             if value:c['transition']=value
@@ -69,7 +74,8 @@ def approve(root,edits):
     text.pack(fill='both',expand=True)
     for n,op in enumerate(edits,1):
         args=', '.join(f'{k} = {v}' for k,v in op.items() if k not in ('action','clip'))
-        text.insert('end',f"{n}. {op['action'].title()} clip {op['clip']}   {args}\n\n")
+        unit='layer' if op.get('kind') in tracks.KINDS else 'clip'
+        text.insert('end',f"{n}. {op['action'].title()} {unit} {op['clip']}   {args}\n\n")
     text.configure(state='disabled')
     accepted=[]
     def yes():
@@ -113,11 +119,13 @@ def register(client):
 class Agents:
     def __init__(self,root,rows,refresh,status):
         self.root,self.rows,self.refresh,self.status=root,rows,refresh,status
+        self.assets={};self.layers=[]
         self.token=self.http=self.timer=None
         self.label=tk.StringVar(value='Agents · Off')
         root.bind('<Destroy>',lambda e:self.stop() if e.widget is root else None,add='+')
 
     def stop(self):
+        self.assets.clear()
         if self.timer:self.root.after_cancel(self.timer)
         if self.http and self.http.poll() is None:self.http.terminate()
         if self.token:bridge.disable(self.token)
@@ -141,8 +149,53 @@ class Agents:
             if self.token:self.timer=self.root.after(250,self.tick)
 
     def handle(self,action,params,deadline):
-        current=describe(self.rows,self.voices)
+        current=describe(self.rows,self.voices,self.layers)
         if action=='inspect':return current
+        if action=='choose_media':
+            if not mb.askyesno('Choose media for assistant','Choose files to share by name, type and duration with your assistant? Its provider may receive this information. No paths or file contents are sent. You review placements separately.',parent=self.root):return {'error':'Declined'}
+            paths=fd.askopenfilenames(parent=self.root,title='Choose media for this agent session')
+            result=[];approved={}
+            for path in paths:
+                key=uuid.uuid4().hex
+                if tracks.sound(path):
+                    kind='audio';duration=tracks.narration.duration(path)
+                else:
+                    kind='photo' if tracks.image(path) else 'video';duration=self.clip(path)['end']
+                approved[key]=path
+                result.append(dict(asset=key,name=Path(path).name,kind=kind,seconds=duration))
+            if time.time()>deadline or not self.token:raise ValueError('Request expired')
+            self.assets.update(approved)
+            return dict(media=result,revision=current['revision'])
+        if action=='arrange':
+            if current['revision']!=params['revision']:raise ValueError('Inspect the timeline again')
+            rows=deepcopy(self.rows);layers=deepcopy(self.layers);review=[]
+            if not 1<=len(params['items'])<=40:raise ValueError('Use 1 to 40 placements')
+            for raw in params['items']:
+                op=raw.copy();kind=op.pop('kind');key=op.pop('asset',None);n=op.pop('layer',None)
+                if n is not None and not 1<=n<=len(layers):raise ValueError('Unknown layer')
+                path=self.assets.get(key) if key else layers[n-1]['path'] if n else None
+                if not path:raise ValueError('Ask the user to choose media first')
+                if kind=='Picture':
+                    if n is not None:raise ValueError('Use edit_timeline for existing picture clips')
+                    c=self.clip(path)
+                    if tracks.image(path):
+                        c.update(end=op.pop('duration',5),motion=op.pop('motion','Still'));tracks.photo(c)
+                    else:
+                        start=op.pop('trim',0);end=start+op.pop('duration',c['end']-start)
+                        if not 0<=start<end<=c['end']+.00001:raise ValueError('Invalid source range')
+                        c.update(start=start,end=end)
+                    if op:raise ValueError('Unsupported picture options')
+                    rows.append(c)
+                else:
+                    base=layers[n-1].copy() if n else dict(at=0)
+                    c=tracks.make(**dict(base,**op,path=path,kind=kind))
+                    if n:layers[n-1]=c
+                    else:layers.append(c)
+                review.append(dict(action='Replace layer' if n else 'Add '+kind,clip=n or (len(rows) if kind=="Picture" else len(layers)),**c))
+            if not approve(self.root,review):return {'error':'Declined'}
+            if time.time()>deadline or current!=describe(self.rows,self.voices,self.layers) or not self.token:raise ValueError('Expired or changed. Inspect again.')
+            self.rows[:]=rows;self.layers[:]=layers;self.refresh()
+            return describe(self.rows,self.voices,self.layers)
         if action in ('frames','scripts'):
             if current['revision']!=params['revision']:raise ValueError('Inspect the timeline again')
             if action=='scripts':
@@ -164,7 +217,7 @@ class Agents:
             images=[]
             for sample in samples:
                 c=self.rows[sample['clip']-1]
-                at=c['start']+sample['fraction']*(c['end']-c['start'])
+                at=0 if tracks.image(c['path']) else c['start']+sample['fraction']*(c['end']-c['start'])
                 data=subprocess.check_output(['ffmpeg','-v','error','-ss',str(at),'-i',c['path'],'-map','0:v:0','-frames:v','1','-vf','scale=480:270:force_original_aspect_ratio=decrease','-f','image2pipe','-c:v','mjpeg','pipe:1'],creationflags=subprocess.CREATE_NO_WINDOW,timeout=10)
                 if not data:raise ValueError('No frame at that point. Try an earlier sample.')
                 images.append(base64.b64encode(data).decode('ascii'))
@@ -180,12 +233,12 @@ class Agents:
         spoken=deepcopy(self.voices)
         changes=propose(self.rows,params['edits'],spoken)
         if not approve(self.root,params['edits']):return {'error':'Declined'}
-        if time.time()>deadline or current!=describe(self.rows,self.voices) or not self.token:raise ValueError('Expired or changed. Inspect again.')
+        if time.time()>deadline or current!=describe(self.rows,self.voices,self.layers) or not self.token:raise ValueError('Expired or changed. Inspect again.')
         self.voices[:]=spoken
         self.rows[:]=changes
         self.refresh()
         self.status.set('Agent edits applied. Undo reverses this batch. Save as to keep it.')
-        return describe(self.rows,self.voices)
+        return describe(self.rows,self.voices,self.layers)
 
     def panel(self):
         w=tk.Toplevel(self.root)

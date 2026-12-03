@@ -1,4 +1,5 @@
 """Local media shelf. Only explicit timeline placements enter the project or MCP."""
+import tracks
 import configparser, json, os, queue, subprocess, threading
 from pathlib import Path
 import tkinter as tk
@@ -55,7 +56,7 @@ class Shelf:
         label('My media',16)
         self.importer=tk.Button(p,text='Import media',bg='#98e4d3',command=lambda:self.collect(fd.askopenfilenames(title='Add to My media')))
         self.importer.pack(fill='x',padx=10)
-        self.hint=label('Drop video files here from Explorer')
+        self.hint=label('Drop video, photos or audio here')
         self.tabs=tabs=tk.Frame(p,bg=BG)
         tabs.pack(fill='x',padx=10)
         for title,cmd in [('Library',lambda:self.show(False)),('OBS recordings',lambda:self.show(True))]:
@@ -69,6 +70,8 @@ class Shelf:
         self.search.pack(fill='x',padx=12,pady=5)
         self.query.trace_add('write',lambda *_:self.populate())
         tk.Button(p,text='+ Add to timeline',command=self.append,bg='#98e4d3').pack(side='bottom',fill='x',padx=10,pady=8)
+        self.overlay=tk.Button(p,text="Add image overlay")
+        self.overlay.pack(side="bottom",fill="x",padx=10)
         self.action=tk.Button(p,command=self.manage)
         self.action.pack(side='bottom',fill='x',padx=10)
         label('Drag to the timeline or double-click')
@@ -136,18 +139,18 @@ class Shelf:
         for i,p in enumerate(self.visible):
             name=p.name
             self.tree.insert('','end',iid=str(i),text=name if len(name)<=15 else name[:6]+'…'+name[-10:],image=self.images.get(p,''))
-        if not self.visible:self.status.set('No matching videos. Import media, change the filter or choose an OBS folder.')
+        if not self.visible:self.status.set('No matching media. Import media, change the filter or choose an OBS folder.')
 
     def selected(self):return [self.visible[int(i)] for i in self.tree.selection()]
 
     def collect(self,files):
-        valid=[Path(p).absolute() for p in files if Path(p).suffix.lower() in VIDEO and Path(p).is_file()]
+        valid=[Path(p).absolute() for p in files if Path(p).suffix.lower() in (VIDEO|tracks.IMAGES|tracks.AUDIO) and Path(p).is_file()]
         if not files:return
         self.paths=list(dict.fromkeys(valid+self.paths))
         self.save()
         self.show(False)
         self.tree.selection_set([str(self.paths.index(p)) for p in valid])
-        self.status.set(f'{len(valid)} video files selected · {len(files)-len(valid)} skipped. Drag to the timeline to edit.')
+        self.status.set(f'{len(valid)} media files selected · {len(files)-len(valid)} skipped. Drag to the timeline to edit.')
 
     def manage(self):
         picked=self.selected()
@@ -159,7 +162,7 @@ class Shelf:
 
     def append(self):
         if self.selected():self.insert(self.selected(),None)
-        else:self.status.set('Select a video first.')
+        else:self.status.set('Select media first.')
 
     def connect(self,timeline,box,insert,boundary):
         self.line,self.box,self.insert,self.boundary=timeline,box,insert,boundary
@@ -172,7 +175,7 @@ class Shelf:
         def drop(e):
             files=self.root.tk.splitlist(e.data)
             if e.widget in (timeline,box):
-                self.insert(list(map(Path,files)),self.location(e.x_root,e.y_root))
+                self.place(list(map(Path,files)),self.location(e.x_root,e.y_root),e.x_root,e.y_root)
             else:self.collect(files)
             return 'copy'
         for w in (self.panel,self.tree,self.hint,self.importer,timeline,box):
@@ -193,6 +196,12 @@ class Shelf:
             return i+int(local>b[1]+b[3]/2) if b else 0
         return None
 
+    def place(self,paths,i,x,y):
+        at=None
+        if self.line.winfo_rooty()<=y<self.line.winfo_rooty()+self.line.winfo_height():
+            at=max(0,min(1,(x-self.line.winfo_rootx())/self.line.winfo_width()))*self.duration()
+        self.insert(paths,i,at)
+
     def motion(self,e):
         if not self.drag:return
         self.line.delete('drop')
@@ -200,8 +209,10 @@ class Shelf:
         self.tree.configure(cursor='plus' if i is not None else 'hand2')
         if i is not None:
             x=self.boundary(None,i)
+            if self.selected() and all(tracks.sound(p) for p in self.selected()):
+                x=e.x_root-self.line.winfo_rootx()
             self.line.create_line(x,0,x,70,width=5,fill='#b4ffcd',tags='drop')
-            self.status.set(f'Release to insert at position {i+1}')
+            self.status.set('Release to place audio at this time' if self.selected() and tracks.sound(self.selected()[0]) else f'Release to insert at position {i+1}')
 
         return 'break'
 
@@ -209,12 +220,12 @@ class Shelf:
         self.line.delete('drop')
         self.tree.configure(cursor='')
         i=self.location(e.x_root,e.y_root)
-        if self.drag and i is not None:self.insert(self.selected(),i)
+        if self.drag and i is not None:self.place(self.selected(),i,e.x_root,e.y_root)
         self.drag=None
 
     def thumbnail(self,p):
         try:
-            data=subprocess.check_output(['ffmpeg','-v','error','-i',str(p),'-frames:v','1','-vf','scale=96:54:force_original_aspect_ratio=decrease,pad=96:54:(ow-iw)/2:(oh-ih)/2','-f','image2pipe','-c:v','png','-'],stderr=subprocess.DEVNULL,creationflags=subprocess.CREATE_NO_WINDOW,timeout=10)
+            data=tracks.waveform(p,96,54) if tracks.sound(p) else subprocess.check_output(['ffmpeg','-v','error','-i',str(p),'-frames:v','1','-vf','scale=96:54:force_original_aspect_ratio=decrease,pad=96:54:(ow-iw)/2:(oh-ih)/2','-f','image2pipe','-c:v','png','-'],stderr=subprocess.DEVNULL,creationflags=subprocess.CREATE_NO_WINDOW,timeout=10)
         except (OSError,subprocess.SubprocessError):data=None
         self.results.put((p,data))
 

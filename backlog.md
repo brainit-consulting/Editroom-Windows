@@ -1,8 +1,8 @@
 # Editroom for Windows backlog
 
-## First candidate for 0.5.0 – In-app update notifications
+## 0.5.0 – In-app update notifications
 
-**Status** Planned for consideration. No implementation or release date yet.
+**Status** Manual and optional startup checks implemented. Keep the original goals below for reference. Verify the next live upgrade alert and consider installer verification inside the app. Versions through 0.4.1 need a manual upgrade.
 
 People who installed Editroom should be able to discover a newer version, review the changes and choose when to upgrade.
 

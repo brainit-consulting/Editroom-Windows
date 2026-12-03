@@ -1,5 +1,5 @@
 import controls,media_shelf,action_icons
-import scenes,transitions
+import scenes,transitions,tracks,updates
 import narration
 from copy import deepcopy
 import helpguide, agents_ui
@@ -18,6 +18,7 @@ def clip(path):
     d=json.loads(run(['ffprobe','-v','error','-show_format','-show_streams','-of','json',path]))
     if not any(s['codec_type']=='video' for s in d['streams']):
         raise ValueError('Select a video file')
+    if tracks.image(path):return dict(path=path,start=0,end=5.,audio=False,volume=1,motion='Still')
     return dict(path=path,start=0,end=float(d['format']['duration']),audio=any(s['codec_type']=='audio' for s in d['streams']),volume=1)
 
 GRADE = [('Brightness',-1,1,0),('Contrast',0,2,1),('Saturation',0,3,1)]
@@ -49,7 +50,9 @@ def fades(c,audio=False):
             result+=f',{prefix}=t={direction}:st={start}:d={length}'
     return result
 
-def render(rows,out,size="1920:1080",fps='30',quality='High',voices=()):
+def render(rows,out,size="1920:1080",fps='30',quality='High',voices=(),layers=()):
+    if not rows:raise ValueError('Add a photo or video before exporting.')
+    layers=[tracks.make(**c) for c in layers]
     issues=scenes.sync(rows,voices)
     if issues:raise ValueError(' '.join(issues))
     if fps not in RATES or quality not in QUALITY:
@@ -67,22 +70,24 @@ def render(rows,out,size="1920:1080",fps='30',quality='High',voices=()):
             duration=str(float((stop-frames)/rate))
             counts.append(stop-frames)
             frames=stop
-            args=['ffmpeg','-v','error','-ss',str(c['start']),'-i',c['path']]
+            still=tracks.image(c['path'])
+            motion=tracks.motion(c,size,fps,counts[-1]) if still else ''
+            args=['ffmpeg','-v','error']+([] if still else ['-ss',str(c['start'])])+['-i',c['path']]
             if not c['audio']:
                 args+=['-f','lavfi','-i','anullsrc']
             run(args+['-map','0:v:0','-map','0:a:0' if c['audio'] else '1:a:0','-t',duration,
-                '-vf',grade_filter(c)+f',scale={size}:force_original_aspect_ratio=decrease:force_divisible_by=2,pad={size}:(ow-iw)/2:(oh-ih)/2,setsar=1,tpad=stop_mode=clone:stop_duration=1,fps={fps}'+fades(c),
+                '-vf',grade_filter(c)+f',scale={size}:force_original_aspect_ratio=decrease:force_divisible_by=2,pad={size}:(ow-iw)/2:(oh-ih)/2,setsar=1{motion},tpad=stop_mode=clone:stop_duration={duration if still and not motion else 1},fps={fps}'+fades(c),
                 '-af','volume='+str(c['volume'])+',apad'+fades(c,True),'-ar','48000','-ac','2','-c:a','pcm_s16le','-c:v','libx264','-preset','veryfast','-crf',str(QUALITY[quality]),'-pix_fmt','yuv420p',str(folder/f'{i}.mov')])
         (folder/'list.txt').write_text(''.join(f'file {i}.mov\n' for i in range(len(rows))))
         picture=transitions.video(run,folder,rows,counts,fps,QUALITY[quality])
         inputs=['-i',str(picture)] if picture else []
-        mapping=narration.mix(voices,1 if picture else 0)
-        if picture and not voices:mapping=['-map','1:v:0','-map','0:a:0']
+        mapping=narration.mix(voices,1 if picture else 0,layers,size,QUALITY[quality])
+        if picture and not voices and not layers:mapping=['-map','1:v:0','-map','0:a:0']
         # Windows rename refuses an existing destination, including a late collision.
         destination=Path(out).resolve()
         with tempfile.TemporaryDirectory(dir=destination.parent) as staging:
             complete=Path(staging)/'complete.mp4'
-            run(['ffmpeg','-v','error','-n','-f','concat','-i',str(folder/'list.txt'),*inputs,*mapping,'-c:v','copy','-c:a','aac','-b:a','192k','-movflags','+faststart',str(complete)])
+            run(['ffmpeg','-v','error','-n','-f','concat','-i',str(folder/'list.txt'),*inputs,*mapping,*([] if voices or layers else ['-c:v','copy']),'-c:a','aac','-b:a','192k','-movflags','+faststart',str(complete)])
             complete.rename(destination)
 
 def write_project(destination,rows):
@@ -128,9 +133,11 @@ def main(recovery_dir=None):
     root.option_add('*Font','{Segoe UI} 11')
     rows=[]
     voices=[]
+    layers=[]
     def state():
-        return deepcopy([rows,voices])
+        return deepcopy([rows,voices,layers])
     def document():
+        if layers or any(tracks.image(c["path"]) for c in rows):return dict(format=4,clips=rows,narration=voices,layers=layers)
         advanced=any(v.get('anchor') for v in voices) or any(c.get('transition') for c in rows)
         return dict(format=3 if advanced else 2,clips=rows,narration=voices) if voices or advanced else rows
     events=queue.Queue()
@@ -179,12 +186,17 @@ def main(recovery_dir=None):
             return
         if c['start']<=position<c['end']:
             units=max(12,min(64,(monitor.winfo_height()-4)//9,(monitor.winfo_width()-4)//16))
-            pending[0]=(generation[0],c['path'],position,grade_filter(c),f'{16*units}:{9*units}')
-    def decode(token,path,position,grade,size):
+            at=sum(r['end']-r['start'] for r in rows[:box.curselection()[0]])+position-c['start']
+            active=[v.copy() for v in layers if v['kind']=='Overlay' and v['at']<=at<v['at']+v['duration']]
+            pending[0]=(generation[0],c.copy(),position,grade_filter(c),f'{16*units}:{9*units}',active)
+    def decode(token,c,position,grade,size,active):
         try:
-            data=run(['ffmpeg','-v','error','-ss',str(position),'-i',path,'-map','0:v:0','-frames:v','1',
-                      '-vf',grade+f',scale={size}:force_original_aspect_ratio=decrease,pad={size}:(ow-iw)/2:(oh-ih)/2',
-                      '-threads','1','-f','image2pipe','-c:v','png','pipe:1'])
+            still=tracks.image(c['path'])
+            args=[] if still else ['-ss',str(position)]
+            vf=grade+f',scale={size}:force_original_aspect_ratio=decrease:force_divisible_by=2,pad={size}:(ow-iw)/2:(oh-ih)/2,setsar=1'
+            if still:vf+=tracks.motion(c,size,'30',1,(position-c['start'])/(c['end']-c['start']))
+            extra,graph,video=tracks.composite('[base]',active,size,1,True)
+            data=run(['ffmpeg','-v','error',*args,'-i',c['path'],*extra,'-filter_complex',';'.join(['[0:v:0]'+vf+'[base]']+graph),'-map',video,'-frames:v','1','-threads','1','-f','image2pipe','-c:v','png','pipe:1'])
         except (OSError,sp.CalledProcessError):
             data=None
         frames.put((token,data))
@@ -239,6 +251,7 @@ def main(recovery_dir=None):
                     while name and label_font.measure(name+'…')>available:name=name[:-1]
                     name=name+'…' if name else ''
                 if name:timeline.create_text(x+6,47,anchor='w',fill='white',text=name,font=label_font)
+            if tracks.image(c['path']):timeline.create_line(x+w-3,9,x+w-3,59,width=4,fill='#f5cc73')
             x+=w
         cursor()
     def cursor():
@@ -267,12 +280,24 @@ def main(recovery_dir=None):
             remaining-=c['end']-c['start']
             if remaining<0:return i
         return len(rows)-1
+    resizing=[None]
+    def edge(x):
+        for i,c in enumerate(rows):
+            if tracks.image(c['path']) and abs(boundary(None,i+1)-x)<=7:return i
+    def start_seek(e):
+        i=edge(e.x)
+        if i is None:return seek(e)
+        resizing[0]=(i,e.x,tracks.length(rows)/max(1,timeline.winfo_width()),rows[i]['end'])
     def begin_move(e):
         if rows:drag[0]=target(e.x)
     def moving(e):
         if drag[0] is not None:
             status.set(f'Move clip {drag[0]+1} to position {target(e.x)+1}. Release to apply.')
     def finish_move(e):
+        if resizing[0]:
+            i,x,scale,end=resizing[0];resizing[0]=None
+            rows[i]['end']=min(rows[i]['start']+86400,max(rows[i]['start']+.1,end+(e.x-x)*scale))
+            refresh(i);return
         source=drag[0]
         drag[0]=None
         if source is None or source>=len(rows):return
@@ -284,6 +309,10 @@ def main(recovery_dir=None):
     timeline.bind('<Shift-Button-1>',begin_move)
     timeline.bind('<ButtonRelease-1>',finish_move)
     def seek(e):
+        if resizing[0]:
+            i,x,scale,end=resizing[0]
+            status.set(f"Photo duration {max(.1,end-rows[i]['start']+(e.x-x)*scale):.2f} s · release to apply")
+            return
         if drag[0] is not None:
             moving(e)
             return
@@ -302,17 +331,19 @@ def main(recovery_dir=None):
                 return
             offset-=length
     timeline.bind('<Configure>',draw)
-    timeline.bind('<Button-1>',seek)
+    timeline.bind('<Button-1>',start_seek)
+    timeline.bind('<Motion>',lambda e:timeline.configure(cursor='sb_h_double_arrow' if edge(e.x) is not None else 'hand2'))
     timeline.bind('<B1-Motion>',seek)
     def play():
         c=rows[index()]
         start=float(values[3].get())
         if not c['start']<=start<c['end']:start=c['start']
+        if tracks.image(c['path']):return sequence()
         sp.Popen(['ffplay','-autoexit','-ss',str(start),'-t',str(c['end']-start),'-vf',grade_filter(c),'-af','volume='+str(c['volume']),c['path']],creationflags=sp.CREATE_NO_WINDOW)
     def restore(source,target):
         if source:
             target.append(previous.copy())
-            rows[:],voices[:]=deepcopy(source.pop())
+            rows[:],voices[:],layers[:]=deepcopy(source.pop())
             previous[:]=state()
             refresh()
     def fade_dialog():
@@ -420,6 +451,7 @@ def main(recovery_dir=None):
         issues=scenes.sync(rows,voices)
         if issues:status.set(issues[0])
         draw_voice()
+        bands.draw()
         backup()
         if previous!=state():
             future.clear()
@@ -445,24 +477,24 @@ def main(recovery_dir=None):
         refresh(first)
         status.set('Practice clips added. Follow Your first edit in Help.')
     def add():
-        for p in fd.askopenfilenames():
-            rows.append(clip(p))
-            refresh(len(rows)-1)
-    def insert_media(paths,i):
+        insert_media(list(map(Path,fd.askopenfilenames())),None)
+    def insert_media(paths,i,at=None):
         if not paths:return
-        clips=[]
+        clips=[];sounds=[]
+        start=position() if at is None else at
         for path in paths:
-            try:
+            if tracks.sound(path):
+                sounds.append(tracks.make(path,'Music',start))
+                start+=sounds[-1]['duration']
+            else:
                 item=clip(str(path.absolute()))
                 if item['end']<=0:raise ValueError('Empty recording')
                 clips.append(item)
-            except (ValueError,KeyError,OSError,sp.CalledProcessError) as exc:
-                mb.showerror('Cannot add video',f'{path.name} could not be read. Finish recording or check the file. No clips were inserted.\n{exc}')
-                return
         if i is None:i=len(rows)
         rows[i:i]=clips
-        refresh(i)
-        status.set(f'Inserted {len(clips)} clip(s) at position {i+1}. Undo removes this insertion.')
+        layers.extend(sounds)
+        refresh(i if clips else selected())
+        status.set(f'Added {len(clips)} picture clips and {len(sounds)} music items. Use Tracks for timing, effects and overlays.')
     def boundary(x,i=None):
         edges=[0]
         for c in rows:edges.append(edges[-1]+c['end']-c['start'])
@@ -488,14 +520,18 @@ def main(recovery_dir=None):
             p=fd.askopenfilename(**options,filetypes=[('Windows project','*.json')])
             if p:
                 data=json.loads(Path(p).read_text())
+                extra=[]
                 audio=[]
                 if isinstance(data,dict):
-                    if data.get('format') not in (2,3):raise ValueError('Unsupported project version')
+                    if data.get('format') not in (2,3,4):raise ValueError('Unsupported project version')
+                    extra=data.get('layers',[])
                     audio=data['narration']
                     data=data['clips']
                 if not isinstance(data,list): raise ValueError('Expected a clip list')
                 scenes.identify(data)
-                original=deepcopy([data,audio])
+                original=deepcopy([data,audio,extra])
+                loaded=tracks.load(extra,Path(p).parent)
+                if loaded is None:return
                 linked=narration.load(audio,Path(p).parent)
                 if linked is None:return
                 sources={}
@@ -516,12 +552,14 @@ def main(recovery_dir=None):
                             path=Path(replacement)
                         sources[old]=clip(str(path.resolve()))
                     media=sources[old]
-                    if not 0<=c['start']<c['end']<=media['end']:
+                    if tracks.image(media['path']):tracks.photo(c)
+                    elif not 0<=c['start']<c['end']<=media['end']:
                         raise ValueError(f"{media['path']} cannot cover the saved cut through {c['end']} seconds")
                     if not 0<=c['volume']<=10:raise ValueError('Invalid project volume')
                     c.update(path=media['path'],audio=media['audio'])
                 if not can_leave():return
                 recovery=None
+                layers[:]=loaded
                 voices[:]=linked
                 rows[:]=data
                 saved[:]=original
@@ -545,7 +583,7 @@ def main(recovery_dir=None):
         elif action=='Duplicate': rows.insert(i,c.copy())
         else:
             a,b,g=map(lambda v:float(v.get()),values[:3])
-            if not 0<=a<b<=clip(c['path'])['end'] or not 0<=g<=10: raise ValueError('Check source times and volume (0 to 10)')
+            if not 0<=a<b<=(a+86400 if tracks.image(c['path']) else clip(c['path'])['end']) or not 0<=g<=10: raise ValueError('Check source times and volume (0 to 10)')
             new=dict(c,start=a,end=b,volume=g)
             if action=='Split':
                 s=float(values[3].get())
@@ -570,9 +608,9 @@ def main(recovery_dir=None):
         if not rows[i]['start']<=point<rows[i]['end']:
             raise ValueError('Choose a point inside the selected clip')
         offset=sum(c['end']-c['start'] for c in rows[:i])+point-rows[i]['start']
-        snapshot,spoken=state()
+        snapshot,spoken,extra=state()
         rate=fps.get()
-        key=(json.dumps([snapshot,spoken],sort_keys=True),rate,tuple(Path(c['path']).stat().st_mtime_ns for c in snapshot+spoken))
+        key=(json.dumps([snapshot,spoken,extra],sort_keys=True),rate,tuple(Path(c['path']).stat().st_mtime_ns for c in snapshot+spoken+extra))
         if key in cache and Path(cache[key]).exists():
             launch_sequence(cache[key],offset)
             return
@@ -581,7 +619,7 @@ def main(recovery_dir=None):
         status.set('Preparing 720p sequence playback. Subsequent seeks reuse this render.')
         def work():
             try:
-                render(snapshot,path,'1280:720',rate,'Balanced',spoken)
+                render(snapshot,path,'1280:720',rate,'Balanced',spoken,extra)
                 playback.put((key,path,offset,None))
             except Exception as exc:
                 playback.put((key,path,offset,str(exc)))
@@ -592,14 +630,14 @@ def main(recovery_dir=None):
         p=str(Path(tempfile.mkdtemp(dir=WORKSPACE))/'preview.mp4') if preview else fd.asksaveasfilename(defaultextension='.mp4')
         if not p:return
         if Path(p).exists() or Path(p).suffix.lower()!='.mp4':raise ValueError('Choose a new MP4 filename')
-        snapshot,spoken=state()
+        snapshot,spoken,extra=state()
         status.set('Rendering applied edits. Keep Editroom open.')
         size=resolution.get()
         rate=fps.get()
         preset=quality.get()
         def work():
             try:
-                render(snapshot,p,size,rate,preset,spoken)
+                render(snapshot,p,size,rate,preset,spoken,extra)
                 events.put((p,preview))
             except Exception as e:events.put((str(getattr(e,'output',e)),False))
         threading.Thread(target=work).start()
@@ -671,6 +709,21 @@ def main(recovery_dir=None):
     guide.hint(lane,'Narration')
     agents=agents_ui.Agents(root,rows,refresh,status)
     agents.voices=voices
+    agents.layers=layers
+    agents.shelf=shelf
+    agents.clip=clip
+    shelf.duration=lambda:tracks.length(rows)
+    def selected():return index() if box.curselection() else 0
+    def edit_tracks(initial=None):tracks.dialog(root,rows,layers,selected,refresh,position,initial)
+    bands=tracks.Bands(root,rows,layers,fields,refresh,selected,edit_tracks,status)
+    button(tools,'Tracks',edit_tracks)
+    def overlay():
+        paths=shelf.selected()
+        if not paths or not all(tracks.image(p) for p in paths):raise ValueError('Select a library image first.')
+        additions=[tracks.make(p,'Overlay',position()) for p in paths]
+        layers.extend(additions);refresh(selected());edit_tracks(len(layers)-1)
+    shelf.overlay.configure(command=overlay)
+    guide.updates=updates.Checker(root,helpguide.VERSION,status)
     agents.studio=studio
     def scripts(proposal=None):
         scenes.dialog(root,rows,voices,refresh_voice,helpguide.PAGES['Scene scripts'],proposal)
@@ -731,16 +784,18 @@ def main(recovery_dir=None):
     controls.wrap(bottom)
     controls.wrap(fields,pairs=True)
     def resize_stage(event):
-        if event.widget not in (root,top,bottom,fields,tools,lane,clock,message):return
+        if event.widget not in (root,top,bottom,fields,tools,lane,clock,message,bands.canvas):return
         reserved=sum(w.winfo_reqheight()+8 for w in (top,bottom,fields))
         reserved+=timeline.winfo_reqheight()+clock.winfo_reqheight()+message.winfo_reqheight()+10
         if lane.winfo_manager():reserved+=lane.winfo_reqheight()
+        if bands.canvas.winfo_manager():reserved+=bands.canvas.winfo_reqheight()
         minimum=max(224,tools.winfo_reqheight())
         rows_height=box.winfo_reqheight()
         root.minsize(960,max(680,reserved+minimum+rows_height))
         height=max(minimum,root.winfo_height()-reserved-rows_height)
         if int(stage['height'])!=height:stage.configure(height=height)
     root.bind('<Configure>',resize_stage,add='+')
+    bands.canvas.bind('<Unmap>',resize_stage,add='+')
     lane.bind('<Unmap>',resize_stage,add='+')
     monitor.bind('<Configure>',lambda _:request_frame())
     shelf.redraw=draw

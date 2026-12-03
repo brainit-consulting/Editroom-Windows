@@ -15,7 +15,7 @@ async def test():
     async with stdio_client(StdioServerParameters(command=cmd[0],args=cmd[1:],env=dict(os.environ))) as streams:
         async with ClientSession(*streams) as client:
             await client.initialize()
-            assert {t.name for t in (await client.list_tools()).tools}=={'inspect_timeline','edit_timeline','propose_narration','sample_frames','propose_scene_scripts'}
+            assert {t.name for t in (await client.list_tools()).tools}=={'inspect_timeline','edit_timeline','propose_narration','sample_frames','propose_scene_scripts','choose_media','arrange_media'}
             async def call(name,**kw):
                 result=await client.call_tool(name,kw)
                 assert not result.isError,result
@@ -31,10 +31,18 @@ async def test():
             changed=await call('edit_timeline',revision=state['revision'],edits=edits)
             assert len(changed['clips'])==3 and changed['clips'][1]['volume']==.4,changed
             assert 'error' in await call('edit_timeline',revision=state['revision'],edits=edits)
-            assert 'error' in await call('edit_timeline',revision=changed['revision'],edits=edits)
+            assert (await call('edit_timeline',revision=changed['revision'],edits=edits[1:]))['error']=='Declined'
             draft=await call('propose_narration',revision=changed['revision'],text='Welcome aboard.',at=1.25)
             assert 'Draft opened' in draft['status']
             await asyncio.sleep(.6)
+            with patch.object(a.fd,'askopenfilenames',return_value=[str(e.helpguide.MEDIA/'map.png')]):
+                picked=await call('choose_media')
+            assert 'path' not in picked['media'][0]
+            items=[dict(kind='Overlay',asset=picked['media'][0]['asset'])]
+            changed=await call('arrange_media',revision=picked['revision'],items=items)
+            assert 'layers' in changed,changed
+            assert changed['layers'][0]['name']=='map.png',changed
+            assert 'error' in await call('arrange_media',revision=changed['revision'],items=items)
     process=subprocess.Popen(cmd+['--http'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     try:
         await asyncio.sleep(4)
@@ -64,7 +72,7 @@ def exercise(root):
     next(w for w in panel.winfo_children() if isinstance(w,e.t.Button) and w['text']=='Enable session access').invoke()
     panel.destroy()
     drafts=[]
-    answers=iter(['Apply edits','Decline'])
+    answers=iter(['Apply edits','Decline','Apply edits','Decline'])
     def review():
         root.after(80,review)
         for w in root.winfo_children():
@@ -87,7 +95,7 @@ def exercise(root):
         time.sleep(.01)
     if errors:raise errors[0]
     assert done.is_set() and drafts==['Welcome aboard.']
-    next(w for w in buttons if w['text']=='Undo').invoke()
+    for _ in range(2):next(w for w in buttons if w['text']=='Undo').invoke()
     assert next(w for w in root.winfo_children() if isinstance(w,e.t.Listbox)).size()==2
     root.destroy()
     print('MCP stdio and loopback HTTP, live editor, approval, rejection, revision and undo passed')

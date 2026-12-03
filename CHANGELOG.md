@@ -1,5 +1,10 @@
 # Windows release history
 
+## 0.5.0
+
+Import stills and audio alongside footage. Use Tracks for photo motion, timed image overlays, music and effects. Pictures set export length. Search Help for Agent movie example to copy a promotional video prompt. Connected assistants can request files through your picker and propose arrangements. Review edits and generate narration locally. Help offers optional GitHub release checks and a link to upgrade manually.
+
+
 ## [0.4.1](https://github.com/brainit-consulting/Editroom-Windows/releases/tag/v0.4.1)
 
 Compact action icons, mouse and keyboard hints, wrapping edit controls and a separate timeline clock. Short clips adapt their labels to the available width. Overlapping voiceovers share a visual span and remain individually editable.

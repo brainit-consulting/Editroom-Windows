@@ -9,14 +9,15 @@ import bridge
 server=FastMCP('Editroom',host='127.0.0.1',port=8765,stateless_http=True,json_response=True)
 
 class Edit(BaseModel):
-    action:Literal['trim','split','move','duplicate','remove','volume','colour','fades','transition']
+    action:Literal['trim','split','move','duplicate','remove','volume','colour','fades','transition','photo']
     clip:int=Field(ge=1,description='One-based position after all previous operations')
     start:float|None=None
     end:float|None=None
     at:float|None=Field(None,description='Split at this source second')
     destination:int|None=None
     effect:str|None=Field(None,description='Outgoing transition. Omit to cut. Options fade, fadeblack, fadewhite, dissolve, wipeleft, wiperight, wipeup, wipedown, slideleft, slideright, slideup, slidedown, circleopen, circleclose, vertopen, zoomin, pixelize, radial, smoothleft.')
-    seconds:float|None=Field(None,ge=.04,le=5)
+    seconds:float|None=Field(None,ge=.04,le=86400,description="Photo duration or transition length (maximum 5 for transitions)")
+    motion:Literal["Still","Zoom in","Zoom out","Pan left","Pan right"]|None=None
     volume:float|None=None
     brightness:float|None=None
     contrast:float|None=None
@@ -61,6 +62,33 @@ def sample_frames(revision:str,samples:list[Sample])->list[ImageContent]:
 def propose_scene_scripts(revision:str,lines:list[Line])->dict:
     """Review a whole movie in one batch. Inspect and sample visuals first. Write concise lines matching the action, roughly two words per available second. Set offsets to visual cues. Skip existing narration and intentional silence. User reviews, generates and fits locally."""
     return bridge.request('scripts',revision=revision,lines=[line.model_dump() for line in lines])
+
+class Placement(BaseModel):
+    kind:Literal['Picture','Overlay','Music','Effects']
+    asset:str|None=None
+    layer:int|None=Field(None,ge=1)
+    at:float|None=Field(None,ge=0)
+    duration:float|None=Field(None,gt=0)
+    trim:float|None=Field(None,ge=0)
+    motion:str|None=None
+    gain:float|None=None
+    fade_in:float|None=None
+    fade_out:float|None=None
+    duck:bool|None=None
+    width:float|None=None
+    x:float|None=None
+    y:float|None=None
+    opacity:float|None=None
+
+@server.tool(annotations=ToolAnnotations(readOnlyHint=True,openWorldHint=False))
+def choose_media()->dict:
+    """Ask the user to pick files in Editroom. Returns session asset IDs, names, types and durations only. Photos default to five seconds. Do not request arbitrary paths."""
+    return bridge.request('choose_media')
+
+@server.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=True,openWorldHint=False))
+def arrange_media(revision:str,items:list[Placement])->dict:
+    """Propose up to 40 placements for one approval and undo. Use choose_media asset IDs. Picture appends a video (trim, duration) or photo (duration, motion Still/Zoom in/Zoom out/Pan left/Pan right). Use edit_timeline for ordering and transitions. Other kinds use at in movie seconds (defaults to zero for new layers). Overlay takes image, duration, width/x/y percentages and opacity 0–1. Music and Effects take audio, trim, duration, gain, fade_in/out seconds and duck during narration. Supply layer number to adjust an existing layer in place. Inspect again before proposing scripts."""
+    return bridge.request('arrange',revision=revision,items=[x.model_dump(exclude_none=True) for x in items])
 
 if __name__=='__main__':
     if '--http' in sys.argv:
