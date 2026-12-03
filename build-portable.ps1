@@ -5,7 +5,7 @@ if (Test-Path "$Output\Editroom") { throw "Choose a fresh output directory to pr
 New-Item -ItemType Directory -Force -Path $Output | Out-Null
 & $Python "$PSScriptRoot\version_resource.py" "$Output\version.txt"
 if ($LASTEXITCODE) { throw "Version generation failed" }
-& $Python -m PyInstaller --version-file "$Output\version.txt" --add-data "$PSScriptRoot\VERSION;." --add-data "$PSScriptRoot\guide;guide" --windowed --onedir --name Editroom --distpath $Output --workpath "$Output\work" --specpath $Output "$PSScriptRoot\desktop.py"
+& $Python -m PyInstaller --version-file "$Output\version.txt" --add-data "$PSScriptRoot\kokoro_worker.py;." --add-data "$PSScriptRoot\windows_voice.ps1;." --add-data "$PSScriptRoot\VERSION;." --add-data "$PSScriptRoot\guide;guide" --windowed --onedir --name Editroom --distpath $Output --workpath "$Output\work" --specpath $Output "$PSScriptRoot\desktop.py"
 if ($LASTEXITCODE) { throw "Packaging failed" }
 & $Python -m PyInstaller --console --onedir --name EditroomAgent --copy-metadata mcp --hidden-import uvicorn.logging --version-file "$Output\version.txt" --distpath "$Output\adapter" --workpath "$Output\work" --specpath $Output "$PSScriptRoot\agent_server.py"
 if ($LASTEXITCODE) { throw "MCP packaging failed" }
@@ -15,7 +15,9 @@ $check = Start-Process "$Output\Editroom\Editroom.exe" -ArgumentList "--check" -
 if ($check.ExitCode) { throw "Packaged Tk and media check failed" }
 $guide = Start-Process "$Output\Editroom\Editroom.exe" -ArgumentList "--check-help" -WindowStyle Hidden -Wait -PassThru
 if ($guide.ExitCode) { throw "Packaged offline guide check failed" }
-& $Python "$PSScriptRoot\agent_smoke.py" "$Output\Editroom\agent\EditroomAgent.exe"
+$speech = Start-Process "$Output\Editroom\Editroom.exe" -ArgumentList "--check-narration" -WindowStyle Hidden -Wait -PassThru
+if ($speech.ExitCode) { throw "Packaged narration check failed" }
+& $Python "$PSScriptRoot\agent_smoke.py"  "$Output\Editroom\agent\EditroomAgent.exe"
 if ($LASTEXITCODE) { throw "Packaged agent integration check failed" }
 Write-Output "Verified $Output\Editroom\Editroom.exe"
 $archive = Join-Path $Output "Editroom-Windows.zip"

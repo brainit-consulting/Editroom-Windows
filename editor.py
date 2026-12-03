@@ -1,3 +1,5 @@
+import narration
+from copy import deepcopy
 import helpguide, agents_ui
 import tkinter as t, json, subprocess as sp, os, tempfile, threading, queue
 from tkinter import filedialog as fd, messagebox as mb
@@ -45,7 +47,7 @@ def fades(c,audio=False):
             result+=f',{prefix}=t={direction}:st={start}:d={length}'
     return result
 
-def render(rows,out,size="1920:1080",fps='30',quality='High'):
+def render(rows,out,size="1920:1080",fps='30',quality='High',voices=()):
     if fps not in RATES or quality not in QUALITY:
         raise ValueError('Unsupported export settings')
     with tempfile.TemporaryDirectory(dir=WORKSPACE) as tmp:
@@ -70,7 +72,7 @@ def render(rows,out,size="1920:1080",fps='30',quality='High'):
         destination=Path(out).resolve()
         with tempfile.TemporaryDirectory(dir=destination.parent) as staging:
             complete=Path(staging)/'complete.mp4'
-            run(['ffmpeg','-v','error','-n','-f','concat','-i',str(folder/'list.txt'),'-c:v','copy','-c:a','aac','-b:a','192k','-movflags','+faststart',str(complete)])
+            run(['ffmpeg','-v','error','-n','-f','concat','-i',str(folder/'list.txt'),*narration.mix(voices),'-c:v','copy','-c:a','aac','-b:a','192k','-movflags','+faststart',str(complete)])
             complete.rename(destination)
 
 def write_project(destination,rows):
@@ -97,7 +99,7 @@ def main(recovery_dir=None):
             recovery_dir.mkdir(parents=True,exist_ok=True)
             if recovery is None:
                 recovery=snapshot_path()
-            write_project(recovery,rows)
+            write_project(recovery,document())
         except OSError as exc:
             mb.showwarning('Recovery unavailable','Save a project copy manually. '+str(exc))
 
@@ -107,6 +109,11 @@ def main(recovery_dir=None):
     root.configure(bg='#192028')
     root.option_add('*Font','{Segoe UI} 11')
     rows=[]
+    voices=[]
+    def state():
+        return deepcopy([rows,voices])
+    def document():
+        return dict(format=2,clips=rows,narration=voices) if voices else rows
     events=queue.Queue()
     exports=0
     timers={}
@@ -118,7 +125,7 @@ def main(recovery_dir=None):
     root.bind('<Destroy>',cleanup,add='+')
     status=t.StringVar(value='Drag to scrub. Shift-drag to reorder clips. Click Apply after changing trim or volume.')
     def error(kind,e,tb):
-        mb.showerror('Editroom',getattr(e,'output',str(e)))
+        mb.showerror('Editroom',getattr(e,'output',str(e)),parent=root.grab_current() or root)
     root.report_callback_exception=error
     def bar():
         f=t.Frame(root,bg='#192028')
@@ -172,10 +179,10 @@ def main(recovery_dir=None):
     box.pack(fill='both',expand=True,padx=16)
     timeline=t.Canvas(root,cursor='hand2',height=70,bg='#101820',highlightthickness=0)
     timeline.pack(fill='x',padx=16)
-    saved=[]
+    saved=state()
     future=[]
     history=[]
-    previous=[]
+    previous=state()
     def draw(*_):
         timeline.delete('all')
         total=sum(c['end']-c['start'] for c in rows)
@@ -256,8 +263,8 @@ def main(recovery_dir=None):
     def restore(source,target):
         if source:
             target.append(previous.copy())
-            rows[:]=[c.copy() for c in source.pop()]
-            previous[:]=[c.copy() for c in rows]
+            rows[:],voices[:]=deepcopy(source.pop())
+            previous[:]=state()
             refresh()
     def fade_dialog():
         i=index()
@@ -312,6 +319,24 @@ def main(recovery_dir=None):
         restore(future,history)
     root.bind('<Control-z>',undo)
     root.bind('<Control-y>',redo)
+    lane=t.Canvas(root,height=28,bg='#101820',highlightthickness=0,cursor='hand2')
+    def draw_voice(*_):
+        lane.delete('all')
+        if not voices:
+            lane.pack_forget()
+            return
+        if not lane.winfo_manager():lane.pack(before=fields,fill='x',padx=16)
+        total=sum(c['end']-c['start'] for c in rows)
+        if not total:return
+        scale=lane.winfo_width()/total
+        for n,c in enumerate(voices,1):
+            x=c['at']*scale
+            end=x+c['duration']*scale
+            lane.create_rectangle(x,2,end,26,fill='#8058a2',outline='#dfc7ef')
+            if end-x>70:lane.create_text(x+6,14,anchor='w',fill='white',text=f'Voice {n}')
+        if any(c['at']+c['duration']>total for c in voices):
+            lane.create_text(lane.winfo_width()-6,14,anchor='e',fill='#ffdc83',text='Voice exceeds video')
+    lane.bind('<Configure>',draw_voice)
     fields=bar()
     values=[]
     for label in ['In (s)','Out (s)','Volume (1 = original)','Split at source second']:
@@ -332,12 +357,13 @@ def main(recovery_dir=None):
             for v,n in zip(values,[c['start'],c['end'],c['volume'],(c['start']+c['end'])/2]): v.set(n)
     box.bind('<<ListboxSelect>>',select)
     def refresh(i=0):
+        draw_voice()
         backup()
-        if previous!=rows:
+        if previous!=state():
             future.clear()
             history.append(previous.copy())
             del history[:-100]
-            previous[:]=[c.copy() for c in rows]
+            previous[:]=state()
         draw()
         box.delete(0,'end')
         request_frame()
@@ -364,8 +390,8 @@ def main(recovery_dir=None):
             p=fd.asksaveasfilename(defaultextension='.json',filetypes=[('Windows project','*.json')])
             if p:
                 if Path(p).suffix.lower()!='.json': raise ValueError('Use .json')
-                write_project(Path(p),rows)
-                saved[:]=[c.copy() for c in rows]
+                write_project(Path(p),document())
+                saved[:]=state()
                 status.set('Saved '+p)
                 return True
         else:
@@ -376,8 +402,15 @@ def main(recovery_dir=None):
             p=fd.askopenfilename(**options,filetypes=[('Windows project','*.json')])
             if p:
                 data=json.loads(Path(p).read_text())
+                audio=[]
+                if isinstance(data,dict):
+                    if data.get('format')!=2:raise ValueError('Unsupported project version')
+                    audio=data['narration']
+                    data=data['clips']
                 if not isinstance(data,list): raise ValueError('Expected a clip list')
-                original=[c.copy() for c in data]
+                original=deepcopy([data,audio])
+                linked=narration.load(audio,Path(p).parent)
+                if linked is None:return
                 sources={}
                 for c in data:
                     grade_filter(c)
@@ -401,14 +434,15 @@ def main(recovery_dir=None):
                     c.update(path=media['path'],audio=media['audio'])
                 if not can_leave():return
                 recovery=None
+                voices[:]=linked
                 rows[:]=data
                 saved[:]=original
                 refresh()
                 history.clear()
                 future.clear()
-                status.set('Media links updated. Use Save as to keep them.' if rows!=saved else 'Opened '+p)
+                status.set('Media links updated. Use Save as to keep them.' if state()!=saved else 'Opened '+p)
     def can_leave():
-        if rows==saved:return True
+        if state()==saved:return True
         answer=mb.askyesnocancel('Unsaved edits','Save the current sequence before continuing?')
         if answer is None:return False
         return not answer or project(True)
@@ -448,9 +482,9 @@ def main(recovery_dir=None):
         if not rows[i]['start']<=point<rows[i]['end']:
             raise ValueError('Choose a point inside the selected clip')
         offset=sum(c['end']-c['start'] for c in rows[:i])+point-rows[i]['start']
-        snapshot=[c.copy() for c in rows]
+        snapshot,spoken=state()
         rate=fps.get()
-        key=(json.dumps(snapshot,sort_keys=True),rate,tuple(Path(c['path']).stat().st_mtime_ns for c in rows))
+        key=(json.dumps([snapshot,spoken],sort_keys=True),rate,tuple(Path(c['path']).stat().st_mtime_ns for c in snapshot+spoken))
         if key in cache and Path(cache[key]).exists():
             launch_sequence(cache[key],offset)
             return
@@ -459,7 +493,7 @@ def main(recovery_dir=None):
         status.set('Preparing 720p sequence playback. Subsequent seeks reuse this render.')
         def work():
             try:
-                render(snapshot,path,'1280:720',rate,'Balanced')
+                render(snapshot,path,'1280:720',rate,'Balanced',spoken)
                 playback.put((key,path,offset,None))
             except Exception as exc:
                 playback.put((key,path,offset,str(exc)))
@@ -470,14 +504,14 @@ def main(recovery_dir=None):
         p=str(Path(tempfile.mkdtemp(dir=WORKSPACE))/'preview.mp4') if preview else fd.asksaveasfilename(defaultextension='.mp4')
         if not p:return
         if Path(p).exists() or Path(p).suffix.lower()!='.mp4':raise ValueError('Choose a new MP4 filename')
-        snapshot=[c.copy() for c in rows]
+        snapshot,spoken=state()
         status.set('Rendering applied edits. Keep Editroom open.')
         size=resolution.get()
         rate=fps.get()
         preset=quality.get()
         def work():
             try:
-                render(snapshot,p,size,rate,preset)
+                render(snapshot,p,size,rate,preset,spoken)
                 events.put((p,preview))
             except Exception as e:events.put((str(getattr(e,'output',e)),False))
         threading.Thread(target=work).start()
@@ -513,12 +547,36 @@ def main(recovery_dir=None):
     button(bottom,'Play clip',play)
     button(bottom,'Play sequence',sequence)
     def close():
+        if studio.window and studio.window.winfo_exists():
+            studio.window.lift()
+            return
         if exports or building[0]:
             mb.showinfo('Render in progress','Wait for the current render to finish before closing Editroom.')
             return
         if can_leave():root.destroy()
     root.protocol('WM_DELETE_WINDOW',close)
+    def position():
+        if not box.curselection():return 0
+        i=index()
+        return sum(c['end']-c['start'] for c in rows[:i])+max(0,float(values[3].get())-rows[i]['start'])
+    def refresh_voice(at=None):
+        if at is None:
+            at=position() if box.curselection() else 0
+        for i,c in enumerate(rows):
+            length=c['end']-c['start']
+            if at<length:
+                refresh(i)
+                values[3].set(c['start']+at)
+                return
+            at-=length
+        refresh()
+    studio=narration.Studio(root,rows,voices,refresh_voice,position,helpguide.PAGES['Narration Studio'])
+    lane.bind('<Button-1>',lambda _:studio.open())
+    guide.hint(lane,'Narration')
     agents=agents_ui.Agents(root,rows,refresh,status)
+    agents.voices=voices
+    agents.studio=studio
+    button(top,'Narration',studio.open)
     agents.guide=guide
     agent_button=t.Button(top,textvariable=agents.label,command=agents.panel,bg='#98e4d3',relief='flat')
     agent_button.pack(side='right',padx=2)

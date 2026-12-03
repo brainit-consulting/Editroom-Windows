@@ -15,7 +15,7 @@ async def test():
     async with stdio_client(StdioServerParameters(command=cmd[0],args=cmd[1:],env=dict(os.environ))) as streams:
         async with ClientSession(*streams) as client:
             await client.initialize()
-            assert {t.name for t in (await client.list_tools()).tools}=={'inspect_timeline','edit_timeline'}
+            assert {t.name for t in (await client.list_tools()).tools}=={'inspect_timeline','edit_timeline','propose_narration'}
             async def call(name,**kw):
                 result=await client.call_tool(name,kw)
                 assert not result.isError,result
@@ -27,6 +27,9 @@ async def test():
             assert len(changed['clips'])==3 and changed['clips'][1]['volume']==.4,changed
             assert 'error' in await call('edit_timeline',revision=state['revision'],edits=edits)
             assert 'error' in await call('edit_timeline',revision=changed['revision'],edits=edits)
+            draft=await call('propose_narration',revision=changed['revision'],text='Welcome aboard.',at=1.25)
+            assert 'Draft opened' in draft['status']
+            await asyncio.sleep(.6)
     process=subprocess.Popen(cmd+['--http'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     try:
         await asyncio.sleep(4)
@@ -55,10 +58,16 @@ def exercise(root):
     panel=next(w for w in root.winfo_children() if isinstance(w,e.t.Toplevel))
     next(w for w in panel.winfo_children() if isinstance(w,e.t.Button) and w['text']=='Enable session access').invoke()
     panel.destroy()
+    drafts=[]
     answers=iter(['Apply edits','Decline'])
     def review():
         root.after(80,review)
         for w in root.winfo_children():
+            if isinstance(w,e.t.Toplevel) and w.title()=='Narration Studio':
+                script=next(x for x in w.winfo_children() if isinstance(x,e.t.Text))
+                drafts.append(script.get('1.0','end-1c'))
+                w.tk.call(w.protocol('WM_DELETE_WINDOW'))
+                continue
             if isinstance(w,e.t.Toplevel) and w.title()=='Review agent edits':
                 label=next(answers)
                 next(b for b in w.winfo_children() if isinstance(b,e.t.Button) and b['text']==label).invoke()
@@ -69,11 +78,11 @@ def exercise(root):
         root.update()
         time.sleep(.01)
     if errors:raise errors[0]
-    assert done.is_set()
+    assert done.is_set() and drafts==['Welcome aboard.']
     next(w for w in buttons if w['text']=='Undo').invoke()
     assert next(w for w in root.winfo_children() if isinstance(w,e.t.Listbox)).size()==2
     root.destroy()
     print('MCP stdio and loopback HTTP, live editor, approval, rejection, revision and undo passed')
 
 with tempfile.TemporaryDirectory() as d,patch.dict(os.environ,EDITROOM_BRIDGE_DIR=d),patch.object(e.t.Tk,'mainloop',exercise):
-    e.main(Path(d))
+    with patch.object(a.mb,'askyesno',return_value=True):e.main(Path(d))

@@ -1,0 +1,23 @@
+Add a voice to your movie
+
+1. Import video. Click the timeline where speech should begin and choose Narration. Start (s) measures seconds from the beginning of the entire movie. Enter 0 for the opening.
+
+2. Select a voice. Type up to 5,000 characters, choose a speed from 0.5 to 2 and click Generate. Windows approximates the speed. Kokoro can take several minutes. Import audio accepts an existing recording instead.
+
+For a single step, review the script and timing and click Generate and add. This places the result immediately. Undo removes it. The same button works for a draft sent by an agent.
+
+3. Listen plays the take alone. Stop ends playback. Generate again after changing the script, speed or voice. Each generation creates a new WAV. Unplaced drafts are temporary.
+
+4. Set Start (s), Voice level and Original level during speech. Voice level 1 keeps the recorded level. Original level 0.25 lowers video sound to one quarter of its amplitude throughout the take, including pauses. Use 1 to leave it unchanged or 0 to mute it. Overlapping voices mix together and the lowest background setting wins.
+
+5. Click Add to track and Done. The purple lane shows your recordings. The marker moves to the start of the take you just placed. Click near the beginning and choose Play sequence to hear the mix. Play clip omits narration. Render preview and Export MP4 include it.
+
+To change timing or replace a take, select its row in Studio. Adjust settings or generate another recording and choose Update selected. Remove selected keeps the file on disk. Undo and Redo work after closing Studio.
+
+Video edits leave narration at fixed sequence times. Check timing after rearranging clips. Export cuts off speech beyond the video end.
+
+Save as stores placed scripts, timing and file paths. Keep the recordings. Recovery snapshots also contain placed scripts. Locate moved audio when prompted. Narrated projects require version 0.2.0 or later.
+
+Voice setup
+
+Choose a writable recording folder. Installed Windows desktop voices work locally. Optional Kokoro requires a trusted Python executable with kokoro, its English dependencies, torch, numpy and soundfile. An alternate site-packages folder is optional. Cache hexgrad/Kokoro-82M and English voice weights such as af_heart first. Generation runs offline. If Kokoro is unavailable, use a Windows voice or import a recording.

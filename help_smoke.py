@@ -37,7 +37,7 @@ def exercise(root):
         nav.event_generate('<<ListboxSelect>>')
         root.update()
         assert title in body.get('1.0','end')
-        if i in (1,3):assert body.image_names()
+        if i in (1,3) or title=="Narration Studio":assert body.image_names()
         if i==3:
             click('Play split demonstration')
             click('Pause demonstration')

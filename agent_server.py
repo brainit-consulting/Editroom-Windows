@@ -32,6 +32,13 @@ def edit_timeline(revision:str,edits:list[Edit])->dict:
     """Propose up to 40 sequential edits to the inspected revision. User must approve in Editroom. One undo reverses the batch. Times are source seconds. Trim shortens within existing bounds. Move uses a one-based destination."""
     return bridge.request('edit',revision=revision,edits=[e.model_dump(exclude_none=True) for e in edits])
 
+@server.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,openWorldHint=False))
+def propose_narration(revision:str,text:str,at:float=0,speed:float=1,voice:str='')->dict:
+    """Open an approved script draft in Narration Studio at a sequence second. The user chooses the local voice, generates, listens and places it. Close Studio before further tool calls."""
+    if not 0<=at<=86400 or not .5<=speed<=2 or not 1<=len(text.strip())<=5000:
+        raise ValueError('Check start, speed and script length')
+    return bridge.request('narrate',revision=revision,text=text,at=at,speed=speed,voice=voice)
+
 if __name__=='__main__':
     if '--http' in sys.argv:
         server.run(transport='streamable-http')

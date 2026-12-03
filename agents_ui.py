@@ -4,13 +4,14 @@ import tkinter as tk
 from tkinter import messagebox as mb
 import bridge
 
-def describe(rows):
-    digest=hashlib.sha256(json.dumps(rows,sort_keys=True).encode()).hexdigest()
+def describe(rows,voices=()):
+    digest=hashlib.sha256(json.dumps([rows,voices],sort_keys=True).encode()).hexdigest()
     clips=[]
     for i,c in enumerate(rows,1):
         item={k:c[k] for k in ('start','end','volume','audio','grade','fade_in','fade_out') if k in c}
         clips.append(dict(item,clip=i,name=Path(c['path']).name))
-    return dict(revision=digest,clips=clips)
+    return dict(revision=digest,clips=clips,narration=[
+        {k:c[k] for k in ('at','duration','gain','bed','voice') if k in c} for c in voices])
 
 def propose(rows,edits):
     if not 1<=len(edits)<=40:raise ValueError('Use 1 to 40 edits')
@@ -133,16 +134,22 @@ class Agents:
             if self.token:self.timer=self.root.after(250,self.tick)
 
     def handle(self,action,params,deadline):
-        current=describe(self.rows)
+        current=describe(self.rows,self.voices)
         if action=='inspect':return current
+        if action=='narrate':
+            if current['revision']!=params['revision']:raise ValueError('Inspect the timeline again')
+            if not mb.askyesno('Narration proposal','Open this draft in Narration Studio? Review it before generating speech.\n\n'+params['text'][:350],parent=self.root):return {'error':'Declined'}
+            if time.time()>deadline:raise ValueError('Request expired')
+            self.studio.open(params)
+            return {'status':'Draft opened. The user must generate and place the take in Studio.'}
         if action!='edit' or current['revision']!=params['revision']:raise ValueError('Inspect the timeline again')
         changes=propose(self.rows,params['edits'])
         if not approve(self.root,params['edits']):return {'error':'Declined'}
-        if time.time()>deadline or current!=describe(self.rows) or not self.token:raise ValueError('Expired or changed. Inspect again.')
+        if time.time()>deadline or current!=describe(self.rows,self.voices) or not self.token:raise ValueError('Expired or changed. Inspect again.')
         self.rows[:]=changes
         self.refresh()
         self.status.set('Agent edits applied. Undo reverses this batch. Save as to keep it.')
-        return describe(self.rows)
+        return describe(self.rows,self.voices)
 
     def panel(self):
         w=tk.Toplevel(self.root)
