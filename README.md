@@ -39,9 +39,9 @@ Drag footage onto the timeline at the green insertion marker, double-click to ap
 
 ## Try the city drive
 
-[Watch the 90-second walkthrough](https://youtu.be/KpTLTrivFHI) · [Editroom tutorials and development playlist](https://www.youtube.com/playlist?list=PLfGJv3BB7IOE)
+[Watch City Drive in Editroom 0.5.0](https://youtu.be/Dz5C-RCaseo) · [Editroom tutorials and development playlist](https://www.youtube.com/playlist?list=PLfGJv3BB7IOE)
 
-Follow the narrated Windows 0.4.0 demo with English captions, then make your own cut using the same footage.
+Follow the [0.5.0 exercise](examples/city-050) with the transparent title, original music and exact mix settings. Compare the [original 0.4.0 walkthrough](https://youtu.be/KpTLTrivFHI) to see how the editor has changed. Both tutorials have English captions.
 
 [Download the practice recording](https://raw.githubusercontent.com/brainit-consulting/Editroom-Windows/main/examples/City-drive.mp4) and save it locally. This silent 30-second, 720p sample comes from Emile du Toit’s own Unity game. It is provided for learning and practising edits in Editroom. The software license does not cover the footage.
 

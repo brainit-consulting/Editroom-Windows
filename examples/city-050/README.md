@@ -1,5 +1,7 @@
 # City Drive in Editroom 0.5.0
 
+[Watch the narrated tutorial](https://youtu.be/Dz5C-RCaseo) and try the same edit.
+
 Download the [silent recording](../City-drive.mp4), [transparent title](City-title.png) and [original soundtrack](Night-drive.wav). Import all three into My media.
 
 1. Drag the recording onto the timeline. Set In to 14, Out to 30 and Split at source second to 22. Click the scissors.
