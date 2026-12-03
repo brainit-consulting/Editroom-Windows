@@ -176,7 +176,7 @@ PAGES['Tutorial pointers']='''Show viewers where to click
 
 Add your screen recording or a photo. Move the playhead near the instruction and choose Tutorial. Click the target in the picture. Shift-click where the arrow should start. Keep the label short, such as Split clip.
 
-For a click at movie second 5, start at 4 seconds, travel for 0.6 seconds and set the click to 1 second into the cue. Leave time for the ripple. With narration, choose the line and enter the word offset you hear. Align click sets a fixed time. For automatic timing choose Word timing instead. Select a word or type a phrase, choose the occurrence and press Align to word. The click lands on the first word. Use −0.15 to lead speech by 150 milliseconds or +0.15 to follow it. Save cue and play the sequence to check by ear.
+For a click at movie second 5, start at 4 seconds, travel for 0.6 seconds and set the click to 1 second into the cue. Leave time for the ripple. With narration, choose the line and enter the word offset you hear. Align click sets a fixed time. For automatic timing choose Word timing instead. Select a word or type a phrase, choose the occurrence and press Align to word. The click lands on the first word. Use the 50 ms buttons for small changes. Type −0.15 to lead speech by 150 milliseconds or +0.15 to follow it. Save cue and play the sequence to check by ear.
 
 Follow keeps your adjustment when the take moves or is replaced using Update selected. If the word disappears, reconnect it or choose Manual timing. Dragging or resizing the bar, changing Movie start or changing Click after start switches to manual timing. Near the beginning Editroom shortens the approach to fit.
 
@@ -195,11 +195,11 @@ Replace the coordinates and phrase for your recording. The agent can request sam
 
 Optional English recording analysis
 
-Install faster-whisper in a local Python environment. While online, run python -c "from faster_whisper import WhisperModel; WhisperModel('small.en', device='cpu', compute_type='int8')" once in that environment to cache the model. In Narration → Voice setup select that Python executable, or leave blank for system Python. Analysis runs offline on CPU. No API key is required. Recognition can miss words or punctuation. Select the recognised wording, adjust by ear or use manual timing. Reanalyse after replacing audio outside Editroom.
+Install faster-whisper in a local Python environment with python -m pip install faster-whisper. While online, run python -c "from faster_whisper import WhisperModel; WhisperModel('small.en', device='cpu', compute_type='int8')" once in that environment to cache the model. In Narration → Voice setup select that Python executable, or leave blank for system Python. Analysis runs offline on CPU. No API key is required. Recognition can miss words or punctuation. Select the recognised wording, adjust by ear or use manual timing. Reanalyse after replacing audio outside Editroom.
 
 Linked projects use format 8. Save a copy before editing older projects."""
 PAGES['Narration Studio']+='\n\nNew Kokoro takes include word times. See Spoken word timing to align tutorial pointers or analyse recordings.'
-PAGES[list(PAGES)[11]]+='\n\nUse narration_words and arrange_media to propose linked tutorial clicks. See Spoken word timing for permissions and an example.'
+PAGES['Bring your own agent']+='\n\nUse narration_words and arrange_media to propose linked tutorial clicks. See Spoken word timing for permissions and an example.'
 NAMES=list(PAGES)
 TIPS={
     'Tutorial':(NAMES.index('Tutorial pointers'),'Animate a pointer and align its click to a spoken word.'),
@@ -336,7 +336,7 @@ class Guide:
                 copy.configure(text='Prompt copied')
             copy=ttk.Button(self.actions,text='Copy example prompt',command=copy_prompt)
             copy.pack(pady=6)
-        pictures={'Tutorial pointers':'tutorial.png','B-roll cutaways':'broll.png','Narration Studio':'narration.png','Scene scripts':'scripts.png','Transitions':'transitions.png'}
+        pictures={'Spoken word timing':'words.png','Tutorial pointers':'tutorial.png','B-roll cutaways':'broll.png','Narration Studio':'narration.png','Scene scripts':'scripts.png','Transitions':'transitions.png'}
         if title in pictures:
             self.frames=[tk.PhotoImage(file=str(MEDIA/pictures[title]))]
             b.image_create('end',image=self.frames[0])

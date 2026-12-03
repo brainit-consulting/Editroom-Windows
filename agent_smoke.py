@@ -22,6 +22,8 @@ async def test():
                 return (result.structuredContent or e.json.loads(result.content[0].text))
             state=await call('inspect_timeline')
             assert len(state['clips'])==2 and 'path' not in state['clips'][0]
+            assert 'words' not in state['narration'][0]
+            assert await call('narration_words',revision=state['revision'],narration=1)==dict(timed_words=2)
             images=await client.call_tool('sample_frames',{'revision':state['revision'],'samples':[dict(clip=1,fraction=.5)]})
             assert not images.isError and images.content[0].type=='image',images
             batch=await call('propose_scene_scripts',revision=state['revision'],lines=[dict(clip=1,text='First light.')])
@@ -40,10 +42,11 @@ async def test():
             assert 'path' not in picked['media'][0]
             items=[dict(kind='Overlay',asset=picked['media'][0]['asset']),
                    dict(kind='B-roll',asset=picked['media'][1]['asset'],at=1,trim=.5,duration=2,width=35,border='On',border_color='#28EDFF',radius=12),
-                   dict(kind='Tutorial',at=1,x=65,y=40,label='Split clip',click_at=1)]
+                   dict(kind='Tutorial',narration=1,phrase='split',occurrence=2,nudge=-.1,x=65,y=40,label='Split clip',click_at=1)]
             changed=await call('arrange_media',revision=picked['revision'],items=items)
             assert 'layers' in changed,changed
             assert changed['layers'][0]['name']=='map.png',changed
+            assert changed['layers'][2]['at']==.9 and changed['layers'][2]['binding']['nudge']==-.1
             assert changed['layers'][2]['label']=='Split clip' and changed['layers'][2]['click_at']==1
             assert changed['layers'][1]['radius']==12
             assert changed['layers'][1]['kind']=='B-roll' and changed['layers'][1]['gain']==0
@@ -70,8 +73,13 @@ def exercise(root):
     root.update()
     root.report_callback_exception=lambda *args:errors.append(args[1])
     buttons=[w for f in root.winfo_children() for w in f.winfo_children() if isinstance(w,e.t.Button)]
-    with patch.object(e.fd,'askopenfilenames',return_value=[str(e.helpguide.MEDIA/f) for f in ('Evening.mp4','Morning.mp4')]):
-        next(w for w in buttons if w['text']=='Import video').invoke()
+    project=Path(d)/'spoken.json'
+    wav=Path(d)/'test.wav'
+    e.run(['ffmpeg','-v','error','-f','lavfi','-i','anullsrc','-t','3',str(wav)])
+    voice=dict(path=str(wav),at=0,duration=3,bed=1,gain=1,words=[['Split',1],['split',2]])
+    project.write_text(e.json.dumps(dict(format=4,clips=[e.clip(str(e.helpguide.MEDIA/f)) for f in ('Evening.mp4','Morning.mp4')],narration=[voice],layers=[])))
+    with patch.object(e.fd,'askopenfilename',return_value=str(project)):
+        next(w for w in buttons if w['text']=='Open project').invoke()
     next(w for w in buttons if w['text']=='Agents · Off').invoke()
     panel=next(w for w in root.winfo_children() if isinstance(w,e.t.Toplevel))
     next(w for w in panel.winfo_children() if isinstance(w,e.t.Button) and w['text']=='Enable session access').invoke()

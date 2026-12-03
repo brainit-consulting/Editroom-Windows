@@ -119,13 +119,13 @@ def register(client):
 class Agents:
     def __init__(self,root,rows,refresh,status):
         self.root,self.rows,self.refresh,self.status=root,rows,refresh,status
-        self.assets={};self.layers=[];self.listening=set()
+        self.assets={};self.layers=[];self.listening=set();self.analysis_errors=set()
         self.token=self.http=self.timer=None
         self.label=tk.StringVar(value='Agents · Off')
         root.bind('<Destroy>',lambda e:self.stop() if e.widget is root else None,add='+')
 
     def stop(self):
-        self.assets.clear()
+        self.assets.clear();self.analysis_errors.clear()
         if self.timer:self.root.after_cancel(self.timer)
         if self.http and self.http.poll() is None:self.http.terminate()
         if self.token:bridge.disable(self.token)
@@ -164,6 +164,7 @@ class Agents:
                 return dict(words=words)
             key=v['take_id']
             if key in self.listening:return dict(status='pending')
+            if key in self.analysis_errors:return dict(error='Local analysis failed. Check Voice setup, then retry in Tutorial > Word timing or restart session access.')
             if not mb.askyesno('Prepare word timing?',f'Analyse narration {n} locally with Faster Whisper and save the transcript in this project? Sharing words requires separate approval.',parent=self.root):return {'error':'Declined'}
             if time.time()>deadline or not self.token:raise ValueError('Expired')
             self.listening.add(key);token=self.token;path=v['path'];jobs=queue.Queue()
@@ -171,10 +172,11 @@ class Agents:
                 try:jobs.put(word_timing.recognize(path))
                 except Exception as exc:jobs.put(exc)
             def finish():
-                if jobs.empty():self.root.after(200,finish);return
+                if jobs.empty() or self.root.grab_current():self.root.after(200,finish);return
                 self.listening.discard(key);result=jobs.get()
                 if token!=self.token or not any(t is v for t in self.voices) or v['path']!=path:return
                 if isinstance(result,Exception):
+                    self.analysis_errors.add(key)
                     mb.showerror('Word timing','Check Faster Whisper and the cached small.en model in Voice setup. '+str(result)[-350:],parent=self.root);return
                 v['words']=result;self.refresh();self.status.set('Word timing ready. Save the project to keep it.')
             threading.Thread(target=work,daemon=True).start();self.root.after(200,finish)
@@ -236,6 +238,9 @@ class Agents:
                         if issues:raise ValueError(issues[0])
                     if n:layers[n-1]=c
                     else:layers.append(c)
+                if kind=='Tutorial':
+                    review.append(dict(action='Replace layer' if n else 'Add Tutorial',clip=n or len(layers),movie_click=round(c['at']+c['click_at'],4),**c))
+                    continue
                 review.append(dict(action='Replace layer' if n else 'Add '+kind,clip=n or (len(rows) if kind=="Picture" else len(layers)),**c))
             for c in layers:
                 if c['kind']=='Tutorial' and c['at']+c['duration']>tracks.length(rows)+.00001:
@@ -293,7 +298,7 @@ class Agents:
         w.title('Bring your own agent')
         w.transient(self.root)
         tk.Label(w,textvariable=self.label,font=('Segoe UI',16,'bold')).pack(pady=10)
-        tk.Label(w,justify='left',wraplength=530,text='Use your own signed-in client. Register once, restart the client, then enable access each editing session. Local clients can read clip names and settings while enabled. Sharing source frames requires approval for each request. Review each proposed batch here. No account password or API key belongs in Editroom.').pack(padx=18)
+        tk.Label(w,justify='left',wraplength=530,text='Use your own signed-in client. Register once, restart the client, then enable access each editing session. Clients can read clip names and settings, including linked phrases, while enabled. Sharing source frames or a full timed transcript requires separate approval for each request. Review each proposed batch here. No account password or API key belongs in Editroom.').pack(padx=18)
         for name in ('Codex','Claude Desktop','Claude Code'):
             def connect(client=name):
                 if mb.askyesno('Register Editroom?',f'Add Editroom to your {client} user settings?',parent=w):

@@ -202,7 +202,7 @@ def dialog(root,initial,frame,voices,commit,help_text):
     if voices:
         sync=ttk.Frame(left);sync.pack(fill='x',pady=5)
         options=[f"{v['at']:.2f}s   {v.get('text','Recording')[:25]}" for v in voices]
-        voice=ttk.Combobox(sync,values=options,state='readonly',width=28);voice.current(next((i for i,v in enumerate(voices) if linked[0] and v['take_id']==linked[0]['take']),0));voice.pack(side='left')
+        voice=ttk.Combobox(sync,values=options,state='readonly',width=24);voice.current(next((i for i,v in enumerate(voices) if linked[0] and v['take_id']==linked[0]['take']),0));voice.pack(side='left')
         ttk.Label(sync,text=' + seconds ').pack(side='left')
         offset=ttk.Entry(sync,width=6);offset.insert(0,'1');offset.pack(side='left')
         def align():

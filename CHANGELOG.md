@@ -1,5 +1,13 @@
 # Windows release history
 
+## 0.8.0
+
+Tutorial pointers can follow a spoken word or phrase. New Kokoro takes include timestamps. For an older take or recording, optional local Faster Whisper analysis uses the cached English small.en model. No paid API key is needed.
+
+Choose Tutorial, select the narration line and open Word timing. Select a word, choose its occurrence and adjust the click in 50 ms steps or type a signed offset. Save cue. Linked pointers follow the take and keep your adjustment. Dragging the timeline bar switches to manual timing. Linked projects need version 0.8 or later.
+
+Try asking your connected agent “Place a pointer over the scissors when the second narration says split. Make the click 0.1 seconds early and keep it linked. Show me the proposal.” The agent can request local analysis with narration_words and propose placements with arrange_media. Sharing a full timed transcript needs separate approval. Project files retain analysed words.
+
 ## 0.7.0
 
 Choose Tutorial to animate an arrow over a recording. Click the destination and Shift-click the starting point. Set a click ripple, spotlight, zoom or short label. Align the click to a narration line using a manual offset in seconds. Double-click the timeline bar to revise it. Render preview checks the timing.

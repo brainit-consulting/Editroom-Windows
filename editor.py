@@ -65,6 +65,8 @@ def render(rows,out,size="1920:1080",fps='30',quality='High',voices=(),layers=()
         limit=['-t',str(end)]
     issues=scenes.sync(rows,voices)+word_timing.sync(layers,voices)
     if issues:raise ValueError(' '.join(issues))
+    if any(c.get('binding') and c['at']+c['duration']>tracks.length(rows)+.00001 for c in layers):
+        raise ValueError('A linked pointer ends outside the movie. Shorten it or move the narration.')
     if fps not in RATES or quality not in QUALITY:
         raise ValueError('Unsupported export settings')
     with tempfile.TemporaryDirectory(dir=WORKSPACE) as tmp:
@@ -547,6 +549,7 @@ def main(recovery_dir=None):
                     data=data['clips']
                 if not isinstance(data,list): raise ValueError('Expected a clip list')
                 scenes.identify(data)
+                word_timing.identify(audio)
                 original=deepcopy([data,audio,extra])
                 loaded=tracks.load(extra,Path(p).parent)
                 if loaded is None:return

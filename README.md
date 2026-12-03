@@ -1,5 +1,15 @@
 # Editroom for Windows 11 (early preview)
 
+## 0.8.0
+
+Tutorial pointers can follow a spoken word or phrase. New Kokoro takes include timestamps. For an older take or recording, optional local Faster Whisper analysis uses the cached English small.en model. No paid API key is needed.
+
+Choose Tutorial, select the narration line and open Word timing. Select a word, choose its occurrence and adjust the click in 50 ms steps or type a signed offset. Save cue. Linked pointers follow the take and keep your adjustment. Dragging the timeline bar switches to manual timing. Linked projects need version 0.8 or later.
+
+Try asking your connected agent “Place a pointer over the scissors when the second narration says split. Make the click 0.1 seconds early and keep it linked. Show me the proposal.” The agent can request local analysis with narration_words and propose placements with arrange_media. Sharing a full timed transcript needs separate approval. Project files retain analysed words.
+
+![Choosing a spoken word and adjusting its timing](guide/words.png)
+
 ## 0.7.0
 
 [Watch the City Drive pointer tutorial](https://youtu.be/YNtdbPQyCAE) · [Follow the free Skool lesson](https://www.skool.com/codedungeon-1002/classroom/ca80e4b3?md=747ac0257a4e44929a5fc7159c37d7d8) · [Download the editable practice project](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.7.0/Practice-070.zip)
@@ -46,7 +56,7 @@ Editroom is a work in progress. [Tell us what you tried](https://github.com/brai
 
 ## Install on Windows 11 x64
 
-[Download Editroom Setup 0.7.0](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.7.0/Editroom-Setup-0.7.0.exe). This independent preview is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.7.0.exe.sha256) before running it.
+[Download Editroom Setup 0.8.0](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.8.0/Editroom-Setup-0.8.0.exe). This independent preview is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.8.0.exe.sha256) before running it.
 
 Install FFmpeg with ffmpeg, ffprobe and ffplay on PATH first. Setup checks for all three. Python is included. Run Setup, then open Editroom from Start or the optional desktop shortcut. Remove it through Settings > Apps > Installed apps.
 

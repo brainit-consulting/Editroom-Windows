@@ -77,13 +77,15 @@ def picker(parent,v,initial,apply):
     box=tk.Listbox(row,height=9,width=55,exportselection=False)
     scroll=ttk.Scrollbar(row,command=box.yview);scroll.pack(side='right',fill='y')
     box.configure(yscrollcommand=scroll.set);box.pack(fill='both',expand=True)
+    displayed=[]
     def populate():
         box.delete(0,'end')
-        for text,t in v.get('words',[]):box.insert('end',f'{t:8.3f} s     {text}')
+        displayed[:]=[(text,t) for text,t in v.get('words',[]) if terms(text)]
+        for text,t in displayed:box.insert('end',f'{t:8.3f} s     {text}')
         note.set('Select a word or type a phrase below.' if box.size() else 'No timestamps yet. Analyse this take locally or use manual timing.')
     def select(_):
         if not box.curselection():return
-        text,t=v['words'][box.curselection()[0]]
+        text,t=displayed[box.curselection()[0]]
         if not terms(text):return
         phrase.set(text);occurrence.set(str(matches(v,text).index(t)+1))
     box.bind('<<ListboxSelect>>',select)
@@ -98,7 +100,7 @@ def picker(parent,v,initial,apply):
             result=jobs.get();analyse_button.configure(state='normal')
             if isinstance(result,Exception):
                 note.set('Check Faster Whisper and the cached small.en model in Voice setup. '+str(result)[-220:]);return
-            v['words']=result;populate()
+            v['words']=result;populate();update()
         threading.Thread(target=worker,daemon=True).start();w.after(150,poll)
     analyse_button=ttk.Button(f,text='Analyse audio locally',command=analyse)
     analyse_button.pack(anchor='w')
@@ -106,6 +108,22 @@ def picker(parent,v,initial,apply):
         row=ttk.Frame(f);row.pack(fill='x',pady=3)
         ttk.Label(row,text=label,width=32).pack(side='left')
         ttk.Entry(row,textvariable=var,width=25).pack(side='left',fill='x',expand=True)
+    adjustment=ttk.Frame(f);adjustment.pack(fill='x')
+    def move(delta):
+        try:nudge.set(str(round(float(nudge.get())+delta,4)))
+        except ValueError:note.set('Enter a number of seconds first.')
+    ttk.Button(adjustment,text='50 ms earlier',command=lambda:move(-.05)).pack(side='left')
+    ttk.Button(adjustment,text='Reset',command=lambda:nudge.set('0')).pack(side='left')
+    ttk.Button(adjustment,text='50 ms later',command=lambda:move(.05)).pack(side='left')
+    landing=tk.StringVar()
+    def update(*_):
+        try:
+            hits=matches(v,phrase.get());n=int(occurrence.get())
+            if not 1<=n<=len(hits):raise ValueError()
+            landing.set(f'Match {n} of {len(hits)}   ·   Movie click at {v["at"]+hits[n-1]+float(nudge.get()):.3f} s')
+        except (ValueError,IndexError):landing.set('Choose a matching word and occurrence.')
+    for var in (phrase,occurrence,nudge):var.trace_add('write',update)
+    ttk.Label(f,textvariable=landing).pack(anchor='w',pady=4);update()
     ttk.Checkbutton(f,text='Follow this word when the narration moves or is replaced',variable=follow).pack(anchor='w')
     ttk.Label(f,textvariable=note,wraplength=420).pack(anchor='w',pady=7)
     def close():

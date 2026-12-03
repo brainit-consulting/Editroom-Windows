@@ -55,6 +55,7 @@ def check(kokoro=False):
             press(root,'Redo')
             data=save()
             take=data['narration'][0]
+            if kokoro:assert any(text.lower()=='welcome' for text,t in take['words'])
             assert take['text']=='Welcome aboard.' and take['at']==.6
             moved=d/'moved.wav'
             Path(take['path']).rename(moved)
