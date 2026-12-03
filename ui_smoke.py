@@ -1,0 +1,27 @@
+import editor as e
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
+with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as d:
+    src=str(Path(d)/'sample.mp4')
+    e.run(['ffmpeg','-v','error','-f','lavfi','-i','testsrc2=d=2',src])
+    def exercise(root):
+        root.update()
+        widgets=root.winfo_children()
+        buttons={b['text']:b for f in widgets for b in f.winfo_children() if isinstance(b,e.t.Button)}
+        box=next(w for w in widgets if isinstance(w,e.t.Listbox))
+        canvas=next(w for w in widgets if isinstance(w,e.t.Canvas))
+        buttons['Import video'].invoke()
+        canvas.event_generate('<Button-1>',x=canvas.winfo_width()//4,y=25)
+        buttons['Split'].invoke()
+        assert box.size()==2 and '0.500' in box.get(0)
+        buttons['Undo'].invoke()
+        assert box.size()==1
+        root.destroy()
+    with patch.object(e.fd,'askopenfilenames',return_value=[src]),patch.object(e.t.Tk,'mainloop',exercise):
+        e.main()
+    for size in ['1280:720','3840:2160']:
+        out=str(Path(d)/(size.replace(':','x')+'.mp4'))
+        e.render([dict(e.clip(src),end=.2)],out,size)
+        assert size.encode() in e.run(['ffprobe','-v','error','-select_streams','v','-show_entries','stream=width,height','-of','csv=p=0',out]).replace(b',',b':')
+    print('Timeline, split, undo and output dimensions passed')

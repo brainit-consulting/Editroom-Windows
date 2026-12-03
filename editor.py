@@ -1,0 +1,192 @@
+import tkinter as t, json, subprocess as sp, os, tempfile, threading, queue
+from tkinter import filedialog as fd, messagebox as mb
+from pathlib import Path
+
+def run(args):
+    return sp.check_output(args,stderr=sp.STDOUT,creationflags=sp.CREATE_NO_WINDOW)
+
+def clip(path):
+    d=json.loads(run(['ffprobe','-v','error','-show_format','-show_streams','-of','json',path]))
+    if not any(s['codec_type']=='video' for s in d['streams']):
+        raise ValueError('Select a video file')
+    return dict(path=path,start=0,end=float(d['format']['duration']),audio=any(s['codec_type']=='audio' for s in d['streams']),volume=1)
+
+def render(rows,out,size="1920:1080"):
+    with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as tmp:
+        folder=Path(tmp)
+        for i,c in enumerate(rows):
+            duration=str(c['end']-c['start'])
+            args=['ffmpeg','-v','error','-ss',str(c['start']),'-i',c['path']]
+            if not c['audio']:
+                args+=['-f','lavfi','-i','anullsrc']
+            run(args+['-map','0:v:0','-map','0:a:0' if c['audio'] else '1:a:0','-t',duration,
+                '-vf',f'scale={size}:force_original_aspect_ratio=decrease:force_divisible_by=2,pad={size}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30',
+                '-af','volume='+str(c['volume'])+',apad','-ar','48000','-ac','2','-c:a','aac','-c:v','libx264','-preset','veryfast','-crf','18','-pix_fmt','yuv420p',str(folder/f'{i}.mp4')])
+        (folder/'list.txt').write_text(''.join(f'file {i}.mp4\n' for i in range(len(rows))))
+        run(['ffmpeg','-v','error','-n','-f','concat','-i',str(folder/'list.txt'),'-c','copy','-movflags','+faststart',out])
+
+def main():
+    root=t.Tk()
+    root.title('Editroom   /   Windows preview')
+    root.geometry('1100x650')
+    root.configure(bg='#192028')
+    root.option_add('*Font','{Segoe UI} 11')
+    rows=[]
+    events=queue.Queue()
+    status=t.StringVar(value='Import video to begin. Select a clip, edit seconds and volume, then click Apply.')
+    def error(kind,e,tb):
+        mb.showerror('Editroom',getattr(e,'output',str(e)))
+    root.report_callback_exception=error
+    def bar():
+        f=t.Frame(root,bg='#192028')
+        f.pack(fill='x',padx=14,pady=9)
+        return f
+    top=bar()
+    box=t.Listbox(root,bg='#263342',fg='white',selectbackground='#126f78',exportselection=False)
+    box.pack(fill='both',expand=True,padx=16)
+    timeline=t.Canvas(root,height=70,bg='#101820',highlightthickness=0)
+    timeline.pack(fill='x',padx=16)
+    history=[]
+    previous=[]
+    def draw(*_):
+        timeline.delete('all')
+        total=sum(c['end']-c['start'] for c in rows)
+        x=0
+        for i,c in enumerate(rows):
+            w=timeline.winfo_width()*(c['end']-c['start'])/total
+            timeline.create_rectangle(x,5,x+w,62,fill='#168486' if i in box.curselection() else '#395575')
+            if w>54:timeline.create_text(x+6,30,anchor='w',fill='white',text=f"{i+1}   {c['end']-c['start']:.2f}s" if w>110 else str(i+1))
+            x+=w
+    def seek(e):
+        offset=max(0,e.x)/timeline.winfo_width()*sum(c['end']-c['start'] for c in rows)
+        for i,c in enumerate(rows):
+            length=c['end']-c['start']
+            if offset<length:
+                box.selection_clear(0,'end')
+                box.selection_set(i)
+                box.see(i)
+                select()
+                values[3].set(c['start']+offset)
+                timeline.create_line(e.x,0,e.x,70,fill='#ffcb60',width=2)
+                return
+            offset-=length
+    timeline.bind('<Configure>',draw)
+    timeline.bind('<Button-1>',seek)
+    def play():
+        c=rows[index()]
+        start=float(values[3].get())
+        if not c['start']<=start<c['end']:start=c['start']
+        sp.Popen(['ffplay','-autoexit','-ss',str(start),'-t',str(c['end']-start),'-af','volume='+str(c['volume']),c['path']],creationflags=sp.CREATE_NO_WINDOW)
+    def undo(*_):
+        if history:
+            rows[:]=history.pop()
+            previous[:]=[c.copy() for c in rows]
+            refresh()
+    root.bind('<Control-z>',undo)
+    fields=bar()
+    values=[]
+    for label in ['In (s)','Out (s)','Volume (1 = original)','Split at source second']:
+        t.Label(fields,text=label,bg='#192028',fg='white').pack(side='left')
+        v=t.StringVar()
+        values.append(v)
+        t.Entry(fields,textvariable=v,width=10).pack(side='left',padx=4)
+    bottom=bar()
+    t.Label(root,textvariable=status,bg='#192028',fg='#86dfda',wraplength=850).pack(pady=8)
+    def index():
+        if not box.curselection(): raise ValueError('Select a clip first')
+        return box.curselection()[0]
+    def select(*_):
+        draw()
+        if box.curselection():
+            c=rows[index()]
+            for v,n in zip(values,[c['start'],c['end'],c['volume'],(c['start']+c['end'])/2]): v.set(n)
+    box.bind('<<ListboxSelect>>',select)
+    def refresh(i=0):
+        if previous!=rows:
+            history.append(previous.copy())
+            del history[:-100]
+            previous[:]=[c.copy() for c in rows]
+        draw()
+        box.delete(0,'end')
+        for j,c in enumerate(rows):
+            box.insert('end',f"  {j+1:02}     {Path(c['path']).name}       {c['start']:.3f} - {c['end']:.3f} s      volume {c['volume']}")
+        if rows:
+            i=min(i,len(rows)-1)
+            box.selection_set(i)
+            box.see(i)
+            select()
+    def add():
+        for p in fd.askopenfilenames():
+            rows.append(clip(p))
+            refresh(len(rows)-1)
+    def project(save):
+        if save:
+            p=fd.asksaveasfilename(defaultextension='.json',filetypes=[('Windows project','*.json')])
+            if p:
+                if Path(p).suffix.lower()!='.json': raise ValueError('Use .json')
+                Path(p).write_text(json.dumps(rows,indent=2))
+        else:
+            p=fd.askopenfilename(filetypes=[('Windows project','*.json')])
+            if p:
+                data=json.loads(Path(p).read_text())
+                for c in data:
+                    if not 0<=c['start']<c['end']<=clip(c['path'])['end'] or not 0<=c['volume']<=10: raise ValueError('Invalid project')
+                rows[:]=data
+                refresh()
+    def edit(action):
+        i=index()
+        c=rows[i]
+        if isinstance(action,int):
+            j=max(0,min(len(rows)-1,i+action))
+            rows.insert(j,rows.pop(i))
+            i=j
+        elif action=='Remove': rows.pop(i)
+        elif action=='Duplicate': rows.insert(i,c.copy())
+        else:
+            a,b,g=map(lambda v:float(v.get()),values[:3])
+            if not 0<=a<b<=clip(c['path'])['end'] or not 0<=g<=10: raise ValueError('Check source times and volume (0 to 10)')
+            new=dict(c,start=a,end=b,volume=g)
+            if action=='Split':
+                s=float(values[3].get())
+                if not a<s<b: raise ValueError('Split inside the clip')
+                rows[i:i+1]=[dict(new,end=s),dict(new,start=s)]
+            else: rows[i]=new
+        refresh(i)
+    def export(preview):
+        if not rows:return
+        p=str(Path(tempfile.mkdtemp(dir=Path(__file__).parent))/'preview.mp4') if preview else fd.asksaveasfilename(defaultextension='.mp4')
+        if not p:return
+        if Path(p).exists() or Path(p).suffix.lower()!='.mp4':raise ValueError('Choose a new MP4 filename')
+        snapshot=[c.copy() for c in rows]
+        status.set('Rendering applied edits. Keep Editroom open.')
+        size=resolution.get()
+        def work():
+            try:
+                render(snapshot,p,size)
+                events.put((p,preview))
+            except Exception as e:events.put((str(getattr(e,'output',e)),False))
+        threading.Thread(target=work).start()
+    def poll():
+        root.after(200,poll)
+        while not events.empty():
+            msg,play=events.get()
+            status.set(msg)
+            if play:os.startfile(msg)
+    def button(f,label,fn):
+        t.Button(f,text=label,command=fn,bg='#ddedea',relief='flat').pack(side='left',padx=4)
+    resolution=t.StringVar(value='1920:1080')
+    button(bottom,'Undo',undo)
+    button(bottom,'Play from split point',play)
+    root.protocol('WM_DELETE_WINDOW',lambda:root.destroy() if not history or mb.askyesno('Close Editroom','Close editor? Save any edits you want to keep before closing.') else None)
+    button(top,'Import video',add)
+    button(top,'Open project',lambda:project(False))
+    button(top,'Save as',lambda:project(True))
+    button(top,'Render preview',lambda:export(True))
+    button(top,'Export MP4',lambda:export(False))
+    t.OptionMenu(top,resolution,'1280:720','1920:1080','3840:2160').pack(side='left')
+    for label in ['Apply','Split','Duplicate','Remove','Up','Down']:
+        button(bottom,label,lambda k=label:edit({'Up':-1,'Down':1}.get(k,k)))
+    poll()
+    root.mainloop()
+
+if __name__=='__main__':main()

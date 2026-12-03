@@ -1,0 +1,19 @@
+# Editroom for Windows 11 (early preview)
+
+An independent Windows implementation inspired by [Robbie Tilton's Editroom](https://github.com/robbietilton/Editroom), reviewed at b119f9d. The original MIT notice is preserved in LICENSE. This project is unaffiliated with the original developers.
+
+## Run from source
+
+Install Python 3.13 with Tk and an FFmpeg build including ffmpeg, ffprobe, ffplay and libx264. Put the executables on PATH. Download and extract this repository, then double-click Launch Editroom.cmd.
+
+1. Import one or more videos. Each row represents a clip in playback order.
+2. Click the timeline to choose a source position. Play from split point opens that clip in a separate player. Space pauses and Esc closes it.
+3. Set source in/out times in seconds and volume (1 is original). Click Apply before changing selection. Split divides at the selected position. Use Up and Down to reorder. Ctrl+Z undoes recent sequence changes.
+4. Save as JSON before closing. Projects reference original paths. Keep the media in place. There is no autosave.
+5. Choose 720p, 1080p or UHD. Render preview creates a retained file under tmp* and opens the default player. Export MP4 needs a fresh filename. Keep the app open until rendering finishes. Output is 30 fps H.264 with stereo AAC and letterboxing as needed.
+
+## Scope and verification
+
+Single sequential video track. Mac projects, integrated continuous timeline playback, layers, titles, grading, transitions, AI editing and an installer remain future work. Use copies of important projects.
+
+Run python smoke.py for synthetic audio and mute checks. Run python ui_smoke.py on a desktop for simulated Tk import, timeline selection, split, undo and 720p/UHD dimension checks. These checks do not assess subjective playback quality or long-form performance.
