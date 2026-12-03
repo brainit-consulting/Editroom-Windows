@@ -172,8 +172,18 @@ PAGES['B-roll cutaways'] = '''Show another video while the main story and its so
 5. Drag the purple B-roll band to move it, drag its gold right edge to resize or double-click for settings. Scroll the bands to see additional layers. Timing stays fixed when you rearrange main clips. Only the portion inside the movie plays. Use Play sequence for the full mix. Play clip shows just the source. Undo reverses a change.
 
 Press F1 in Tracks for these steps. Try asking your connected agent to choose a video and propose a muted three-second B-roll inset at two seconds. Review the placement before applying. Newly saved B-roll projects require 0.6.1 or newer. Save a separate copy for older editors.'''
+PAGES['Tutorial pointers']='''Show viewers where to click
+
+Add your screen recording or a photo. Move the playhead near the instruction and choose Tutorial. Click the target in the picture. Shift-click where the arrow should start. Keep the label short, such as Split clip.
+
+For a click at movie second 5, start at 4 seconds, travel for 0.6 seconds and set the click to 1 second into the cue. Leave time for the ripple. With narration, choose the line and enter the word offset you hear. Alignment is a one-time adjustment. Check timing again after edits.
+
+Use the outline and dimming to isolate small buttons. Zoom above 1 magnifies the target. Keep zooms separate. Refresh placement after timing changes. Save cue, then double-click its timeline bar to revise it or remove it in Tracks. Render preview to check motion and speech together.
+
+Pointers are visual annotations. They never operate the recorded app. Projects with pointers need Editroom 0.7 or later and an FFmpeg build with the ass filter.'''
 NAMES=list(PAGES)
 TIPS={
+    'Tutorial':(NAMES.index('Tutorial pointers'),'Animate a pointer and highlight a click in your video.'),
     'Add B-roll':(NAMES.index('B-roll cutaways'),'Show the selected video over the main picture at the playhead. Its sound starts muted.'),
     'Tracks':(NAMES.index('Photos, music and overlays'),'Adjust photos, overlays, music and effects.'),
     'Add image overlay':(NAMES.index('Photos, music and overlays'),'Place a picture over the sequence.'),

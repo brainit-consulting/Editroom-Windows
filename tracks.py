@@ -10,7 +10,8 @@ AUDIO={'.wav','.mp3','.m4a','.aac','.flac','.ogg','.opus','.wma','.aif','.aiff'}
 MOTION=('Still','Zoom in','Zoom out','Pan left','Pan right')
 VISUAL=('B-roll','Overlay')
 SOUNDS=('Music','Effects')
-KINDS=VISUAL+SOUNDS
+import tutorial
+KINDS=VISUAL+SOUNDS+(tutorial.KIND,)
 FRAMING=('Fill 16:9','Original shape')
 BORDERS=('Auto','On','Off')
 CYAN='#28EDFF'
@@ -53,6 +54,7 @@ def motion(c,size,fps,frames,fraction=None):
     return f",scale=3840:-2,zoompan=z='{z}':x='{x}':y='(ih-ih/zoom)/2':d={frames}:s={size.replace(':','x')}:fps={fps}"
 
 def make(path,kind,at,**opts):
+    if kind=='Tutorial':return tutorial.make(at,**opts)
     path=str(Path(path).resolve())
     if kind not in KINDS:raise ValueError('Choose B-roll, Overlay, Music or Effects.')
     if kind=='Overlay':
@@ -89,6 +91,7 @@ def load(items,folder):
     for item in items:
         if item['kind']=='B-roll' and 'border' not in item:
             item=dict(item,border='Off')  # Preserve the appearance of 0.6.0 projects.
+        if item['kind']=='Tutorial':out.append(make(**item));continue
         old=item['path']
         path=replacements.get(old,folder/old)
         if not path.is_file():
@@ -160,7 +163,7 @@ def composite(source,overlays,size,first,instant=False):
 def waveform(path,width,height):
     return sp.check_output(['ffmpeg','-v','error','-i',str(path),'-filter_complex',f'aformat=channel_layouts=mono,showwavespic=s={width}x{height}:colors=0x72e9d2:scale=sqrt','-frames:v','1','-f','image2pipe','-c:v','png','-'],stderr=sp.DEVNULL,creationflags=sp.CREATE_NO_WINDOW,timeout=45)
 
-def dialog(root,rows,layers,selected,refresh,position,initial=None):
+def dialog(root,rows,layers,selected,refresh,position,initial=None,cue_editor=None):
     w=tk.Toplevel(root);w.title('Tracks and photos');w.transient(root);w.grab_set()
     pane=ttk.Frame(w,padding=14);pane.pack(fill='both',expand=True)
     ttk.Label(pane,text='Tracks and photos',font=('Segoe UI',16,'bold')).pack(anchor='w')
@@ -187,6 +190,12 @@ def dialog(root,rows,layers,selected,refresh,position,initial=None):
         n=box.curselection()[0];i=n-len(photos)
         still=i<0
         item=rows[photos[n]] if still else layers[i]
+        if item.get('kind')=='Tutorial':
+            def remove_cue():
+                layers.pop(i);refresh(selected());reload()
+            ttk.Button(form,text='Edit pointer',command=lambda:(w.destroy(),cue_editor(i))).pack()
+            ttk.Button(form,text='Remove pointer',command=remove_cue).pack()
+            return
         values={}
         def field(key,title,value,choices=None):
             line=ttk.Frame(form);line.pack(fill='x',pady=2)
@@ -238,7 +247,7 @@ def dialog(root,rows,layers,selected,refresh,position,initial=None):
         ttk.Button(row,text='Apply changes',command=apply).pack(side='left')
         if not still:ttk.Button(row,text='Remove layer',command=remove).pack(side='left')
     box.bind('<<ListboxSelect>>',select)
-    for kind in KINDS:ttk.Button(actions,text='Add '+(kind if kind=='B-roll' else kind.lower()),command=lambda k=kind:add(k)).pack(side='left',padx=2)
+    for kind in VISUAL+SOUNDS:ttk.Button(actions,text='Add '+(kind if kind=='B-roll' else kind.lower()),command=lambda k=kind:add(k)).pack(side='left',padx=2)
     ttk.Button(actions,text='Done',command=w.destroy).pack(side='right')
     reload()
     if initial is not None:reload(len(photos)+initial)
@@ -288,13 +297,13 @@ class Bands:
             return
         self.scale=max(1,w.winfo_width())/total
         y=0
-        for kind,color in zip(KINDS,('#55469b','#775635','#174e57','#384880')):
+        for kind,color in zip(KINDS,('#55469b','#775635','#174e57','#384880','#805825')):
             for i,c in enumerate(self.layers):
                 if c['kind']!=kind:continue
                 tag='layer'+str(i)
                 x=c['at']*self.scale
                 end=min(total,c['at']+c['duration'])*self.scale
-                label=kind+'   '+Path(c['path']).name
+                label=kind+'   '+(c.get('label') or Path(c['path']).name)
                 if x>=w.winfo_width():
                     w.create_text(6,y+16,anchor='w',text=label+' · outside movie',fill='#ffc759',tags=tag)
                 else:

@@ -80,7 +80,7 @@ def validate(item):
     for key,low,high in [('at',0,86400),('gain',0,4),('bed',0,1),('duration',.001,86400)]:
         if not low<=item[key]<=high:raise ValueError(f'Use {low} to {high} for {key}.')
 
-def mix(voices,picture=0,layers=(),size="1920:1080",quality=18):
+def mix(voices,picture=0,layers=(),size="1920:1080",quality=18,folder=None,fps="30"):
     import tracks
     if not voices and not layers:return []
     args=[]
@@ -115,8 +115,12 @@ def mix(voices,picture=0,layers=(),size="1920:1080",quality=18):
     filters.append(''.join(labels)+f'amix=inputs={len(labels)}:duration=first:normalize=0,alimiter=limit=0.95:level=0:latency=1[mix]')
     overlays=tracks.visuals(layers)
     extra,graph,video=tracks.composite(f'[{picture}:v]',overlays,size,picture+len(voices)+len(sounds)+1)
-    codec=['libx264','-preset','veryfast','-crf',str(quality),'-pix_fmt','yuv420p'] if overlays else ['copy']
-    return args+extra+['-filter_complex',';'.join(filters+graph),'-map',video if overlays else f'{picture}:v:0','-map','[mix]','-ac','2','-c:v',*codec]
+    import tutorial
+    cues=[v for v in layers if v['kind']==tutorial.KIND]
+    more,video=tutorial.graph(video,cues,folder,fps)
+    graph.extend(more)
+    codec=['libx264','-preset','veryfast','-crf',str(quality),'-pix_fmt','yuv420p'] if overlays or cues else ['copy']
+    return args+extra+['-filter_complex',';'.join(filters+graph),'-map',video if overlays or cues else f'{picture}:v:0','-map','[mix]','-ac','2','-c:v',*codec]
 
 
 def load(items,folder):

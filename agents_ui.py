@@ -174,7 +174,10 @@ class Agents:
                 op=raw.copy();kind=op.pop('kind');key=op.pop('asset',None);n=op.pop('layer',None)
                 if n is not None and not 1<=n<=len(layers):raise ValueError('Unknown layer')
                 path=self.assets.get(key) if key else layers[n-1]['path'] if n else None
-                if not path:raise ValueError('Ask the user to choose media first')
+                if kind=='Tutorial':
+                    if key or (n and layers[n-1]['kind']!='Tutorial'):raise ValueError('Tutorial needs no asset and can only replace a tutorial cue')
+                    path=''
+                elif not path:raise ValueError('Ask the user to choose media first')
                 if kind=='Picture':
                     if n is not None:raise ValueError('Use edit_timeline for existing picture clips')
                     c=self.clip(path)
