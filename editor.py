@@ -747,6 +747,12 @@ def main(recovery_dir=None):
     agents.voices=voices
     agents.layers=layers
     agents.shelf=shelf
+    def rough_cut():
+        import roughcut_ui
+        if not rows:return mb.showinfo('Rough cut','Add recordings to the timeline first.')
+        roughcut_ui.show(agents)
+    shelf.rough.configure(command=rough_cut)
+    guide.hint(shelf.rough,'Rough cut…')
     agents.clip=clip
     shelf.duration=lambda:tracks.length(rows)
     def selected():return index() if box.curselection() else 0

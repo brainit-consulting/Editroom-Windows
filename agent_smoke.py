@@ -15,15 +15,19 @@ async def test():
     async with stdio_client(StdioServerParameters(command=cmd[0],args=cmd[1:],env=dict(os.environ))) as streams:
         async with ClientSession(*streams) as client:
             await client.initialize()
-            assert {t.name for t in (await client.list_tools()).tools}=={'inspect_timeline','edit_timeline','propose_narration','sample_frames','propose_scene_scripts','choose_media','arrange_media','narration_words'}
+            assert {t.name for t in (await client.list_tools()).tools}=={'inspect_timeline','edit_timeline','propose_narration','sample_frames','propose_scene_scripts','choose_media','arrange_media','narration_words','propose_rough_cut','clip_transcript'}
             async def call(name,**kw):
                 result=await client.call_tool(name,kw)
                 assert not result.isError,result
                 return (result.structuredContent or e.json.loads(result.content[0].text))
             state=await call('inspect_timeline')
             assert len(state['clips'])==2 and 'path' not in state['clips'][0]
+            assert 'status' in await call('clip_transcript',revision=state['revision'],clip=1)
             assert 'words' not in state['narration'][0]
             assert await call('narration_words',revision=state['revision'],narration=1)==dict(timed_words=2)
+            review=await call('propose_rough_cut',revision=state['revision'],mode='sound')
+            assert 'review opened' in review['status']
+            assert await call('inspect_timeline')==state
             images=await client.call_tool('sample_frames',{'revision':state['revision'],'samples':[dict(clip=1,fraction=.5)]})
             assert not images.isError and images.content[0].type=='image',images
             batch=await call('propose_scene_scripts',revision=state['revision'],lines=[dict(clip=1,text='First light.')])
@@ -89,6 +93,9 @@ def exercise(root):
     def review():
         root.after(80,review)
         for w in root.winfo_children():
+            if isinstance(w,e.t.Toplevel) and w.title()=='Rough cut · Editroom':
+                w.tk.call(w.protocol('WM_DELETE_WINDOW'))
+                continue
             if isinstance(w,e.t.Toplevel) and w.title()=='Scene scripts':
                 w.destroy()
                 continue

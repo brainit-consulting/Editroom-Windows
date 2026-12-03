@@ -58,6 +58,8 @@ class Shelf:
         self.importer.pack(fill='x',padx=10)
         from recorder_ui import open_recorder
         tk.Button(p,text='Record…',bg='#a9def5',command=lambda:open_recorder(self)).pack(fill='x',padx=10,pady=(4,0))
+        self.rough=tk.Button(p,text='Rough cut…',bg='#ffe2a1')
+        self.rough.pack(fill='x',padx=10,pady=(4,0))
         self.hint=label('Drop video, photos or audio here')
         self.tabs=tabs=tk.Frame(p,bg=BG)
         tabs.pack(fill='x',padx=10)
