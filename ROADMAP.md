@@ -2,7 +2,7 @@
 
 The current preview is described in the [release history](CHANGELOG.md).
 
-The [backlog](backlog.md) tracks follow-up testing for the optional update notifications introduced in 0.5.0. Other ideas include more timeline controls and broader Windows compatibility testing. These are proposals without promised dates. Suggest priorities in Discussions or file a concrete issue.
+The [backlog](backlog.md) tracks follow-up testing for the optional update notifications introduced in 0.5.0. The 0.13 timeline supports shared zoom, snapping and independent layer cuts. Follow-up candidates include audio mixing, clearer waveforms, per-layer mute and lock, and broader Windows compatibility testing. These are proposals without promised dates. Suggest priorities in Discussions or file a concrete issue.
 
 ## Personal narration research
 
