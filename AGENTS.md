@@ -5,3 +5,5 @@ Emile requires the offline in-app guide to stay current. Every change to control
 Use VERSION as the single numeric major.minor.patch source. Start the integrated preview at 0.1.0. Increment it for subsequent releases, rebuild the installer and checksum, update download links and verify the installed title, guide and Windows version. Keep private demo recordings and user projects out of Git.
 
 Run python release_checks.py after staging the installer. Verify that the public download matches the staged SHA-256 after pushing. Keep agent access opt-in.
+
+For small app improvements and fixes, increment the last number (0.4.1 after 0.4.0, or 0.5.1 and 0.5.2 after 0.5.0). Reserve the middle number for larger feature releases and reset the last number to zero. Documentation and promotional changes alone do not change the app version.
