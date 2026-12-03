@@ -319,6 +319,39 @@ def main():
                 rows[i:i+1]=[dict(new,end=s),dict(new,start=s)]
             else: rows[i]=new
         refresh(i)
+    playback=queue.Queue()
+    cache={}
+    player=[None]
+    building=[False]
+    def launch_sequence(path,offset):
+        if player[0] and player[0].poll() is None:
+            player[0].terminate()
+        player[0]=sp.Popen(['ffplay','-autoexit','-ss',str(offset),'-window_title','Editroom sequence',path],
+                           creationflags=sp.CREATE_NO_WINDOW)
+        status.set('Playing sequence in a separate window. Space pauses. Esc closes.')
+    def sequence():
+        if not rows or building[0]:return
+        i=index()
+        point=float(values[3].get())
+        if not rows[i]['start']<=point<rows[i]['end']:
+            raise ValueError('Choose a point inside the selected clip')
+        offset=sum(c['end']-c['start'] for c in rows[:i])+point-rows[i]['start']
+        snapshot=[c.copy() for c in rows]
+        rate=fps.get()
+        key=(json.dumps(snapshot,sort_keys=True),rate,tuple(Path(c['path']).stat().st_mtime_ns for c in rows))
+        if key in cache and Path(cache[key]).exists():
+            launch_sequence(cache[key],offset)
+            return
+        path=str(Path(tempfile.mkdtemp(dir=Path(__file__).parent))/'sequence.mp4')
+        building[0]=True
+        status.set('Preparing 720p sequence playback. Subsequent seeks reuse this render.')
+        def work():
+            try:
+                render(snapshot,path,'1280:720',rate,'Balanced')
+                playback.put((key,path,offset,None))
+            except Exception as exc:
+                playback.put((key,path,offset,str(exc)))
+        threading.Thread(target=work).start()
     def export(preview):
         if not rows:return
         p=str(Path(tempfile.mkdtemp(dir=Path(__file__).parent))/'preview.mp4') if preview else fd.asksaveasfilename(defaultextension='.mp4')
@@ -337,6 +370,14 @@ def main():
         threading.Thread(target=work).start()
     def poll():
         root.after(200,poll)
+        while not playback.empty():
+            key,path,offset,error=playback.get()
+            building[0]=False
+            if error:
+                status.set(error)
+            else:
+                cache[key]=path
+                launch_sequence(path,offset)
         while not events.empty():
             msg,play=events.get()
             status.set(msg)
@@ -346,7 +387,8 @@ def main():
     resolution=t.StringVar(value='1920:1080')
     button(bottom,'Undo',undo)
     button(bottom,'Redo',redo)
-    button(bottom,'Play from split point',play)
+    button(bottom,'Play clip',play)
+    button(bottom,'Play sequence',sequence)
     root.protocol('WM_DELETE_WINDOW',lambda:root.destroy() if can_leave() else None)
     button(top,'Import video',add)
     button(top,'Colour',grade)

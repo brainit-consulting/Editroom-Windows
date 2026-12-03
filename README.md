@@ -7,7 +7,7 @@ An independent Windows implementation inspired by [Robbie Tilton's Editroom](htt
 Install Python 3.13 with Tk and an FFmpeg build including ffmpeg, ffprobe, ffplay and libx264. Put the executables on PATH. Download and extract this repository, then double-click Launch Editroom.cmd.
 
 1. Import one or more videos. Each row represents a clip in playback order.
-2. Click the timeline to choose a source position. Play from split point opens that clip in a separate player. Space pauses and Esc closes it.
+2. Click the timeline to choose a source position. Play clip opens that clip in a separate player. Space pauses and Esc closes it.
 3. Set source in/out times in seconds and volume (1 is original). Click Apply before changing selection. Split divides at the selected position. Use Up and Down to reorder. Ctrl+Z undoes recent sequence changes.
 4. Save as JSON before closing. Projects reference original paths. Keep the media in place. There is no autosave.
 5. Open Export settings to choose 720p, 1080p or UHD, frame rate and quality. Render preview creates a retained file under tmp* and opens the default player. Export MP4 needs a fresh filename. Keep the app open until rendering finishes. Default output is 30 fps H.264 with stereo AAC and letterboxing as needed.
@@ -47,3 +47,9 @@ Use Render preview or Export MP4 to see fades. The source monitor and single-cli
 The exporter rounds cumulative cut positions to the selected frame rate, keeping at least one frame per clip. It uses temporary MOV files with uncompressed stereo audio and encodes AAC once for the whole sequence. Allow extra temporary disk space for audio (about 11 MiB per minute) alongside video.
 
 The media test joins twelve 117 ms edits at 30000/1001 fps. The measured result was 42 frames with both streams lasting 1.401 seconds. This checks short-sequence timing. Long recordings and subjective lip sync still need review.
+
+## Play across cuts
+
+Click a timeline position and choose Play sequence. The first play prepares a 720p copy with applied colour, volume and fades. FFplay opens separately at the selected position. Space pauses and Esc closes it. Seeking again reuses the copy during this session. Edits, source modification times and frame rate affect reuse. Temporary sequence files remain in tmp* folders beside the editor. Close playback before clearing them.
+
+Playback uses the sequence snapshot from the button press. The editor cursor does not follow the player. The automated desktop test launches FFplay with dummy audio and video devices and checks a second seek into the next clip. Physical audio and visual sync remain unverified.

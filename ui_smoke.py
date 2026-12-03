@@ -57,6 +57,31 @@ with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as d:
             assert box.size()==2
         buttons['Undo'].invoke()
         assert box.size()==2
+        # Run the actual sequence player with SDL dummy devices and check cache reuse.
+        import os
+        make=e.tempfile.mkdtemp
+        def redirect(*args,**kw):
+            if not args:kw["dir"]=d
+            return make(*args,**kw)
+        with patch.dict(os.environ,SDL_VIDEODRIVER='dummy',SDL_AUDIODRIVER='dummy'),patch.object(e.tempfile,'mkdtemp',side_effect=redirect):
+            original=e.sp.Popen
+            players=[]
+            def observe(args,*a,**kw):
+                proc=original(args,*a,**kw)
+                if args[0]=='ffplay':players.append(proc)
+                return proc
+            with patch.object(e.sp,'Popen',side_effect=observe):
+                buttons['Play sequence'].invoke()
+                deadline=time.monotonic()+15
+                while not players and time.monotonic()<deadline:
+                    root.update()
+                    time.sleep(.03)
+                assert players and players[0].wait(timeout=10)==0
+                canvas.event_generate('<Button-1>',x=canvas.winfo_width()*3//4,y=25)
+                buttons['Play sequence'].invoke()
+                assert len(players)==2 and players[1].wait(timeout=10)==0
+                assert abs(float(players[1].args[3])-1.5)<.01
+                print('Sequence render, cached seek and headless player exit passed')
         root.destroy()
     with patch.object(e.fd,'askopenfilenames',return_value=[src]),patch.object(e.t.Tk,'mainloop',exercise):
         e.main()
