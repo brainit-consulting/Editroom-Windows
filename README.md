@@ -1,5 +1,13 @@
 # Editroom for Windows 11 (early preview)
 
+## 0.7.0
+
+Choose Tutorial to animate an arrow over a recording. Click the destination and Shift-click the starting point. Set a click ripple, spotlight, zoom or short label. Align the click to a narration line using a manual offset in seconds. Double-click the timeline bar to revise it. Render preview checks the timing.
+
+Connected agents can propose pointers through arrange_media for approval. Try asking “At four seconds, move a pointer to the centre over 0.6 seconds, flash at five seconds and label it Split clip. Show me the proposal.”
+
+Pointer projects use format 7. Save a separate copy for older versions. See Tutorial pointers in Help.
+
 ## 0.6.1
 
 New B-roll insets get a rounded cyan border automatically below 100% width. In Tracks, choose Auto, On or Off, pick a colour and adjust weight and corner rounding. Apply changes to preview. Reset restores the cyan preset. Existing cutaways open unframed. Remove any separate frame graphic before enabling a built-in border on the same shot.
@@ -32,7 +40,7 @@ Editroom is a work in progress. [Tell us what you tried](https://github.com/brai
 
 ## Install on Windows 11 x64
 
-[Download Editroom Setup 0.6.1](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.6.1/Editroom-Setup-0.6.1.exe). This independent preview is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.6.1.exe.sha256) before running it.
+[Download Editroom Setup 0.7.0](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.7.0/Editroom-Setup-0.7.0.exe). This independent preview is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.7.0.exe.sha256) before running it.
 
 Install FFmpeg with ffmpeg, ffprobe and ffplay on PATH first. Setup checks for all three. Python is included. Run Setup, then open Editroom from Start or the optional desktop shortcut. Remove it through Settings > Apps > Installed apps.
 

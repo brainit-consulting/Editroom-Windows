@@ -88,7 +88,7 @@ def draw(c,t,scale=1):
         dx=-1 if px>1840 else 1;dy=-1 if py>960 else 1
         points=[(0,0),(7,65),(22,50),(37,79),(49,73),(34,44),(56,43)]
         coords=' '.join(f'{round(px+dx*a*k)} {round(py+dy*b*k)}' for a,b in points)
-        yield shape('m '+coords.replace(' ',' ',1).replace(f'{px} {py} ',f'{px} {py} l ',1),'FFFFFF',0,r'\bord3\3c&H211409&\3a&H00&\shad3')
+        yield shape('m '+coords.replace(f'{px} {py} ',f'{px} {py} l ',1),'FFFFFF',0,r'\bord3\3c&H211409&\3a&H00&\shad3')
 
 def graph(source,cues,folder,fps='30',instant=False):
     if not cues:return [],source
@@ -111,12 +111,19 @@ def graph(source,cues,folder,fps='30',instant=False):
             source=f'[zoom{i}]'
         first=math.ceil(start*rate-1e-7);last=math.ceil((start+duration)*rate-1e-7)
         # ASS uses centiseconds. Put boundaries halfway between output samples.
+        previous=None
         for n in ([0] if instant else range(first,last)):
             t=c['elapsed'] if instant else max(0,n/rate-start)
             z=1+(zoom-1)*ease(min(t,duration-t)/ramp)
             a,b=('0:00:00.00','0:00:02.00') if instant else (stamp(max(0,(n-.5)/rate)),stamp((n+.5)/rate))
-            for layer,line in enumerate(draw(c,t,z)):
-                events.append(f'Dialogue: {layer},{a},{b},Default,,0,0,0,,{line}\n')
+            lines=tuple(draw(c,t,z))
+            if previous is not None and lines!=previous:
+                for layer,line in enumerate(previous):
+                    events.append(f'Dialogue: {layer},{begin},{a},Default,,0,0,0,,{line}\n')
+            if previous!=lines:begin=a
+            previous=lines
+        for layer,line in enumerate(previous or ()):
+            events.append(f'Dialogue: {layer},{begin},{b},Default,,0,0,0,,{line}\n')
     path=Path(folder).resolve()/'tutorial.ass'
     path.write_text(HEADER+''.join(events),encoding='utf8')
     escaped=path.as_posix().replace(':',r'\:').replace("'",r"'\\\''")

@@ -1,5 +1,13 @@
 # Windows release history
 
+## 0.7.0
+
+Choose Tutorial to animate an arrow over a recording. Click the destination and Shift-click the starting point. Set a click ripple, spotlight, zoom or short label. Align the click to a narration line using a manual offset in seconds. Double-click the timeline bar to revise it. Render preview checks the timing.
+
+Connected agents can propose pointers through arrange_media for approval. Try asking “At four seconds, move a pointer to the centre over 0.6 seconds, flash at five seconds and label it Split clip. Show me the proposal.”
+
+Pointer projects use format 7. Save a separate copy for older versions. See Tutorial pointers in Help.
+
 ## 0.6.1
 
 New B-roll insets get a rounded cyan border automatically below 100% width. In Tracks, choose Auto, On or Off, pick a colour and adjust weight and corner rounding. Apply changes to preview. Reset restores the cyan preset. Existing cutaways open unframed. Remove any separate frame graphic before enabling a built-in border on the same shot.

@@ -120,7 +120,13 @@ def mix(voices,picture=0,layers=(),size="1920:1080",quality=18,folder=None,fps="
     more,video=tutorial.graph(video,cues,folder,fps)
     graph.extend(more)
     codec=['libx264','-preset','veryfast','-crf',str(quality),'-pix_fmt','yuv420p'] if overlays or cues else ['copy']
-    return args+extra+['-filter_complex',';'.join(filters+graph),'-map',video if overlays or cues else f'{picture}:v:0','-map','[mix]','-ac','2','-c:v',*codec]
+    spec=';'.join(filters+graph)
+    options=['-filter_complex',spec]
+    if cues and len(spec)>8000:
+        script=Path(folder)/'mix.ffgraph'
+        script.write_text(spec,encoding='utf8')
+        options=['-filter_complex_script',str(script)]
+    return args+extra+options+['-map',video if overlays or cues else f'{picture}:v:0','-map','[mix]','-ac','2','-c:v',*codec]
 
 
 def load(items,folder):

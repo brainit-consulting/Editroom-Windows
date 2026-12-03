@@ -356,7 +356,11 @@ class Bands:
         i,x,edge=self.drag;self.drag=None
         if abs(e.x-x)<3:self.draw();return
         item=self.layers[i].copy()
-        if edge:item['duration']=max(.04,e.x/self.scale-item['at'])
+        if edge:
+            old=item['duration']
+            item['duration']=max(.1 if item['kind']==tutorial.KIND else .04,e.x/self.scale-item['at'])
+            if item['kind']==tutorial.KIND:
+                for key in ('travel','click_at'):item[key]*=item['duration']/old
         else:item['at']=max(0,item['at']+(e.x-x)/self.scale)
         try:self.layers[i]=make(**item)
         finally:self.draw()
