@@ -1,8 +1,8 @@
 """Timed image and sound layers, shared by the editor, renderer and agent."""
 from pathlib import Path
-import json,math,subprocess as sp,threading,queue
+import re,json,math,subprocess as sp,threading,queue
 import tkinter as tk
-from tkinter import ttk,filedialog as fd,messagebox as mb
+from tkinter import colorchooser,ttk,filedialog as fd,messagebox as mb
 import narration
 
 IMAGES={'.jpg','.jpeg','.png','.webp','.bmp','.tif','.tiff'}
@@ -12,6 +12,8 @@ VISUAL=('B-roll','Overlay')
 SOUNDS=('Music','Effects')
 KINDS=VISUAL+SOUNDS
 FRAMING=('Fill 16:9','Original shape')
+BORDERS=('Auto','On','Off')
+CYAN='#28EDFF'
 
 def footage(path):
     if image(path) or sound(path):raise ValueError('Choose moving video for B-roll.')
@@ -60,8 +62,8 @@ def make(path,kind,at,**opts):
         limits=dict(width=(1,100),x=(0,100),y=(0,100),opacity=(0,1))
     elif kind=='B-roll':
         source,audio=footage(path)
-        item=dict(duration=source-float(opts.get('trim',0)),trim=0.,width=100.,x=50.,y=50.,opacity=1.,gain=0.,framing=FRAMING[0])
-        limits=dict(trim=(0,source),width=(1,100),x=(0,100),y=(0,100),opacity=(0,1),gain=(0,4))
+        item=dict(duration=source-float(opts.get('trim',0)),trim=0.,width=100.,x=50.,y=50.,opacity=1.,gain=0.,framing=FRAMING[0],border='Auto',border_color=CYAN,thickness=2.,radius=9.)
+        limits=dict(trim=(0,source),width=(1,100),x=(0,100),y=(0,100),opacity=(0,1),gain=(0,4),thickness=(.1,15),radius=(0,50))
     else:
         source=narration.duration(path)
         item=dict(duration=source-opts.get('trim',0),trim=0.,gain=.35 if kind=='Music' else 1.,fade_in=0.,fade_out=0.,duck=kind=='Music')
@@ -70,6 +72,8 @@ def make(path,kind,at,**opts):
     item.update(opts)
     for key,bounds in dict(limits,duration=(.001,86400)).items():item[key]=number(item[key],*bounds,key)
     if kind=='B-roll':
+        if item['border'] not in BORDERS:raise ValueError('Choose Auto, On or Off for the border.')
+        if not re.fullmatch(r'#[0-9a-fA-F]{6}',str(item['border_color'])):raise ValueError('Choose a six-digit hex border colour.')
         if item['framing'] not in FRAMING:raise ValueError('Choose a B-roll framing option.')
         if item['trim']+item['duration']>source+.001:raise ValueError(f'Trim plus duration exceeds the {source:.3f} second video. Shorten the duration.')
         if item['gain'] and not audio:raise ValueError('This video has no sound. Set volume to zero.')
@@ -83,6 +87,8 @@ def load(items,folder):
     out=[]
     replacements={}
     for item in items:
+        if item['kind']=='B-roll' and 'border' not in item:
+            item=dict(item,border='Off')  # Preserve the appearance of 0.6.0 projects.
         old=item['path']
         path=replacements.get(old,folder/old)
         if not path.is_file():
@@ -91,6 +97,29 @@ def load(items,folder):
             path=replacements[old]=Path(chosen)
         out.append(make(**dict(item,path=str(path))))
     return out
+
+def border_graph(i,c):
+    # Generate the rounded rectangle once at the actual scaled dimensions.
+    # Framesync repeats the two static masks while the underlying video advances.
+    rgb=[int(c['border_color'][j:j+2],16) for j in (1,3,5)]
+    short='min(W,H)'
+    radius=f"({short}*{c['radius']}/100)"
+    stroke=f"max(1,{short}*{c['thickness']}/100)"
+    dx=f'(abs(X+.5-W/2)-W/2+{radius})'
+    dy=f'(abs(Y+.5-H/2)-H/2+{radius})'
+    distance=f'(hypot(max({dx},0),max({dy},0))+min(max({dx},{dy}),0)-{radius})'
+    # A narrow dark keyline keeps the chosen colour visible over bright footage.
+    edge=f'max(.5,{stroke}*.24)'
+    color=f'between({distance},-{stroke}-{edge},-{edge})'
+    channels=':'.join(f"{key}='{v}*{color}'" for key,v in zip('rgb',rgb))
+    return [
+        f'[scaled{i}]split[clip{i}][sample{i}]',
+        f'[sample{i}]trim=end_frame=1,split[outer{i}][ring{i}]',
+        f"[outer{i}]format=gray,geq=lum='255*clip(.5-{distance},0,1)'[mask{i}]",
+        f"[ring{i}]format=gbrap,geq={channels}:a='255*clip(.5+{distance}+{stroke}+2*{edge},0,1)'[edge{i}]",
+        f'[clip{i}][edge{i}]overlay=format=rgb[lined{i}]',
+        f'[lined{i}][mask{i}]alphamerge[framed{i}]'
+    ]
 
 def composite(source,overlays,size,first,instant=False):
     args=[];filters=[]
@@ -117,7 +146,12 @@ def composite(source,overlays,size,first,instant=False):
                 h=max(2,round(w*height/width))
                 scale=f'scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h}'
         args+=['-i',c['path']]
-        filters.append(f'[{first+i}:{stream}]{prefix}{scale},setsar=1,format=rgba,colorchannelmixer=aa={alpha}[logo{i}]')
+        frame=c.get('border','Off')
+        framed=c['kind']=='B-roll' and (frame=='On' or (frame=='Auto' and c['width']<100))
+        filters.append(f'[{first+i}:{stream}]{prefix}{scale},setsar=1,format=rgba[scaled{i}]')
+        if framed:filters.extend(border_graph(i,c))
+        label='framed' if framed else 'scaled'
+        filters.append(f'[{label}{i}]colorchannelmixer=aa={alpha}[logo{i}]')
         enable='' if instant else f":enable='gte(t,{at})*lt(t,{end})'"
         filters.append(f'{source}[logo{i}]overlay=x=(W-w)*{x}:y=(H-h)*{y}:eof_action=repeat{enable}[paint{i}]')
         source=f'[paint{i}]'
@@ -167,6 +201,25 @@ def dialog(root,rows,layers,selected,refresh,position,initial=None):
             if item['kind'] in SOUNDS:field('kind','Audio track',item['kind'],SOUNDS)
             if item['kind']=='B-roll':
                 field('framing','Framing',item['framing'],FRAMING)
+                bar=ttk.Frame(form);bar.pack(fill='x',pady=4)
+                ttk.Label(bar,text='Border').pack(side='left')
+                mode=values['border']=tk.StringVar(value=item['border'])
+                ttk.Combobox(bar,textvariable=mode,values=BORDERS,width=6,state='readonly').pack(side='left',padx=4)
+                tint=values['border_color']=tk.StringVar(value=item['border_color'])
+                def choose():
+                    picked=colorchooser.askcolor(tint.get(),parent=w,title='B-roll border colour')[1]
+                    if picked:tint.set(picked);swatch.configure(bg=picked)
+                swatch=tk.Button(bar,text='Colour…',bg=tint.get(),command=choose)
+                swatch.pack(side='left',padx=4)
+                for key,title in [('thickness','Weight %'),('radius','Corners %')]:
+                    ttk.Label(bar,text=title).pack(side='left',padx=4)
+                    values[key]=tk.StringVar(value=str(item[key]))
+                    ttk.Entry(bar,textvariable=values[key],width=5).pack(side='left')
+                def reset():
+                    mode.set('Auto');tint.set(CYAN);swatch.configure(bg=CYAN)
+                    values['thickness'].set('2');values['radius'].set('9')
+                ttk.Button(bar,text='Reset',command=reset).pack(side='left',padx=5)
+                ttk.Label(form,text='Auto frames widths below 100%. Weight and corners scale with the shorter side.').pack(anchor='w')
                 ttk.Label(form,text='Volume 0 keeps only the main mix. Reduce width for picture in picture.').pack(anchor='w')
             for key,title in [('at','Timeline start'),('trim','Trim from source start'),('duration','Duration'),('gain','Volume (1 = original)'),('fade_in','Fade in'),('fade_out','Fade out'),('width','Width (% of frame)'),('x','Horizontal (0 left, 100 right)'),('y','Vertical (0 top, 100 bottom)'),('opacity','Opacity (0–1)')]:
                 if key in item:field(key,title,item[key])
@@ -174,7 +227,7 @@ def dialog(root,rows,layers,selected,refresh,position,initial=None):
                 values['duck']=tk.BooleanVar(value=item['duck'])
                 ttk.Checkbutton(form,text='Lower during narration using each voice’s background level',variable=values['duck']).pack(anchor='w')
         def apply():
-            opts={k:v.get() if k in ('kind','duck','motion','framing') else float(v.get()) for k,v in values.items()}
+            opts={k:v.get() if k in ('kind','duck','motion','framing','border','border_color') else float(v.get()) for k,v in values.items()}
             if still:
                 rows[photos[n]]=photo(dict(item,end=item['start']+opts['duration'],motion=opts['motion']))
             else:layers[i]=make(**dict(item,**opts))

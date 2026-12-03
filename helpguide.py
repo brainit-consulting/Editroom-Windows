@@ -167,9 +167,11 @@ PAGES['B-roll cutaways'] = '''Show another video while the main story and its so
 
 3. Fill 16:9 crops around the centre. Original shape keeps the whole shot. Try width 35, horizontal 95 and vertical 5 for an upper-right inset. Opacity 1 is solid. Volume starts at 0 so dialogue continues uninterrupted. Raise it only if you want to mix in the second video's sound. Later cutaways cover earlier ones. Image overlays stay on top.
 
-4. Drag the purple B-roll band to move it, drag its gold right edge to resize or double-click for settings. Scroll the bands to see additional layers. Timing stays fixed when you rearrange main clips. Only the portion inside the movie plays. Use Play sequence for the full mix. Play clip shows just the source. Undo reverses a change.
+4. Border defaults to Auto on new B-roll. Reduce width below 100% for the rounded cyan frame. On always draws a frame. Off removes it. Choose Colour, set Weight % (0.1–15) and Corners % (0–50, zero for square). Both scale with the shorter side. Reset restores cyan, weight 2 and corners 9. Choose Apply changes. Older projects open with borders off. Separate PNG borders remain independent. Turn them off or remove them before enabling a built-in border.
 
-Press F1 in Tracks for these steps. Try asking your connected agent to choose a video and propose a muted three-second B-roll inset at two seconds. Review the placement before applying. Projects containing B-roll require 0.6.0 or newer. Save a separate copy for older editors.'''
+5. Drag the purple B-roll band to move it, drag its gold right edge to resize or double-click for settings. Scroll the bands to see additional layers. Timing stays fixed when you rearrange main clips. Only the portion inside the movie plays. Use Play sequence for the full mix. Play clip shows just the source. Undo reverses a change.
+
+Press F1 in Tracks for these steps. Try asking your connected agent to choose a video and propose a muted three-second B-roll inset at two seconds. Review the placement before applying. Newly saved B-roll projects require 0.6.1 or newer. Save a separate copy for older editors.'''
 NAMES=list(PAGES)
 TIPS={
     'Add B-roll':(NAMES.index('B-roll cutaways'),'Show the selected video over the main picture at the playhead. Its sound starts muted.'),

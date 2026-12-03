@@ -145,7 +145,7 @@ def main(recovery_dir=None):
     def state():
         return deepcopy([rows,voices,layers])
     def document():
-        if layers or any(tracks.image(c["path"]) for c in rows):return dict(format=5 if any(v["kind"]=="B-roll" for v in layers) else 4,clips=rows,narration=voices,layers=layers)
+        if layers or any(tracks.image(c["path"]) for c in rows):return dict(format=6 if any(v["kind"]=="B-roll" for v in layers) else 4,clips=rows,narration=voices,layers=layers)
         advanced=any(v.get('anchor') for v in voices) or any(c.get('transition') for c in rows)
         return dict(format=3 if advanced else 2,clips=rows,narration=voices) if voices or advanced else rows
     events=queue.Queue()
@@ -531,7 +531,7 @@ def main(recovery_dir=None):
                 extra=[]
                 audio=[]
                 if isinstance(data,dict):
-                    if data.get('format') not in (2,3,4,5):raise ValueError('Unsupported project version')
+                    if data.get('format') not in (2,3,4,5,6):raise ValueError('Unsupported project version')
                     extra=data.get('layers',[])
                     audio=data['narration']
                     data=data['clips']

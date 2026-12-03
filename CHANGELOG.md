@@ -1,5 +1,12 @@
 # Windows release history
 
+## 0.6.1
+
+New B-roll insets get a rounded cyan border automatically below 100% width. In Tracks, choose Auto, On or Off, pick a colour and adjust weight and corner rounding. Apply changes to preview. Reset restores the cyan preset. Existing cutaways open unframed. Remove any separate frame graphic before enabling a built-in border on the same shot.
+
+Newly saved B-roll projects use format 6 and require 0.6.1 or newer. Keep a separate copy for older editors.
+
+
 ## 0.6.0
 
 Place moving B-roll above the main sequence while dialogue continues. Select a video in My media and choose Add B-roll at the playhead. In Tracks, trim the source, set duration, mix optional sound or reduce width for picture in picture. Image overlays remain above cutaways. Play sequence previews the mix. Connected agents can propose placements for review.

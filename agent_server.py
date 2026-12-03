@@ -78,6 +78,10 @@ class Placement(BaseModel):
     width:float|None=None
     x:float|None=None
     y:float|None=None
+    border:Literal['Auto','On','Off']|None=None
+    border_color:str|None=Field(None,pattern=r'^#[0-9a-fA-F]{6}$')
+    thickness:float|None=Field(None,ge=.1,le=15)
+    radius:float|None=Field(None,ge=0,le=50)
     framing:Literal["Fill 16:9","Original shape"]|None=None
     opacity:float|None=None
 
@@ -88,7 +92,7 @@ def choose_media()->dict:
 
 @server.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=True,openWorldHint=False))
 def arrange_media(revision:str,items:list[Placement])->dict:
-    """Propose up to 40 placements for one approval and undo. Use choose_media asset IDs. Picture appends a video (trim, duration) or photo (duration, motion Still/Zoom in/Zoom out/Pan left/Pan right). Use edit_timeline for ordering and transitions. Other kinds use at in movie seconds (defaults to zero for new layers). B-roll places video over the main sequence without moving it. Use trim, duration, framing, width/x/y percentages, opacity and gain (default muted). Image overlays stay above it. Overlay takes image, duration, width/x/y percentages and opacity 0–1. Music and Effects take audio, trim, duration, gain, fade_in/out seconds and duck during narration. Supply layer number to adjust an existing layer in place. Inspect again before proposing scripts."""
+    """Propose up to 40 placements for one approval and undo. Use choose_media asset IDs. Picture appends a video (trim, duration) or photo (duration, motion Still/Zoom in/Zoom out/Pan left/Pan right). Use edit_timeline for ordering and transitions. Other kinds use at in movie seconds (defaults to zero for new layers). B-roll places video over the main sequence without moving it. Use trim, duration, framing, width/x/y percentages, opacity and gain (default muted). Auto frames B-roll below 100 percent width in cyan. Set border On or Off, border_color #RRGGBB, thickness and radius as percentages of the shorter side. Image overlays stay above it. Overlay takes image, duration, width/x/y percentages and opacity 0–1. Music and Effects take audio, trim, duration, gain, fade_in/out seconds and duck during narration. Supply layer number to adjust an existing layer in place. Inspect again before proposing scripts."""
     return bridge.request('arrange',revision=revision,items=[x.model_dump(exclude_none=True) for x in items])
 
 if __name__=='__main__':

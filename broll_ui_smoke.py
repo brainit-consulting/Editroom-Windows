@@ -26,7 +26,7 @@ def exercise(root):
     settle()
     dialog=root.grab_current()
     entries=[b for b in children(dialog) if b.winfo_class()=='TEntry']
-    for entry,value in zip(entries,[1,.5,2,0,35,95,5,1]):
+    for entry,value in zip(entries[2:],[1,.5,2,0,35,95,5,1]):
         entry.delete(0,'end')
         entry.insert(0,str(value))
     press(dialog,'Apply changes')
@@ -48,7 +48,7 @@ def exercise(root):
         return json.loads(path.read_text())
     data=save()
     layer=data['layers'][0]
-    assert data['format']==5 and abs(layer['at']-1.5)<.02 and abs(layer['duration']-1.5)<.02,layer
+    assert data['format']==6 and abs(layer['at']-1.5)<.02 and abs(layer['duration']-1.5)<.02,layer
     layer['path']=str(d/'missing.mp4')
     broken=d/'moved.json'
     broken.write_text(json.dumps(data))
@@ -58,7 +58,7 @@ def exercise(root):
     repaired=save()['layers'][0]
     assert Path(repaired['path'])==cut and repaired['width']==35 and repaired['trim']==.5
     root.destroy()
-    print('Library placement, settings, band move and trim, undo, redo, format 5 and relink passed')
+    print('Library placement, settings, band move and trim, undo, redo, format 6 and relink passed')
 
 if __name__=='__main__':
     with tempfile.TemporaryDirectory() as folder,patch.dict(os.environ,EDITROOM_MEDIA_HOME=folder),patch.object(e.t.Tk,'mainloop',exercise):

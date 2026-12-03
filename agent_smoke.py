@@ -39,10 +39,11 @@ async def test():
                 picked=await call('choose_media')
             assert 'path' not in picked['media'][0]
             items=[dict(kind='Overlay',asset=picked['media'][0]['asset']),
-                   dict(kind='B-roll',asset=picked['media'][1]['asset'],at=1,trim=.5,duration=2,width=35)]
+                   dict(kind='B-roll',asset=picked['media'][1]['asset'],at=1,trim=.5,duration=2,width=35,border='On',border_color='#28EDFF',radius=12)]
             changed=await call('arrange_media',revision=picked['revision'],items=items)
             assert 'layers' in changed,changed
             assert changed['layers'][0]['name']=='map.png',changed
+            assert changed['layers'][1]['radius']==12
             assert changed['layers'][1]['kind']=='B-roll' and changed['layers'][1]['gain']==0
             assert 'error' in await call('arrange_media',revision=changed['revision'],items=items)
     process=subprocess.Popen(cmd+['--http'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)

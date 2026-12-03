@@ -1,12 +1,18 @@
 # Editroom for Windows 11 (early preview)
 
-## 0.6.0
+## 0.6.1
+
+New B-roll insets get a rounded cyan border automatically below 100% width. In Tracks, choose Auto, On or Off, pick a colour and adjust weight and corner rounding. Apply changes to preview. Reset restores the cyan preset. Existing cutaways open unframed. Remove any separate frame graphic before enabling a built-in border on the same shot.
+
+Newly saved B-roll projects use format 6 and require 0.6.1 or newer. Keep a separate copy for older editors.
 
 Place moving B-roll above the main sequence while dialogue continues. Select a video in My media and choose Add B-roll at the playhead. In Tracks, trim the source, set duration, mix optional sound or reduce width for picture in picture. Image overlays remain above cutaways. Play sequence previews the mix. Connected agents can propose placements for review.
 
-Save a separate project copy for older editors. Projects with B-roll use format 5. Placement follows movie time when main clips move. The main sequence sets export length. Search Help for B-roll cutaways.
+Save a separate project copy for older editors. Placement follows movie time when main clips move. The main sequence sets export length. Search Help for B-roll cutaways.
 
-![City Drive with an inset B-roll shot](examples/screenshots/b-roll.png)
+![Built-in cyan inset border](examples/screenshots/border.png)
+
+[Try the 0.6.0 City Drive replay project](examples/city-060). It uses a separate transparent frame for compatibility.
 
 An independent Windows implementation inspired by [Robbie Tilton's Editroom](https://github.com/robbietilton/Editroom), reviewed at b119f9d. The original MIT notice is preserved in LICENSE. This project is unaffiliated with the original developers.
 
@@ -24,7 +30,7 @@ Editroom is a work in progress. [Tell us what you tried](https://github.com/brai
 
 ## Install on Windows 11 x64
 
-[Download Editroom Setup 0.6.0](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.6.0/Editroom-Setup-0.6.0.exe). This independent preview is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.6.0.exe.sha256) before running it.
+[Download Editroom Setup 0.6.1](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.6.1/Editroom-Setup-0.6.1.exe). This independent preview is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.6.1.exe.sha256) before running it.
 
 Install FFmpeg with ffmpeg, ffprobe and ffplay on PATH first. Setup checks for all three. Python is included. Run Setup, then open Editroom from Start or the optional desktop shortcut. Remove it through Settings > Apps > Installed apps.
 

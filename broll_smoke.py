@@ -45,7 +45,25 @@ def check():
         color(pixels(2.25),0)
         color(pixels(2.75),1)
         color(pixels(3.15),0)
-        for bad in [dict(layer,trim=3),dict(layer,path=logo),dict(layer,opacity=2)]:
+        # Inspect a cyan automatic inset and its transparent rounded corner.
+        out=d/'cyan.mp4'
+        framed=dict(layer,width=60,x=0,y=0,thickness=6,radius=20)
+        render(framed)
+        frame=pixels(1.2)
+        r,g,b=rgb(frame,96,4)
+        assert g>140 and b>140 and r<110,(r,g,b)
+        assert rgb(frame,1,1)[2]>180
+        assert rgb(pixels(1.8),90,55)[1]>180
+        out=d/'custom.mp4'
+        render(dict(framed,border_color='#FFFF00',radius=0))
+        r,g,b=rgb(pixels(1.2),95,4)
+        assert r>150 and g>150 and b<110,(r,g,b)
+        legacy={k:v for k,v in framed.items() if k not in ('border','border_color','thickness','radius')}
+        assert tracks.load([legacy],d)[0]['border']=='Off'
+        out=d/'off.mp4'
+        render(dict(framed,border='Off'))
+        assert rgb(pixels(1.2),95,4)[0]>180
+        for bad in [dict(layer,border_color='invalid'),dict(layer,radius=51),dict(layer,trim=3),dict(layer,path=logo),dict(layer,opacity=2)]:
             try:tracks.make(**bad)
             except ValueError:continue
             raise AssertionError(bad)
