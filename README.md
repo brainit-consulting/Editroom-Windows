@@ -1,10 +1,25 @@
 # Editroom for Windows 11 (early preview)
 
+## 0.12.0
+
+[Watch Lesson 11](https://youtu.be/sLFrCT6PnFI) · [Free Skool exercise](https://www.skool.com/codedungeon-1002/classroom/ca80e4b3?md=9e3e0151a8e94c35aa8191fce556feb8)
+
+In My media → Record, turn on **Also save Editable.json** before recording. Stop normally. Open the project shown in the recorder to edit the clean screen, camera and audio separately. Recording.mp4 remains ready to share.
+
+* In Tracks, select Camera.mkv under B-roll to move, resize, hide, remove or frame it. Set opacity to zero to hide it.
+* System.wav and Microphone.wav appear as independent Effects layers. Adjust volume and timing. Silent inputs with no samples are omitted.
+* Keep the take folder intact. Each pause creates a new segment. Check layer timing after trimming. The editable mix and border can differ from the combined movie.
+* Separate capture uses extra processing and storage and retains the full camera image. Recovery restores completed combined segments only. Test a short take on your hardware first.
+
+Unsigned Windows 11 preview. Physical webcam latency and long-session drift still need device testing.
+
+[Download the Last Turn practice ZIP](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.12.0/Last-Turn.zip)
+
 ## 0.11.0
 
 [Watch Lesson 10](https://youtu.be/DFYvbKBJF8I) · [Free Skool exercise](https://www.skool.com/codedungeon-1002/classroom/ca80e4b3?md=87938a7ce4ad418a8ebadec0690d7643)
 
-Record gameplay with a cyan-framed webcam inset. In **My media → Record…**, choose **Find cameras**, select a device and corner, then **Preview**. The inset is permanent. Leave the camera off for clean footage. For commentary try **System % 25** and **Mic % 100** with both sources enabled. Listen to a short take first. Original WAVs remain in each numbered segment even when mixed at zero. Disable unwanted sources before recording.
+Record gameplay with a cyan-framed webcam inset. In **My media → Record…**, choose **Find cameras**, select a device and corner, then **Preview**. The inset is permanent in the combined MP4. Leave the camera off for clean footage. For commentary try **System % 25** and **Mic % 100** with both sources enabled. Listen to a short take first. Original WAVs remain in each numbered segment even when mixed at zero. Disable unwanted sources before recording.
 
 [Release notes and limitations](docs/release-011.md) · [Video lessons](https://www.youtube.com/playlist?list=PLfGJv3BB7IOE)
 
@@ -95,7 +110,7 @@ Editroom is a work in progress. [Tell us what you tried](https://github.com/brai
 
 ## Install on Windows 11 x64
 
-[Download Editroom Setup 0.11.0](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.11.0/Editroom-Setup-0.11.0.exe). This independent preview is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.11.0.exe.sha256) before running it.
+[Download Editroom Setup 0.12.0](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.12.0/Editroom-Setup-0.12.0.exe). This independent preview is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.12.0.exe.sha256) before running it.
 
 Recording requires the gfxcapture filter. Install FFmpeg with ffmpeg, ffprobe and ffplay on PATH first. Setup checks for all three. Python is included. Run Setup, then open Editroom from Start or the optional desktop shortcut. Remove it through Settings > Apps > Installed apps.
 
