@@ -30,6 +30,10 @@ Drag footage onto the timeline at the green insertion marker, double-click to ap
 
 ## Try the city drive
 
+[Watch the 90-second walkthrough](https://youtu.be/KpTLTrivFHI) · [Editroom tutorials and development playlist](https://www.youtube.com/playlist?list=PLfGJv3BB7IOE)
+
+Follow the narrated Windows 0.4.0 demo with English captions, then make your own cut using the same footage.
+
 [Download the practice recording](https://raw.githubusercontent.com/brainit-consulting/Editroom-Windows/main/examples/City-drive.mp4) and save it locally. This silent 30-second, 720p sample comes from Emile du Toit’s own Unity game. It is provided for learning and practising edits in Editroom. The software license does not cover the footage.
 
 1. Drop the downloaded MP4 into My media and drag its thumbnail onto an empty timeline.
