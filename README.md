@@ -78,3 +78,7 @@ On Windows, the final MP4 appears only after encoding succeeds. If another file 
 ## Reconnect moved media
 
 Open a project or recovery snapshot. If a video is missing, select its new location once for all cuts using that path. Cancel leaves the current sequence open. Editroom checks that each cut fits and detects audio again. Verify that you selected the right footage, then use Save as to retain the repaired links. Relative paths are resolved from the project folder. The desktop test covers cancellation, shared source replacement and saving without changing the original project.
+
+## Portable ZIP
+
+The build also creates Editroom-Windows.zip and a SHA-256 checksum. It extracts the ZIP into archive-check and runs the packaged media check a second time before writing the checksum. Use Extract All and launch Editroom.exe from the extracted Editroom folder. Keep _internal beside it. FFmpeg is a separate prerequisite. This check uses the build machine and does not establish compatibility on a clean Windows installation.
