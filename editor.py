@@ -42,6 +42,49 @@ def main():
         f.pack(fill='x',padx=14,pady=9)
         return f
     top=bar()
+    monitor=t.Label(root,bg='#101820',fg='white',text='Select a clip to inspect its frames')
+    monitor.pack()
+    frames=queue.Queue()
+    pending=[None]
+    busy=[False]
+    generation=[0]
+    def request_frame():
+        generation[0]+=1
+        pending[0]=None
+        if not rows or not box.curselection():
+            monitor.configure(image='',text='Select a clip to inspect its frames')
+            return
+        c=rows[box.curselection()[0]]
+        try:
+            position=float(values[3].get())
+        except ValueError:
+            return
+        if c['start']<=position<c['end']:
+            pending[0]=(generation[0],c['path'],position)
+    def decode(token,path,position):
+        try:
+            data=run(['ffmpeg','-v','error','-ss',str(position),'-i',path,'-map','0:v:0','-frames:v','1',
+                      '-vf','scale=384:216:force_original_aspect_ratio=decrease,pad=384:216:(ow-iw)/2:(oh-ih)/2',
+                      '-threads','1','-f','image2pipe','-c:v','png','pipe:1'])
+        except (OSError,sp.CalledProcessError):
+            data=None
+        frames.put((token,data))
+    def pump():
+        root.after(35,pump)
+        if not frames.empty():
+            token,data=frames.get()
+            busy[0]=False
+            if token==generation[0]:
+                if data:
+                    monitor.frame=t.PhotoImage(data=data,format='png')
+                    monitor.configure(image=monitor.frame,text='')
+                else:
+                    monitor.configure(image='',text='No frame here. Try a slightly earlier position.')
+        if pending[0] and not busy[0]:
+            busy[0]=True
+            threading.Thread(target=decode,args=pending[0],daemon=True).start()
+            pending[0]=None
+    pump()
     box=t.Listbox(root,bg='#263342',fg='white',selectbackground='#126f78',exportselection=False)
     box.pack(fill='both',expand=True,padx=16)
     timeline=t.Canvas(root,height=70,bg='#101820',highlightthickness=0)
@@ -67,13 +110,17 @@ def main():
                 box.selection_clear(0,'end')
                 box.selection_set(i)
                 box.see(i)
-                select()
+                if getattr(timeline,'last_clip',None)!=i or getattr(e,'num',None)==1:
+                    select()
+                timeline.last_clip=i
                 values[3].set(c['start']+offset)
-                timeline.create_line(e.x,0,e.x,70,fill='#ffcb60',width=2)
+                timeline.delete('cursor')
+                timeline.create_line(e.x,0,e.x,70,fill='#ffcb60',width=2,tags='cursor')
                 return
             offset-=length
     timeline.bind('<Configure>',draw)
     timeline.bind('<Button-1>',seek)
+    timeline.bind('<B1-Motion>',seek)
     def play():
         c=rows[index()]
         start=float(values[3].get())
@@ -98,6 +145,7 @@ def main():
         v=t.StringVar()
         values.append(v)
         t.Entry(fields,textvariable=v,width=10).pack(side='left',padx=4)
+    values[3].trace_add('write',lambda *_:request_frame())
     bottom=bar()
     t.Label(root,textvariable=status,bg='#192028',fg='#86dfda',wraplength=850).pack(pady=8)
     def index():
@@ -117,6 +165,7 @@ def main():
             previous[:]=[c.copy() for c in rows]
         draw()
         box.delete(0,'end')
+        request_frame()
         for j,c in enumerate(rows):
             box.insert('end',f"  {j+1:02}     {Path(c['path']).name}       {c['start']:.3f} - {c['end']:.3f} s      volume {c['volume']}")
         if rows:

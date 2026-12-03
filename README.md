@@ -23,3 +23,7 @@ Run python smoke.py for synthetic audio and mute checks. Run python ui_smoke.py 
 Ctrl+Y redoes an undone sequence change. Opening a project starts a fresh history. Opening or closing with unsaved sequence changes offers Save, Discard (No), or Cancel. Apply field edits first. Saves write a temporary file beside the destination before replacing it. Export settings remain session-only.
 
 The automated desktop check also exercises redo, saving, cancelling an open, discarding edits and reopening the saved split sequence.
+
+## Inspect a cut
+
+Click or drag across the timeline to inspect the source frame at the split point inside the editor. Typing a valid source second also updates the monitor. Frame decoding runs in the background and skips superseded requests during dragging. The desktop test checks that a decoded frame reaches the Tk monitor. Continuous playback still opens separately.

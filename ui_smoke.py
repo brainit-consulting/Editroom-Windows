@@ -13,6 +13,14 @@ with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as d:
         canvas=next(w for w in widgets if isinstance(w,e.t.Canvas))
         buttons['Import video'].invoke()
         canvas.event_generate('<Button-1>',x=canvas.winfo_width()//4,y=25)
+        import time
+        monitor=next(w for w in widgets if isinstance(w,e.t.Label))
+        deadline=time.monotonic()+6
+        while not monitor.cget('image') and time.monotonic()<deadline:
+            root.update()
+            time.sleep(.01)
+        assert monitor.frame.width()==384 and monitor.frame.height()==216
+        canvas.event_generate('<B1-Motion>',x=canvas.winfo_width()//4,y=25)
         buttons['Split'].invoke()
         assert box.size()==2 and '0.500' in box.get(0)
         buttons['Undo'].invoke()
