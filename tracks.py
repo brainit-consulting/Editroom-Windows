@@ -261,6 +261,7 @@ class Bands:
         self.refresh,self.selected,self.edit,self.status=refresh,selected,edit,status
         self.canvas=w=tk.Canvas(root,height=36,bg='#101820',highlightthickness=0,cursor='hand2')
         self.drag=None
+        self.zoom,self.origin=1,0.
         self.point=lambda:0
         self.snap=tk.BooleanVar(w,True)
         self.active=None
@@ -302,7 +303,8 @@ class Bands:
             w.configure(height=32)
             w.create_text(8,16,anchor='w',fill='white',text='Add a photo or video to set the movie length. Use Tracks to edit layers.')
             return
-        self.scale=max(1,w.winfo_width())/total
+        pixels=max(1,w.winfo_width())*self.zoom
+        self.scale=pixels/total
         y=0
         for kind,color in zip(KINDS,('#55469b','#775635','#174e57','#384880','#805825')):
             for i,c in enumerate(self.layers):
@@ -311,13 +313,13 @@ class Bands:
                 x=c['at']*self.scale
                 end=min(total,c['at']+c['duration'])*self.scale
                 label=kind+'   '+(c.get('label') or Path(c['path']).name)
-                if x>=w.winfo_width():
+                if x>=pixels:
                     w.create_text(6,y+16,anchor='w',text=label+' · outside movie',fill='#ffc759',tags=tag)
                 else:
                     w.create_rectangle(x,y+1,end,y+32,fill=color,outline='#40ffff' if c is self.active else '#a0c3d9',width=2,tags=tag)
                     width=int(end-x)
                     if width>104 and kind in SOUNDS:
-                        key=(c['path'],c['trim'],min(c['duration'],total-c['at']),width-92)
+                        key=(c['path'],c['trim'],min(c['duration'],total-c['at']),min(8192,width-92))
                         if self.images.get(key):w.create_image(x+82,y+16,anchor='w',image=self.images[key],tags=tag)
                         elif key not in self.images and not self.pending:
                             self.pending.add(key);threading.Thread(target=self.wave,args=(key,),daemon=True).start()
@@ -334,7 +336,8 @@ class Bands:
                     w.create_line(end-2,y+4,end-2,y+28,width=3,fill='#ffd572',tags=tag)
                 y+=34
         self.marker()
-        w.configure(height=min(104,y),scrollregion=(0,0,w.winfo_width(),y),yscrollincrement=34)
+        w.configure(height=min(104,y),scrollregion=(0,0,pixels,y),yscrollincrement=34)
+        w.xview_moveto(self.origin)
         w.bind('<MouseWheel>',lambda e:w.yview_scroll(-1 if e.delta>0 else 1,'units'))
 
     def hit(self):
@@ -407,7 +410,7 @@ class Bands:
         a=c['at']*self.scale
         b=min(length(self.rows),c['at']+c['duration'])*self.scale
         margin=min(7,max(0,(b-a)/4))
-        side='left' if abs(a-e.x)<=margin else 'right' if abs(b-e.x)<=margin else 'move'
+        side='left' if abs(a-self.canvas.canvasx(e.x))<=margin else 'right' if abs(b-self.canvas.canvasx(e.x))<=margin else 'move'
         self.drag=(side,e.x)
         self.status.set('Drag either edge to trim · Right-click for split and more · Arrow keys nudge · Esc cancels')
 

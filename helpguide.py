@@ -197,7 +197,9 @@ PAGES['B-roll cutaways'] = '''Show another video while the main story and its so
 
 5. Drag the purple B-roll band to move it, drag its gold right edge to resize or double-click for settings. Scroll the bands to see additional layers. Timing stays fixed when you rearrange main clips. Only the portion inside the movie plays. Use Play sequence for the full mix. Play clip shows just the source. Undo reverses a change.
 
-6. Practice a precise cut. Scrub halfway through a band. Follow the gold line down, right-click the band and choose Split at playhead. Move the second piece or double-click it to change its settings independently. Ctrl+Z restores the previous edit. Music and Effects keep their outer fades. Split outside a fade. Animated tutorial pointers stay whole.
+6. Click the seconds ruler near your edit. Use + to zoom around the playhead up to 16×. Pan with the horizontal scrollbar beside Fit. The picture, voice and layer lanes share the same scale. Use − to step back or Fit to see the whole movie.
+
+Practice a precise cut. Scrub halfway through a band. Follow the gold line down, right-click the band and choose Split at playhead. Move the second piece or double-click it to change its settings independently. Ctrl+Z restores the previous edit. Music and Effects keep their outer fades. Split outside a fade. Animated tutorial pointers stay whole.
 
 7. Drag the cyan left edge to skip source material while keeping the end fixed. The gold right edge changes the end. Snap layers aligns nearby edges to cuts, other bands or the playhead. Hold Ctrl while dragging for free placement or press Esc to cancel. Click a band and tap Left or Right for 0.04 seconds, or hold Shift for half a second. Manual pointer timing releases its spoken word link. Right-click to duplicate after a layer or remove it. Extend the movie if a copy runs past the end.
 

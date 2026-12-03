@@ -1,5 +1,16 @@
 # Editroom for Windows 11 (early preview)
 
+## 0.13.0
+
+Zoom into a cut with **+**, pan with the scrollbar and choose **Fit** to see the whole movie. Click the seconds ruler to position the gold playhead.
+
+* Right-click a B-roll, image, music or effects band to split it at the playhead. Duplicate a layer or remove it from the same menu.
+* Drag the cyan edge to trim the beginning or the gold edge to trim the end. Hold Ctrl to bypass snapping. Escape cancels a drag.
+* Click a band and use the arrow keys for 40 ms adjustments. Shift increases the step to half a second.
+* Narration stays in Narration Studio. Tutorial pointers stay whole and manual timing releases their word link. Split audio outside its fades.
+
+This is an unsigned Windows preview. Save a project copy before editing. Feedback, issues and pull requests are welcome.
+
 ## 0.12.0
 
 [Watch Lesson 11](https://youtu.be/sLFrCT6PnFI) · [Free Skool exercise](https://www.skool.com/codedungeon-1002/classroom/ca80e4b3?md=9e3e0151a8e94c35aa8191fce556feb8)
@@ -110,7 +121,7 @@ Editroom is a work in progress. [Tell us what you tried](https://github.com/brai
 
 ## Install on Windows 11 x64
 
-[Download Editroom Setup 0.12.0](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.12.0/Editroom-Setup-0.12.0.exe). This independent preview is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.12.0.exe.sha256) before running it.
+[Download Editroom Setup 0.13.0](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.13.0/Editroom-Setup-0.13.0.exe). This independent preview is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.13.0.exe.sha256) before running it.
 
 Recording requires the gfxcapture filter. Install FFmpeg with ffmpeg, ffprobe and ffplay on PATH first. Setup checks for all three. Python is included. Run Setup, then open Editroom from Start or the optional desktop shortcut. Remove it through Settings > Apps > Installed apps.
 
