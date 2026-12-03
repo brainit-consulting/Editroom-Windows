@@ -1,6 +1,6 @@
 """Timed image and sound layers, shared by the editor, renderer and agent."""
 from pathlib import Path
-import math,subprocess as sp,threading,queue
+import json,math,subprocess as sp,threading,queue
 import tkinter as tk
 from tkinter import ttk,filedialog as fd,messagebox as mb
 import narration
@@ -8,7 +8,24 @@ import narration
 IMAGES={'.jpg','.jpeg','.png','.webp','.bmp','.tif','.tiff'}
 AUDIO={'.wav','.mp3','.m4a','.aac','.flac','.ogg','.opus','.wma','.aif','.aiff'}
 MOTION=('Still','Zoom in','Zoom out','Pan left','Pan right')
-KINDS=('Overlay','Music','Effects')
+VISUAL=('B-roll','Overlay')
+SOUNDS=('Music','Effects')
+KINDS=VISUAL+SOUNDS
+FRAMING=('Fill 16:9','Original shape')
+
+def footage(path):
+    if image(path) or sound(path):raise ValueError('Choose moving video for B-roll.')
+    data=json.loads(narration.execute(['ffprobe','-v','error','-show_streams','-show_format','-of','json',path]))
+    video=next((s for s in data['streams'] if s['codec_type']=='video' and not s.get('disposition',{}).get('attached_pic')),None)
+    if video is None:raise ValueError('B-roll needs a video stream.')
+    duration=float(video.get('duration') or data['format'].get('duration',0))
+    if not math.isfinite(duration) or duration<=0:raise ValueError('Cannot read video duration.')
+    return duration,any(s['codec_type']=='audio' for s in data['streams'])
+
+def visuals(layers):
+    # Titles stay above moving cutaways. Preserve insertion order within each type.
+    return [c for kind in VISUAL for c in layers if c['kind']==kind]
+
 PROMPT='Create a two-minute promotional video using these photographs and video clips. Add gentle transitions, write and generate a voiceover, synchronize it with the visuals, and add background music.'
 
 def image(path):return Path(path).suffix.lower() in IMAGES
@@ -35,12 +52,16 @@ def motion(c,size,fps,frames,fraction=None):
 
 def make(path,kind,at,**opts):
     path=str(Path(path).resolve())
-    if kind not in KINDS:raise ValueError('Choose Overlay, Music or Effects.')
+    if kind not in KINDS:raise ValueError('Choose B-roll, Overlay, Music or Effects.')
     if kind=='Overlay':
         if not image(path):raise ValueError('Choose a still image for an overlay.')
         narration.execute(['ffmpeg','-v','error','-i',path,'-frames:v','1','-f','null','-'])
         item=dict(duration=5.,width=30.,x=95.,y=5.,opacity=1.)
         limits=dict(width=(1,100),x=(0,100),y=(0,100),opacity=(0,1))
+    elif kind=='B-roll':
+        source,audio=footage(path)
+        item=dict(duration=source-float(opts.get('trim',0)),trim=0.,width=100.,x=50.,y=50.,opacity=1.,gain=0.,framing=FRAMING[0])
+        limits=dict(trim=(0,source),width=(1,100),x=(0,100),y=(0,100),opacity=(0,1),gain=(0,4))
     else:
         source=narration.duration(path)
         item=dict(duration=source-opts.get('trim',0),trim=0.,gain=.35 if kind=='Music' else 1.,fade_in=0.,fade_out=0.,duck=kind=='Music')
@@ -48,7 +69,11 @@ def make(path,kind,at,**opts):
     if set(opts)-set(item):raise ValueError('Unsupported layer settings')
     item.update(opts)
     for key,bounds in dict(limits,duration=(.001,86400)).items():item[key]=number(item[key],*bounds,key)
-    if kind!='Overlay':
+    if kind=='B-roll':
+        if item['framing'] not in FRAMING:raise ValueError('Choose a B-roll framing option.')
+        if item['trim']+item['duration']>source+.001:raise ValueError(f'Trim plus duration exceeds the {source:.3f} second video. Shorten the duration.')
+        if item['gain'] and not audio:raise ValueError('This video has no sound. Set volume to zero.')
+    if kind in SOUNDS:
         if not isinstance(item['duck'],bool):raise ValueError('Choose whether to lower sound during narration.')
         if item['trim']+item['duration']>source+.001:raise ValueError('Trim and duration exceed the source recording.')
         if item['fade_in']+item['fade_out']>item['duration']+.001:raise ValueError('Fades exceed the selected duration.')
@@ -77,8 +102,22 @@ def composite(source,overlays,size,first,instant=False):
         alpha=number(c['opacity'],0,1,'Opacity')
         at=number(c['at'],0,86400,'Start')
         end=at+number(c['duration'],.001,86400,'Duration')
+        stream='v';prefix=''
+        scale=f'scale={w}:{height}:force_original_aspect_ratio=decrease'
+        if c['kind']=='B-roll':
+            stream='V:0'
+            seek=c['trim']+c.get('elapsed',0)
+            # Leave a short lead-in so scrubbing near EOF still has a frame.
+            lead=min(seek,.25) if instant else 0
+            args+=['-ss',str(seek-lead),'-t',str(c['duration']+lead)]
+            shift=0 if instant else at
+            if instant:prefix=f'tpad=stop_mode=clone:stop_duration=0.25,trim=start={lead},'
+            prefix+=f'settb=AVTB,setpts=PTS-STARTPTS+{shift}/TB,'
+            if c['framing']==FRAMING[0]:
+                h=max(2,round(w*height/width))
+                scale=f'scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h}'
         args+=['-i',c['path']]
-        filters.append(f'[{first+i}:v]scale={w}:{height}:force_original_aspect_ratio=decrease,format=rgba,colorchannelmixer=aa={alpha}[logo{i}]')
+        filters.append(f'[{first+i}:{stream}]{prefix}{scale},setsar=1,format=rgba,colorchannelmixer=aa={alpha}[logo{i}]')
         enable='' if instant else f":enable='gte(t,{at})*lt(t,{end})'"
         filters.append(f'{source}[logo{i}]overlay=x=(W-w)*{x}:y=(H-h)*{y}:eof_action=repeat{enable}[paint{i}]')
         source=f'[paint{i}]'
@@ -91,8 +130,8 @@ def dialog(root,rows,layers,selected,refresh,position,initial=None):
     w=tk.Toplevel(root);w.title('Tracks and photos');w.transient(root);w.grab_set()
     pane=ttk.Frame(w,padding=14);pane.pack(fill='both',expand=True)
     ttk.Label(pane,text='Tracks and photos',font=('Segoe UI',16,'bold')).pack(anchor='w')
-    ttk.Label(pane,text='Times are in seconds. Only the part inside the movie is exported. Later overlays appear on top.').pack(anchor='w')
-    box=tk.Listbox(pane,width=74,height=6,exportselection=False);box.pack(fill='x',pady=8)
+    ttk.Label(pane,text='Times are in seconds. Only the part inside the movie is exported. Image overlays stay above B-roll.').pack(anchor='w')
+    box=tk.Listbox(pane,width=74,height=4,exportselection=False);box.pack(fill='x',pady=8)
     form=ttk.Frame(pane);form.pack(fill='x')
     actions=ttk.Frame(pane);actions.pack(fill='x',pady=8)
     def reload(index=0):
@@ -125,14 +164,17 @@ def dialog(root,rows,layers,selected,refresh,position,initial=None):
             field('duration','Display duration',item['end']-item['start'])
             field('motion','Camera movement',item.get('motion','Still'),MOTION)
         else:
-            if item['kind']!='Overlay':field('kind','Audio track',item['kind'],KINDS[1:])
+            if item['kind'] in SOUNDS:field('kind','Audio track',item['kind'],SOUNDS)
+            if item['kind']=='B-roll':
+                field('framing','Framing',item['framing'],FRAMING)
+                ttk.Label(form,text='Volume 0 keeps only the main mix. Reduce width for picture in picture.').pack(anchor='w')
             for key,title in [('at','Timeline start'),('trim','Trim from source start'),('duration','Duration'),('gain','Volume (1 = original)'),('fade_in','Fade in'),('fade_out','Fade out'),('width','Width (% of frame)'),('x','Horizontal (0 left, 100 right)'),('y','Vertical (0 top, 100 bottom)'),('opacity','Opacity (0–1)')]:
                 if key in item:field(key,title,item[key])
             if 'duck' in item:
                 values['duck']=tk.BooleanVar(value=item['duck'])
                 ttk.Checkbutton(form,text='Lower during narration using each voice’s background level',variable=values['duck']).pack(anchor='w')
         def apply():
-            opts={k:v.get() if k in ('kind','duck','motion') else float(v.get()) for k,v in values.items()}
+            opts={k:v.get() if k in ('kind','duck','motion','framing') else float(v.get()) for k,v in values.items()}
             if still:
                 rows[photos[n]]=photo(dict(item,end=item['start']+opts['duration'],motion=opts['motion']))
             else:layers[i]=make(**dict(item,**opts))
@@ -143,7 +185,7 @@ def dialog(root,rows,layers,selected,refresh,position,initial=None):
         ttk.Button(row,text='Apply changes',command=apply).pack(side='left')
         if not still:ttk.Button(row,text='Remove layer',command=remove).pack(side='left')
     box.bind('<<ListboxSelect>>',select)
-    for kind in KINDS:ttk.Button(actions,text='Add '+kind.lower(),command=lambda k=kind:add(k)).pack(side='left',padx=2)
+    for kind in KINDS:ttk.Button(actions,text='Add '+(kind if kind=='B-roll' else kind.lower()),command=lambda k=kind:add(k)).pack(side='left',padx=2)
     ttk.Button(actions,text='Done',command=w.destroy).pack(side='right')
     reload()
     if initial is not None:reload(len(photos)+initial)
@@ -193,7 +235,7 @@ class Bands:
             return
         self.scale=max(1,w.winfo_width())/total
         y=0
-        for kind,color in zip(KINDS,('#775635','#174e57','#384880')):
+        for kind,color in zip(KINDS,('#55469b','#775635','#174e57','#384880')):
             for i,c in enumerate(self.layers):
                 if c['kind']!=kind:continue
                 tag='layer'+str(i)
@@ -205,12 +247,20 @@ class Bands:
                 else:
                     w.create_rectangle(x,y+1,end,y+32,fill=color,outline='#a0c3d9',tags=tag)
                     width=int(end-x)
-                    if width>104 and kind!='Overlay':
+                    if width>104 and kind in SOUNDS:
                         key=(c['path'],c['trim'],min(c['duration'],total-c['at']),width-92)
                         if self.images.get(key):w.create_image(x+82,y+16,anchor='w',image=self.images[key],tags=tag)
                         elif key not in self.images and not self.pending:
                             self.pending.add(key);threading.Thread(target=self.wave,args=(key,),daemon=True).start()
-                    if width>66:w.create_text(x+5,y+16,anchor='w',text=kind,fill='white',tags=tag)
+                    if width>66:
+                        caption=kind
+                        if kind in VISUAL and width>170:
+                            from tkinter import font
+                            face=font.nametofont('TkDefaultFont')
+                            caption=label
+                            while len(caption)>len(kind) and face.measure(caption+'…')>width-18:caption=caption[:-1]
+                            if caption!=label:caption+='…'
+                        w.create_text(x+5,y+16,anchor='w',text=caption,fill='white',tags=tag)
                     w.create_line(end-2,y+4,end-2,y+28,width=3,fill='#ffd572',tags=tag)
                 y+=34
         w.configure(height=min(104,y),scrollregion=(0,0,w.winfo_width(),y),yscrollincrement=34)

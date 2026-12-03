@@ -1,5 +1,12 @@
 # Windows release history
 
+## 0.6.0
+
+Place moving B-roll above the main sequence while dialogue continues. Select a video in My media and choose Add B-roll at the playhead. In Tracks, trim the source, set duration, mix optional sound or reduce width for picture in picture. Image overlays remain above cutaways. Play sequence previews the mix. Connected agents can propose placements for review.
+
+Save a separate project copy for older editors. Projects with B-roll use format 5. Placement follows movie time when main clips move. The main sequence sets export length. Search Help for B-roll cutaways.
+
+
 ## 0.5.0
 
 Import stills and audio alongside footage. Use Tracks for photo motion, timed image overlays, music and effects. Pictures set export length. Search Help for Agent movie example to copy a promotional video prompt. Connected assistants can request files through your picker and propose arrangements. Review edits and generate narration locally. Help offers optional GitHub release checks and a link to upgrade manually.

@@ -15,6 +15,8 @@ $check = Start-Process "$Output\Editroom\Editroom.exe" -ArgumentList "--check" -
 if ($check.ExitCode) { throw "Packaged Tk and media check failed" }
 $media = Start-Process "$Output\Editroom\Editroom.exe" -ArgumentList "--check-media" -WindowStyle Hidden -Wait -PassThru
 if ($media.ExitCode) { throw "Packaged media shelf check failed" }
+$cutaway = Start-Process "$Output\Editroom\Editroom.exe" -ArgumentList "--check-broll" -WindowStyle Hidden -Wait -PassThru
+if ($cutaway.ExitCode) { throw "Packaged B-roll check failed" }
 $guide = Start-Process "$Output\Editroom\Editroom.exe" -ArgumentList "--check-help" -WindowStyle Hidden -Wait -PassThru
 if ($guide.ExitCode) { throw "Packaged offline guide check failed" }
 $speech = Start-Process "$Output\Editroom\Editroom.exe" -ArgumentList "--check-narration" -WindowStyle Hidden -Wait -PassThru

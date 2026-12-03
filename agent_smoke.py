@@ -35,13 +35,15 @@ async def test():
             draft=await call('propose_narration',revision=changed['revision'],text='Welcome aboard.',at=1.25)
             assert 'Draft opened' in draft['status']
             await asyncio.sleep(.6)
-            with patch.object(a.fd,'askopenfilenames',return_value=[str(e.helpguide.MEDIA/'map.png')]):
+            with patch.object(a.fd,'askopenfilenames',return_value=[str(e.helpguide.MEDIA/'map.png'),str(e.helpguide.MEDIA/'Morning.mp4')]):
                 picked=await call('choose_media')
             assert 'path' not in picked['media'][0]
-            items=[dict(kind='Overlay',asset=picked['media'][0]['asset'])]
+            items=[dict(kind='Overlay',asset=picked['media'][0]['asset']),
+                   dict(kind='B-roll',asset=picked['media'][1]['asset'],at=1,trim=.5,duration=2,width=35)]
             changed=await call('arrange_media',revision=picked['revision'],items=items)
             assert 'layers' in changed,changed
             assert changed['layers'][0]['name']=='map.png',changed
+            assert changed['layers'][1]['kind']=='B-roll' and changed['layers'][1]['gain']==0
             assert 'error' in await call('arrange_media',revision=changed['revision'],items=items)
     process=subprocess.Popen(cmd+['--http'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     try:

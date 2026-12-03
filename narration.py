@@ -99,7 +99,8 @@ def mix(voices,picture=0,layers=(),size="1920:1080",quality=18):
         labels.append(f'[v{i}]')
     duck=factors[0]
     for factor in factors[1:]:duck=f'min({duck},{factor})'
-    sounds=[c for c in layers if c['kind']!='Overlay']
+    sounds=[c for c in layers if c['kind'] in tracks.SOUNDS]
+    sounds.extend(dict(c,fade_in=0,fade_out=0,duck=True) for c in layers if c['kind']=='B-roll' and c['gain'])
     for j,c in enumerate(sounds):
         args+=['-i',c['path']]
         idx=picture+len(voices)+1+j
@@ -112,7 +113,7 @@ def mix(voices,picture=0,layers=(),size="1920:1080",quality=18):
         labels.append(f'[sound{j}]')
     filters.append(f"[0:a]volume='{duck}':eval=frame[bed]")
     filters.append(''.join(labels)+f'amix=inputs={len(labels)}:duration=first:normalize=0,alimiter=limit=0.95:level=0:latency=1[mix]')
-    overlays=[c for c in layers if c['kind']=='Overlay']
+    overlays=tracks.visuals(layers)
     extra,graph,video=tracks.composite(f'[{picture}:v]',overlays,size,picture+len(voices)+len(sounds)+1)
     codec=['libx264','-preset','veryfast','-crf',str(quality),'-pix_fmt','yuv420p'] if overlays else ['copy']
     return args+extra+['-filter_complex',';'.join(filters+graph),'-map',video if overlays else f'{picture}:v:0','-map','[mix]','-ac','2','-c:v',*codec]

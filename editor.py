@@ -53,6 +53,14 @@ def fades(c,audio=False):
 def render(rows,out,size="1920:1080",fps='30',quality='High',voices=(),layers=()):
     if not rows:raise ValueError('Add a photo or video before exporting.')
     layers=[tracks.make(**c) for c in layers]
+    # A secondary video can keep FFmpeg's overlay graph alive past the main edit.
+    # Clip only the render copy, so extending the main sequence restores the tail.
+    limit=[]
+    if any(c['kind']=='B-roll' for c in layers):
+        end=tracks.length(rows)
+        layers=[dict(c,duration=min(c['duration'],end-c['at'])) if c['kind']=='B-roll' else c
+                for c in layers if c['kind']!='B-roll' or c['at']<=end-.001]
+        limit=['-t',str(end)]
     issues=scenes.sync(rows,voices)
     if issues:raise ValueError(' '.join(issues))
     if fps not in RATES or quality not in QUALITY:
@@ -87,7 +95,7 @@ def render(rows,out,size="1920:1080",fps='30',quality='High',voices=(),layers=()
         destination=Path(out).resolve()
         with tempfile.TemporaryDirectory(dir=destination.parent) as staging:
             complete=Path(staging)/'complete.mp4'
-            run(['ffmpeg','-v','error','-n','-f','concat','-i',str(folder/'list.txt'),*inputs,*mapping,*([] if voices or layers else ['-c:v','copy']),'-c:a','aac','-b:a','192k','-movflags','+faststart',str(complete)])
+            run(['ffmpeg','-v','error','-n','-f','concat','-i',str(folder/'list.txt'),*inputs,*mapping,*limit,*([] if voices or layers else ['-c:v','copy']),'-c:a','aac','-b:a','192k','-movflags','+faststart',str(complete)])
             complete.rename(destination)
 
 def write_project(destination,rows):
@@ -137,7 +145,7 @@ def main(recovery_dir=None):
     def state():
         return deepcopy([rows,voices,layers])
     def document():
-        if layers or any(tracks.image(c["path"]) for c in rows):return dict(format=4,clips=rows,narration=voices,layers=layers)
+        if layers or any(tracks.image(c["path"]) for c in rows):return dict(format=5 if any(v["kind"]=="B-roll" for v in layers) else 4,clips=rows,narration=voices,layers=layers)
         advanced=any(v.get('anchor') for v in voices) or any(c.get('transition') for c in rows)
         return dict(format=3 if advanced else 2,clips=rows,narration=voices) if voices or advanced else rows
     events=queue.Queue()
@@ -187,7 +195,7 @@ def main(recovery_dir=None):
         if c['start']<=position<c['end']:
             units=max(12,min(64,(monitor.winfo_height()-4)//9,(monitor.winfo_width()-4)//16))
             at=sum(r['end']-r['start'] for r in rows[:box.curselection()[0]])+position-c['start']
-            active=[v.copy() for v in layers if v['kind']=='Overlay' and v['at']<=at<v['at']+v['duration']]
+            active=[dict(v,elapsed=at-v['at']) for v in tracks.visuals(layers) if v['at']<=at<v['at']+v['duration']]
             pending[0]=(generation[0],c.copy(),position,grade_filter(c),f'{16*units}:{9*units}',active)
     def decode(token,c,position,grade,size,active):
         try:
@@ -523,7 +531,7 @@ def main(recovery_dir=None):
                 extra=[]
                 audio=[]
                 if isinstance(data,dict):
-                    if data.get('format') not in (2,3,4):raise ValueError('Unsupported project version')
+                    if data.get('format') not in (2,3,4,5):raise ValueError('Unsupported project version')
                     extra=data.get('layers',[])
                     audio=data['narration']
                     data=data['clips']
@@ -666,7 +674,7 @@ def main(recovery_dir=None):
         guide.hint(control,label)
     guide=helpguide.Guide(root,practice)
     for w in (*shelf.panel.winfo_children(),*shelf.options.winfo_children(),*shelf.tabs.winfo_children()):
-        if isinstance(w,(t.Button,t.Entry)):guide.hint(w,'Import media')
+        if isinstance(w,(t.Button,t.Entry)):guide.hint(w,'Add B-roll' if w is shelf.broll else 'Add image overlay' if w is shelf.overlay else 'Import media')
     guide.hint(shelf.tree,'Import media')
     guide.hint(box,'Clips')
     guide.hint(timeline,'Timeline')
@@ -714,15 +722,35 @@ def main(recovery_dir=None):
     agents.clip=clip
     shelf.duration=lambda:tracks.length(rows)
     def selected():return index() if box.curselection() else 0
-    def edit_tracks(initial=None):tracks.dialog(root,rows,layers,selected,refresh,position,initial)
-    bands=tracks.Bands(root,rows,layers,fields,refresh,selected,edit_tracks,status)
+    def refresh_tracks(i):
+        if i==selected():refresh_voice()
+        else:refresh(i)
+    def edit_tracks(initial=None):
+        tracks.dialog(root,rows,layers,selected,refresh_tracks,position,initial)
+        window=root.grab_current()
+        if window:
+            def track_help(_):
+                mb.showinfo('B-roll cutaways',helpguide.PAGES['B-roll cutaways'],parent=window)
+                return 'break'
+            window.bind('<F1>',track_help)
+    bands=tracks.Bands(root,rows,layers,fields,refresh_tracks,selected,edit_tracks,status)
     button(tools,'Tracks',edit_tracks)
     def overlay():
         paths=shelf.selected()
         if not paths or not all(tracks.image(p) for p in paths):raise ValueError('Select a library image first.')
         additions=[tracks.make(p,'Overlay',position()) for p in paths]
-        layers.extend(additions);refresh(selected());edit_tracks(len(layers)-1)
+        layers.extend(additions);refresh_voice();edit_tracks(len(layers)-1)
     shelf.overlay.configure(command=overlay)
+    def add_broll():
+        if not rows:raise ValueError('Add a main picture clip first.')
+        paths=shelf.selected()
+        if not paths:raise ValueError('Select a video in My media first.')
+        at=position();additions=[]
+        for path in paths:
+            item=tracks.make(path,'B-roll',at)
+            additions.append(item);at+=item['duration']
+        layers.extend(additions);refresh_voice();edit_tracks(len(layers)-len(additions))
+    shelf.broll.configure(command=add_broll)
     guide.updates=updates.Checker(root,helpguide.VERSION,status)
     agents.studio=studio
     def scripts(proposal=None):

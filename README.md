@@ -1,9 +1,12 @@
 # Editroom for Windows 11 (early preview)
 
-## 0.5.0
+## 0.6.0
 
-Import stills and audio alongside footage. Use Tracks for photo motion, timed image overlays, music and effects. Pictures set export length. Search Help for Agent movie example to copy a promotional video prompt. Connected assistants can request files through your picker and propose arrangements. Review edits and generate narration locally. Help offers optional GitHub release checks and a link to upgrade manually.
+Place moving B-roll above the main sequence while dialogue continues. Select a video in My media and choose Add B-roll at the playhead. In Tracks, trim the source, set duration, mix optional sound or reduce width for picture in picture. Image overlays remain above cutaways. Play sequence previews the mix. Connected agents can propose placements for review.
 
+Save a separate project copy for older editors. Projects with B-roll use format 5. Placement follows movie time when main clips move. The main sequence sets export length. Search Help for B-roll cutaways.
+
+![City Drive with an inset B-roll shot](examples/screenshots/b-roll.png)
 
 An independent Windows implementation inspired by [Robbie Tilton's Editroom](https://github.com/robbietilton/Editroom), reviewed at b119f9d. The original MIT notice is preserved in LICENSE. This project is unaffiliated with the original developers.
 
@@ -21,7 +24,7 @@ Editroom is a work in progress. [Tell us what you tried](https://github.com/brai
 
 ## Install on Windows 11 x64
 
-[Download Editroom Setup 0.5.0](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.5.0/Editroom-Setup-0.5.0.exe). This independent preview is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.5.0.exe.sha256) before running it.
+[Download Editroom Setup 0.6.0](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.6.0/Editroom-Setup-0.6.0.exe). This independent preview is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.6.0.exe.sha256) before running it.
 
 Install FFmpeg with ffmpeg, ffprobe and ffplay on PATH first. Setup checks for all three. Python is included. Run Setup, then open Editroom from Start or the optional desktop shortcut. Remove it through Settings > Apps > Installed apps.
 
@@ -107,9 +110,9 @@ Install Python 3.13 with Tk and an FFmpeg build including ffmpeg, ffprobe, ffpla
 
 ## Scope and verification
 
-One picture sequence with timed narration, music, effects and image overlays. Mac projects, integrated continuous timeline playback, stacked video, titles, moving footage overlaps and unrestricted automated editing remain future work. Use copies of important projects.
+One main sequence with timed B-roll, narration, music, effects and image overlays. Mac projects, integrated continuous timeline playback, native text titles, animated cutaway transitions and unrestricted automated editing remain future work. Use copies of important projects.
 
-Run python mixed_smoke.py for photo, overlay and audio checks. Run python smoke.py for synthetic audio and mute checks. Run python ui_smoke.py on a desktop for simulated Tk import, timeline selection, split, undo and 720p/UHD dimension checks. These checks do not assess subjective playback quality or long-form performance.
+Run python broll_smoke.py for moving cutaways, timing and audio. Run python mixed_smoke.py for photo, overlay and audio checks. Run python smoke.py for synthetic audio and mute checks. Run python ui_smoke.py on a desktop for simulated Tk import, timeline selection, split, undo and 720p/UHD dimension checks. These checks do not assess subjective playback quality or long-form performance.
 
 ## Project safety
 

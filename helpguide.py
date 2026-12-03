@@ -37,7 +37,7 @@ Drop files from Explorer onto My media or choose Import media. The local library
 
 Choose OBS recordings to browse the active OBS profile, newest first. If detection fails, check the Videos fallback. Folder… remembers another location for Editroom. Auto resumes detection. Refresh after finishing a recording. Only files directly in the folder appear. Keep in library saves selected shortcuts.
 
-Drag from either list to the lower timeline. The green line marks the nearest cut. Drop on the clip list to insert there, or double-click or choose Add to timeline to append. Explorer files can also go straight onto the timeline. Undo reverses a batch. Use Tracks for photos, overlays, music and effects. Agents can inspect timeline metadata and request additional files through your picker. Use Scripts and Narration after arranging your footage.
+Drag from either list to the lower timeline. The green line marks the nearest cut. Drop on the clip list to insert there, or double-click or choose Add to timeline to append. Explorer files can also go straight onto the timeline. Undo reverses a batch. Use Add B-roll for cutaway video. Use Tracks for photos, overlays, music and effects. Agents can inspect timeline metadata and request additional files through your picker. Use Scripts and Narration after arranging your footage.
 
 For the original direct import shortcut, choose Import video and select one or more files. New clips appear at the end. Try MP4, MOV, MKV or WebM. Actual support depends on the codecs your FFmpeg installation can decode. For photos and audio use Import media in My media. Silent clips are supported.
 
@@ -145,7 +145,7 @@ Transitions hold boundary frames briefly and blend around the cut. They preserve
 
 An independent Windows preview inspired by Robbie Tilton’s Editroom. The original MIT notice is included with the application.
 
-This version edits one picture sequence with overlays, narration, music and effects. Playback opens separately. Mac project files, multiple video tracks and titles are unsupported."""
+This version edits one main sequence with B-roll, image overlays, narration, music and effects. Playback opens separately. Mac project files, independent multi-sequence editing and native text titles are unsupported."""
 }
 import tracks
 PAGES['Photos, music and overlays']="""Drag files into My media and then onto the timeline. Photos start at five seconds. Drag the right edge or open Tracks for duration and motion. Apply transitions between pictures.
@@ -159,8 +159,20 @@ Copy this prompt into your connected assistant. Enable session access in Agents.
 
 Review the arrangement and check duration after transitions. Review scene scripts, generate speech in Narration Studio and listen before exporting. Adjust music in Tracks."""
 PAGES['Updates']="""Choose Check for updates above. Optional startup checks contact GitHub. Include previews for early releases. Save before running the installer from the release page."""
+PAGES['B-roll cutaways'] = '''Show another video while the main story and its sound continue.
+
+1. Add your main clip first. Import a second video into My media. Click the main timeline where the cutaway should begin. Select the second video in My media and choose Add B-roll. Dragging directly to the main timeline still inserts a regular clip. You can also choose Tracks → Add B-roll.
+
+2. In Tracks, Timeline start is measured from the beginning of the movie. Trim skips seconds at the start of the source. Duration controls how long the cutaway stays visible. For example, set start 2, trim 1 and duration 3 to show source seconds 1–4 at movie seconds 2–5. Choose Apply changes, then Done.
+
+3. Fill 16:9 crops around the centre. Original shape keeps the whole shot. Try width 35, horizontal 95 and vertical 5 for an upper-right inset. Opacity 1 is solid. Volume starts at 0 so dialogue continues uninterrupted. Raise it only if you want to mix in the second video's sound. Later cutaways cover earlier ones. Image overlays stay on top.
+
+4. Drag the purple B-roll band to move it, drag its gold right edge to resize or double-click for settings. Scroll the bands to see additional layers. Timing stays fixed when you rearrange main clips. Only the portion inside the movie plays. Use Play sequence for the full mix. Play clip shows just the source. Undo reverses a change.
+
+Press F1 in Tracks for these steps. Try asking your connected agent to choose a video and propose a muted three-second B-roll inset at two seconds. Review the placement before applying. Projects containing B-roll require 0.6.0 or newer. Save a separate copy for older editors.'''
 NAMES=list(PAGES)
 TIPS={
+    'Add B-roll':(NAMES.index('B-roll cutaways'),'Show the selected video over the main picture at the playhead. Its sound starts muted.'),
     'Tracks':(NAMES.index('Photos, music and overlays'),'Adjust photos, overlays, music and effects.'),
     'Add image overlay':(NAMES.index('Photos, music and overlays'),'Place a picture over the sequence.'),
 'Scripts':(13,'Write or review timed lines across clips.'),'Transitions':(14,'Choose an effect after this clip.'),'Narration':(12,'Generate speech, import audio and place recordings on the purple track.'),'Agents':(11,'Connect your assistant and control session access.'),'Import media':(2,'Browse OBS or drag files here, then drag to the timeline.'),'Import video':(2,'Append one or more videos.'),'Colour':(5,'Adjust brightness, contrast and saturation.'),
@@ -293,7 +305,7 @@ class Guide:
                 copy.configure(text='Prompt copied')
             copy=ttk.Button(self.actions,text='Copy example prompt',command=copy_prompt)
             copy.pack(pady=6)
-        pictures={'Narration Studio':'narration.png','Scene scripts':'scripts.png','Transitions':'transitions.png'}
+        pictures={'B-roll cutaways':'broll.png','Narration Studio':'narration.png','Scene scripts':'scripts.png','Transitions':'transitions.png'}
         if title in pictures:
             self.frames=[tk.PhotoImage(file=str(MEDIA/pictures[title]))]
             b.image_create('end',image=self.frames[0])

@@ -70,6 +70,8 @@ class Shelf:
         self.search.pack(fill='x',padx=12,pady=5)
         self.query.trace_add('write',lambda *_:self.populate())
         tk.Button(p,text='+ Add to timeline',command=self.append,bg='#98e4d3').pack(side='bottom',fill='x',padx=10,pady=8)
+        self.broll=tk.Button(p,text='Add B-roll')
+        self.broll.pack(side='bottom',fill='x',padx=10)
         self.overlay=tk.Button(p,text="Add image overlay")
         self.overlay.pack(side="bottom",fill="x",padx=10)
         self.action=tk.Button(p,command=self.manage)
