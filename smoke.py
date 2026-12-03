@@ -31,3 +31,14 @@ with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as d:
     print('Cut sequence',video['nb_frames'],video['duration'],audio['duration'])
     assert int(video['nb_frames'])==42
     assert all(abs(float(stream['duration'])-expected)<.01 for stream in streams)
+
+    protected=Path(d)/'existing.mp4'
+    protected.write_bytes(b'original')
+    try:
+        e.render([dict(c,end=.2)],str(protected),'1280:720')
+    except FileExistsError:
+        pass
+    else:
+        raise AssertionError('Existing output must survive')
+    assert protected.read_bytes()==b'original'
+    print('Existing export preserved')

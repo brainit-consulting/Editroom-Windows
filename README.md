@@ -70,3 +70,7 @@ Hold Shift and drag a clip onto its desired position. Release to move it. Ctrl+Z
 Each open sequence keeps a local JSON snapshot under %LOCALAPPDATA%\Editroom\Recovery. Applied changes, including removal and undo, replace the snapshot atomically. Opening a project starts another snapshot. Click Recover, sort by Date modified, open the desired file and use Save as to keep a named copy.
 
 Snapshots remain after closing or discarding edits and contain source filenames and paths. Remove old snapshots manually when no longer needed. They exclude media, uncommitted field changes and export preferences. The desktop test checks separate snapshots and reopens one through Recover.
+
+## Export safety
+
+On Windows, the final MP4 appears only after encoding succeeds. If another file takes the chosen name during rendering, Editroom preserves it and reports the collision. Leave space beside the destination for the staged MP4. The editor waits for active renders before allowing normal window closure. Automated checks cover destination collisions and closing during sequence preparation.

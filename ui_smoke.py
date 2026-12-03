@@ -88,6 +88,9 @@ with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as d:
                 return proc
             with patch.object(e.sp,'Popen',side_effect=observe):
                 buttons['Play sequence'].invoke()
+                with patch.object(e.mb,'showinfo') as notice:
+                    root.tk.call(root.protocol('WM_DELETE_WINDOW'))
+                    notice.assert_called_once()
                 deadline=time.monotonic()+15
                 while not players and time.monotonic()<deadline:
                     root.update()

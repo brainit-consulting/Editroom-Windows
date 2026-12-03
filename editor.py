@@ -65,7 +65,12 @@ def render(rows,out,size="1920:1080",fps='30',quality='High'):
                 '-vf',grade_filter(c)+f',scale={size}:force_original_aspect_ratio=decrease:force_divisible_by=2,pad={size}:(ow-iw)/2:(oh-ih)/2,setsar=1,tpad=stop_mode=clone:stop_duration=1,fps={fps}'+fades(c),
                 '-af','volume='+str(c['volume'])+',apad'+fades(c,True),'-ar','48000','-ac','2','-c:a','pcm_s16le','-c:v','libx264','-preset','veryfast','-crf',str(QUALITY[quality]),'-pix_fmt','yuv420p',str(folder/f'{i}.mov')])
         (folder/'list.txt').write_text(''.join(f'file {i}.mov\n' for i in range(len(rows))))
-        run(['ffmpeg','-v','error','-n','-f','concat','-i',str(folder/'list.txt'),'-c:v','copy','-c:a','aac','-b:a','192k','-movflags','+faststart',out])
+        # Windows rename refuses an existing destination, including a late collision.
+        destination=Path(out).resolve()
+        with tempfile.TemporaryDirectory(dir=destination.parent) as staging:
+            complete=Path(staging)/'complete.mp4'
+            run(['ffmpeg','-v','error','-n','-f','concat','-i',str(folder/'list.txt'),'-c:v','copy','-c:a','aac','-b:a','192k','-movflags','+faststart',str(complete)])
+            complete.rename(destination)
 
 def write_project(destination,rows):
     temporary=None
@@ -102,6 +107,14 @@ def main(recovery_dir=None):
     root.option_add('*Font','{Segoe UI} 11')
     rows=[]
     events=queue.Queue()
+    exports=0
+    timers={}
+    def cleanup(event):
+        if event.widget is root:
+            for timer in timers.values():
+                root.after_cancel(timer)
+            timers.clear()
+    root.bind('<Destroy>',cleanup,add='+')
     status=t.StringVar(value='Drag to scrub. Shift-drag to reorder clips. Click Apply after changing trim or volume.')
     def error(kind,e,tb):
         mb.showerror('Editroom',getattr(e,'output',str(e)))
@@ -139,7 +152,7 @@ def main(recovery_dir=None):
             data=None
         frames.put((token,data))
     def pump():
-        root.after(35,pump)
+        timers['frames']=root.after(35,pump)
         if not frames.empty():
             token,data=frames.get()
             busy[0]=False
@@ -421,6 +434,7 @@ def main(recovery_dir=None):
                 playback.put((key,path,offset,str(exc)))
         threading.Thread(target=work).start()
     def export(preview):
+        nonlocal exports
         if not rows:return
         p=str(Path(tempfile.mkdtemp(dir=WORKSPACE))/'preview.mp4') if preview else fd.asksaveasfilename(defaultextension='.mp4')
         if not p:return
@@ -436,8 +450,10 @@ def main(recovery_dir=None):
                 events.put((p,preview))
             except Exception as e:events.put((str(getattr(e,'output',e)),False))
         threading.Thread(target=work).start()
+        exports+=1
     def poll():
-        root.after(200,poll)
+        nonlocal exports
+        timers['events']=root.after(200,poll)
         while not playback.empty():
             key,path,offset,error=playback.get()
             building[0]=False
@@ -448,6 +464,7 @@ def main(recovery_dir=None):
                 launch_sequence(path,offset)
         while not events.empty():
             msg,play=events.get()
+            exports-=1
             status.set(msg)
             if play:os.startfile(msg)
     def button(f,label,fn):
@@ -457,7 +474,12 @@ def main(recovery_dir=None):
     button(bottom,'Redo',redo)
     button(bottom,'Play clip',play)
     button(bottom,'Play sequence',sequence)
-    root.protocol('WM_DELETE_WINDOW',lambda:root.destroy() if can_leave() else None)
+    def close():
+        if exports or building[0]:
+            mb.showinfo('Render in progress','Wait for the current render to finish before closing Editroom.')
+            return
+        if can_leave():root.destroy()
+    root.protocol('WM_DELETE_WINDOW',close)
     button(top,'Import video',add)
     button(top,'Colour',grade)
     button(top,'Fades',fade_dialog)
