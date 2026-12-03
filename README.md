@@ -2,6 +2,14 @@
 
 An independent Windows implementation inspired by [Robbie Tilton's Editroom](https://github.com/robbietilton/Editroom), reviewed at b119f9d. The original MIT notice is preserved in LICENSE. This project is unaffiliated with the original developers.
 
+## Install on Windows 11 x64
+
+[Download Editroom Setup 0.1.0](https://github.com/brainit-consulting/Editroom-Windows/raw/refs/heads/main/installers/Editroom-Setup-0.1.0.exe). This independent preview is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.1.0.exe.sha256) before running it.
+
+Install FFmpeg with ffmpeg, ffprobe and ffplay on PATH first. Setup checks for all three. Python is included. Run Setup, then open Editroom from Start or the optional desktop shortcut. Remove it through Settings > Apps > Installed apps.
+
+To reproduce the installer, build a fresh portable folder using the default dist output below, then compile setup.iss with Inno Setup 6. The installer appears under dist. Package only a clean build folder. Version 0.1.0 was tested by installing, running the packaged media check, uninstalling, reinstalling and checking both shortcuts on Windows 11 with FFmpeg already installed.
+
 ## Run from source
 
 Install Python 3.13 with Tk and an FFmpeg build including ffmpeg, ffprobe, ffplay and libx264. Put the executables on PATH. Download and extract this repository, then double-click Launch Editroom.cmd.
@@ -14,7 +22,7 @@ Install Python 3.13 with Tk and an FFmpeg build including ffmpeg, ffprobe, ffpla
 
 ## Scope and verification
 
-Single sequential video track. Mac projects, integrated continuous timeline playback, layers, titles, overlapping transitions, AI editing and an installer remain future work. Use copies of important projects.
+Single sequential video track. Mac projects, integrated continuous timeline playback, layers, titles, overlapping transitions, AI editing remain future work. Use copies of important projects.
 
 Run python smoke.py for synthetic audio and mute checks. Run python ui_smoke.py on a desktop for simulated Tk import, timeline selection, split, undo and 720p/UHD dimension checks. These checks do not assess subjective playback quality or long-form performance.
 
