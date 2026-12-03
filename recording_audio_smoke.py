@@ -15,9 +15,9 @@ def check():
         return Mock()
     host.open.side_effect=stream
     with tempfile.TemporaryDirectory() as d,patch('pyaudiowpatch.PyAudio',return_value=host):
-        take=r.Take(d,('hwnd',1),system=True,mic=True)
+        take=r.Take(d,('hwnd',1),system=True,mic=True,system_gain=25,mic_gain=100,camera="fixture")
         take.src='testsrc2=size=320x180:rate=30,realtime'
-        take.start()
+        with patch.object(r,"camera_input",return_value=["-re","-f","lavfi","-i","color=red:s=160x90:r=30"]):take.start()
         try:
             for i in range(100):
                 for freq,callback in zip((440,880),callbacks):
@@ -29,9 +29,14 @@ def check():
         path=take.finish()
         pcm=array.array('h',sp.check_output(['ffmpeg','-v','error','-i',str(path),'-vn','-ac','1','-ar','48000','-f','s16le','pipe:1']))
         assert len(pcm)>48000
+        powers=[]
         for freq in (440,880):
             power=sum(sum(v*f(2*math.pi*freq*j/48000) for j,v in enumerate(pcm[24000:33600]))**2 for f in (math.sin,math.cos))
             assert power>1e12,(freq,power)
+            powers.append(power)
+        assert 10 < powers[1]/powers[0] < 23,powers
+        for name in ('System','Microphone'):
+            assert (take.part/(name+'.wav')).stat().st_size>96000
         print('Both synthetic audio sources survived callback, mix, MP4 and decode.')
 if __name__=='__main__':check()
 

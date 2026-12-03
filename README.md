@@ -1,5 +1,11 @@
 # Editroom for Windows 11 (early preview)
 
+## 0.11.0
+
+Record gameplay with a cyan-framed webcam inset. In **My media → Record…**, choose **Find cameras**, select a device and corner, then **Preview**. The inset is permanent. Leave the camera off for clean footage. For commentary try **System % 25** and **Mic % 100** with both sources enabled. Listen to a short take first. Original WAVs remain in each numbered segment even when mixed at zero. Disable unwanted sources before recording.
+
+[Release notes and limitations](docs/release-011.md) · [Video lessons](https://www.youtube.com/playlist?list=PLfGJv3BB7IOE)
+
 ## 0.10.0
 
 [Watch Lesson 9](https://youtu.be/Qy0OSU76Ktg) · [Free Skool exercise](https://www.skool.com/codedungeon-1002/classroom/ca80e4b3?md=ead3ea018fe84c12bc31088a0deee655) · [Download the practice project](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.10.0/City-Drive-Rough-Cuts.zip)
@@ -87,7 +93,7 @@ Editroom is a work in progress. [Tell us what you tried](https://github.com/brai
 
 ## Install on Windows 11 x64
 
-[Download Editroom Setup 0.10.0](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.10.0/Editroom-Setup-0.10.0.exe). This independent preview is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.10.0.exe.sha256) before running it.
+[Download Editroom Setup 0.11.0](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.11.0/Editroom-Setup-0.11.0.exe). This independent preview is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.11.0.exe.sha256) before running it.
 
 Recording requires the gfxcapture filter. Install FFmpeg with ffmpeg, ffprobe and ffplay on PATH first. Setup checks for all three. Python is included. Run Setup, then open Editroom from Start or the optional desktop shortcut. Remove it through Settings > Apps > Installed apps.
 
