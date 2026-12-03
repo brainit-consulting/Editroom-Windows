@@ -1,5 +1,7 @@
 # Bring your own assistant to Editroom 0.5.0
 
+[Watch MCP explained for beginners](https://youtu.be/w_12psn9j0E)
+
 MCP stands for Model Context Protocol. Think of it as a bridge. You type in your assistant, the assistant asks Editroom about your project, and Editroom shows you proposed edits for review.
 
 ## Connect once

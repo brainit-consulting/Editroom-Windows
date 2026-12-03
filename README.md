@@ -83,6 +83,8 @@ Choose Help or press F1. Search the offline guide, enlarge the text, explore the
 
 ## Bring your own agent
 
+[Watch MCP explained for beginners](https://youtu.be/w_12psn9j0E) · [Try the two practice prompts](examples/mcp-050)
+
 Agents is off by default. Register the local adapter with Codex, Claude Desktop or Claude Code, restart the client and enable session access. Use your own eligible login. No model key is needed by Editroom. Source users and build environments must install dependencies with python -m pip install -r requirements-agent.txt. The installer bundles the adapter.
 
 The inspect_timeline tool returns clip names and applied settings. The edit_timeline tool proposes a revision-checked batch for approval in the editor. Undo reverses the whole batch. The propose_narration tool opens an approved draft for local generation and placement. Inspection excludes saved scripts and audio paths. With separate approval, sample_frames shares reduced stills that your assistant may send to its provider. choose_media opens a local picker and arrange_media proposes placements for review. Export stays manual. While enabled, local processes can request timeline metadata. Your client may share that metadata with its provider.
