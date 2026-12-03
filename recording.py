@@ -1,5 +1,5 @@
 """Local capture primitives. Only the interactive recorder starts a take."""
-import array, json, math, subprocess as sp, time, wave
+import array, threading, json, math, subprocess as sp, time, wave
 from pathlib import Path
 from datetime import datetime
 from uuid import uuid4
@@ -80,6 +80,7 @@ class Take:
         self.folder=Path(base)/(datetime.now().strftime('Take-%Y%m%d-%H%M%S-')+uuid4().hex[:6])
         self.folder.mkdir(parents=True)
         self.system,self.mic,self.quality=system,mic,quality
+        self.frame=None
         self.parts=[]
         self.markers=[]
         self.elapsed=0
@@ -93,9 +94,17 @@ class Take:
         try:
             with (self.part/'capture.log').open('wb') as log:
                 self.process=sp.Popen(['ffmpeg','-hide_banner','-loglevel','warning','-n',
-                    '-filter_complex',self.src,'-c:v','libx264','-preset','veryfast','-crf',str(self.quality),
-                    '-g','60','-cluster_time_limit','1000','-flush_packets','1',str(self.part/'video.mkv')],
-                    stdin=sp.PIPE,stdout=sp.DEVNULL,stderr=log,creationflags=HIDDEN)
+                    '-filter_complex',self.src+',split=2[main][small];[small]fps=2,scale=360:202:force_original_aspect_ratio=decrease,pad=360:202:(ow-iw)/2:(oh-ih)/2,format=rgb24[preview]','-map','[main]','-c:v','libx264','-preset','veryfast','-crf',str(self.quality),
+                    '-g','60','-cluster_time_limit','1000','-flush_packets','1',str(self.part/'video.mkv'),
+                    '-map','[preview]','-c:v','rawvideo','-threads','1','-f','rawvideo','pipe:1'],
+                    stdin=sp.PIPE,stdout=sp.PIPE,stderr=log,creationflags=HIDDEN)
+            def drain(pipe):
+                with pipe:
+                    while True:
+                        data=pipe.read(360*202*3)
+                        if len(data)!=360*202*3:return
+                        self.frame=b'P6\n360 202\n255\n'+data
+            threading.Thread(target=drain,args=(self.process.stdout,),daemon=True).start()
             self.started=time.monotonic()
         except Exception:
             if self.audio:self.audio.close()

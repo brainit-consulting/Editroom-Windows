@@ -1,6 +1,12 @@
 # Editroom for Windows 11 (early preview)
 
-## 0.8.0
+## 0.9.0
+
+Choose **Record…** under My media. Select an open game or window, or the first display. Preview the source and choose audio deliberately. Both audio switches start off. System audio includes other applications. Preview checks a still frame and updates during recording. Recording uses local FFmpeg at source size with software H.264 encoding.
+
+Start with Record or F9 in the recorder. F9 pauses and resumes. F8 marks a highlight. F10 stops or cancels the countdown. Stop adds the MP4 to your library. Drag it onto the timeline to see cyan highlight triangles. Keep the take folder, including markers.json and the original segments. See Help for recovery and OBS alternatives.
+
+## Earlier tutorials
 
 [Record gameplay with OBS](https://youtu.be/yH5RQavGwnI) · [Free Skool lesson 07](https://www.skool.com/codedungeon-1002/classroom/ca80e4b3?md=6006b30ca8bb47d7afd3e7b156002839) · [Written exercise](docs/obs-gameplay.md)
 
@@ -62,9 +68,9 @@ Editroom is a work in progress. [Tell us what you tried](https://github.com/brai
 
 ## Install on Windows 11 x64
 
-[Download Editroom Setup 0.8.0](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.8.0/Editroom-Setup-0.8.0.exe). This independent preview is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.8.0.exe.sha256) before running it.
+[Download Editroom Setup 0.9.0](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.9.0/Editroom-Setup-0.9.0.exe). This independent preview is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.9.0.exe.sha256) before running it.
 
-Install FFmpeg with ffmpeg, ffprobe and ffplay on PATH first. Setup checks for all three. Python is included. Run Setup, then open Editroom from Start or the optional desktop shortcut. Remove it through Settings > Apps > Installed apps.
+Recording requires the gfxcapture filter. Install FFmpeg with ffmpeg, ffprobe and ffplay on PATH first. Setup checks for all three. Python is included. Run Setup, then open Editroom from Start or the optional desktop shortcut. Remove it through Settings > Apps > Installed apps.
 
 To reproduce the installer, build a fresh portable folder using the default dist output below, then compile setup.iss with Inno Setup 6. The installer appears under dist. Package only a clean build folder. Test the packaged editor, narration and agent adapter on Windows 11 with FFmpeg installed.
 
@@ -138,7 +144,7 @@ VERSION controls the title, guide, Windows executable metadata and installer ver
 
 ## Run from source
 
-Install Python 3.13 with Tk and an FFmpeg build including ffmpeg, ffprobe, ffplay and libx264. Put the executables on PATH. Download and extract this repository, then double-click Launch Editroom.cmd.
+Install Python 3.13 with Tk and an FFmpeg build including ffmpeg, ffprobe, ffplay and libx264. Put the executables on PATH. Download and extract this repository, install requirements-recording.txt into that Python environment, then double-click Launch Editroom.cmd.
 
 1. Import one or more videos. Each row represents a clip in playback order.
 2. Click the timeline to choose a source position. Play clip opens that clip in a separate player. Space pauses and Esc closes it.
@@ -192,7 +198,7 @@ Playback uses the sequence snapshot from the button press. The editor cursor doe
 
 The optional unsigned build includes Python and Tk. Install FFmpeg separately with ffmpeg, ffprobe and ffplay on PATH. Keep the entire Editroom folder together in a writable location and run Editroom.exe. Temporary media is stored alongside the executable.
 
-To build on Windows, install PyInstaller and tkinterdnd2==0.7.0 in a Python environment with Tk. Run .\build-portable.ps1 in PowerShell. Use -Python to specify python.exe and -Output to select a fresh destination. The script checks packaged Tk initialization and a generated video import, export and duration probe. It does not install system components or publish binaries.
+To build on Windows, install the packages in requirements-recording.txt, PyInstaller and tkinterdnd2==0.7.0 in a Python environment with Tk. Run .\build-portable.ps1 in PowerShell. Use -Python to specify python.exe and -Output to select a fresh destination. The script checks packaged Tk initialization and a generated video import, export and duration probe. It does not install system components or publish binaries.
 
 ## Arrange clips on the timeline
 

@@ -21,7 +21,14 @@ def clip(path):
     if not any(s['codec_type']=='video' for s in d['streams']):
         raise ValueError('Select a video file')
     if tracks.image(path):return dict(path=path,start=0,end=5.,audio=False,volume=1,motion='Still')
-    return dict(path=path,start=0,end=float(d['format']['duration']),audio=any(s['codec_type']=='audio' for s in d['streams']),volume=1)
+    result=dict(path=path,start=0,end=float(d['format']['duration']),audio=any(s['codec_type']=='audio' for s in d['streams']),volume=1)
+    if Path(path).name=='Recording.mp4':
+        try:
+            marks=json.loads(Path(path).with_name('markers.json').read_text(encoding='utf8'))
+            if isinstance(marks,list):
+                result['highlights']=[v for v in marks if type(v) in (int,float) and 0<=v<result['end']]
+        except (OSError,ValueError):pass
+    return result
 
 GRADE = [('Brightness',-1,1,0),('Contrast',0,2,1),('Saturation',0,3,1)]
 
@@ -271,6 +278,10 @@ def main(recovery_dir=None):
                     name=name+'…' if name else ''
                 if name:timeline.create_text(x+6,47,anchor='w',fill='white',text=name,font=label_font)
             if tracks.image(c['path']):timeline.create_line(x+w-3,9,x+w-3,59,width=4,fill='#f5cc73')
+            for mark in c.get('highlights',[]):
+                if c['start']<=mark<c['end']:
+                    mx=x+w*(mark-c['start'])/(c['end']-c['start'])
+                    timeline.create_polygon(mx-5,9,mx+5,9,mx,19,fill='#48f6ef',tags='highlight')
             x+=w
         cursor()
     def cursor():
@@ -687,7 +698,7 @@ def main(recovery_dir=None):
         guide.hint(control,label)
     guide=helpguide.Guide(root,practice)
     for w in (*shelf.panel.winfo_children(),*shelf.options.winfo_children(),*shelf.tabs.winfo_children()):
-        if isinstance(w,(t.Button,t.Entry)):guide.hint(w,'Add B-roll' if w is shelf.broll else 'Add image overlay' if w is shelf.overlay else 'Import media')
+        if isinstance(w,(t.Button,t.Entry)):guide.hint(w,'Add B-roll' if w is shelf.broll else 'Add image overlay' if w is shelf.overlay else 'Record…' if isinstance(w,t.Button) and w.cget('text')=='Record…' else 'Import media')
     guide.hint(shelf.tree,'Import media')
     guide.hint(box,'Clips')
     guide.hint(timeline,'Timeline')

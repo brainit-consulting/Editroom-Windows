@@ -30,11 +30,13 @@ def exercise(r):
     press(w,'Preview');wait(lambda:ready('Record  F9'))
     press(w,'Record  F9');press(w,'Cancel  F10');assert not list(d.glob('Take-*'))
     press(w,'Record  F9');wait(lambda:ready('Pause  F9'));delay(2)
+    wait(lambda:any(getattr(x,'last',None) for x in children(w)))
     press(w,'Highlight  F8');press(w,'Pause  F9');wait(lambda:ready('Resume  F9'))
     press(w,'Resume  F9');wait(lambda:ready('Pause  F9'));delay(2)
     press(w,'Stop  F10');wait(lambda:bool(r.shelf.paths))
     path=r.shelf.paths[0];info=e.clip(str(path))
     assert 2<info['end']<8 and not info['audio'],info
+    assert len(info['highlights'])==1
     assert len(json.loads((path.parent/'markers.json').read_text()))==1
     press(w,'Close');r.destroy();print('Preview, cancel, capture, mark, pause, resume, stop and import passed')
 

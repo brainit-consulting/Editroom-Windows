@@ -81,7 +81,7 @@ def open_recorder(shelf):
     checks=[]
     for label,var in [('Cursor',cursor),('System audio',system),('Microphone',mic),('Add to timeline',append)]:
         c=ttk.Checkbutton(f,text=label,variable=var);c.pack(side='left',padx=4);checks.append(c)
-    ttk.Label(row(),text='System audio includes other apps and notifications. Preview is a snapshot.').pack()
+    ttk.Label(row(),text='System audio includes other apps and notifications. Preview refreshes while recording.').pack()
     f=row();meters={}
     for label in ('System','Microphone'):
         ttk.Label(f,text=label).pack(side='left')
@@ -177,10 +177,15 @@ def open_recorder(shelf):
             update()
         running=take and take.process and not busy
         if running:
+            if take.frame is not None and take.frame is not getattr(canvas,'last',None):
+                canvas.last=take.frame
+                canvas.image=tk.PhotoImage(data=canvas.last,format='PPM')
+                canvas.delete('all')
+                canvas.create_image(180,101,image=canvas.image)
             status.set(f'● Recording   {take.position():.1f} s    ·    F10 stops')
             if take.process.poll() is not None or (take.audio and take.audio.error):finish()
         w.title('● Recording · F10 stops' if running else 'Record · Editroom')
         for name,meter in meters.items():meter['value']=take.audio.levels.get(name,0) if running and take.audio else 0
-        w.after(100,poll)
+        if w.winfo_exists():w.after(100,poll)
     threading.Thread(target=shortcuts,args=(quit_keys,events),daemon=True).start()
     update();poll()

@@ -1,5 +1,12 @@
 # Windows release history
 
+## 0.9.0
+
+- Record a game window or display locally with optional system and microphone sound.
+- Preview the source, count down, pause, mark highlights and import the finished take.
+- Keep capture segments for manual recovery. Cyan timeline markers stay out of exports.
+- Added recording instructions to offline help and published the OBS gameplay lesson.
+
 ## 0.8.0
 
 Tutorial pointers can follow a spoken word or phrase. New Kokoro takes include timestamps. For an older take or recording, optional local Faster Whisper analysis uses the cached English small.en model. No paid API key is needed.
