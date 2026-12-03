@@ -2,6 +2,12 @@
 
 An independent Windows implementation inspired by [Robbie Tilton's Editroom](https://github.com/robbietilton/Editroom), reviewed at b119f9d. The original MIT notice is preserved in LICENSE. This project is unaffiliated with the original developers.
 
+[Install on Windows](#install-on-windows-11-x64) · [Try the practice edit](#try-the-city-drive) · [Browse screenshots](examples/screenshots)
+
+![Editroom for Windows showing the City Drive media library, preview, two video clips and their purple voiceover tracks](examples/screenshots/editor.png)
+
+*One recording, two eight-second clips and a voiceover for each scene. The practice exercise below walks you through this edit.*
+
 ## Install on Windows 11 x64
 
 [Download Editroom Setup 0.4.0](https://github.com/brainit-consulting/Editroom-Windows/raw/refs/heads/main/installers/Editroom-Setup-0.4.0.exe). This independent preview is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.4.0.exe.sha256) before running it.
@@ -25,6 +31,18 @@ Drag footage onto the timeline at the green insertion marker, double-click to ap
 3. Select the first clip. Open Transitions, choose Cross dissolve and apply it.
 4. Open Scripts and write a short line for each eight-second clip. Try “The red car leaves the city streets” and “Ahead, the road opens up.” Choose Generate and fit.
 5. Play sequence, save the project and export your own 16-second cut.
+
+### Preview the transition
+
+Select the first clip and open **Transitions**. Use **Preview this cut** to see how the 0.6-second cross dissolve looks before applying it.
+
+![Transition dialog with Cross dissolve selected between clips one and two](examples/screenshots/transition.png)
+
+### Narrate both scenes
+
+Open **Scripts** to write each line or choose **Copy agent prompt** to ask your connected assistant for a draft. Review the text, select an available voice and choose **Generate and fit**. The example uses the optional local Kokoro voice.
+
+![Scene scripts with separate start offsets, suggested word counts and narration for the two City Drive clips](examples/screenshots/scripts.png)
 
 ## Scene scripts and transitions
 
