@@ -1,0 +1,90 @@
+{
+  "format": 5,
+  "clips": [
+    {
+      "path": "../City-drive.mp4",
+      "start": 0,
+      "end": 30.0,
+      "audio": false,
+      "volume": 1
+    }
+  ],
+  "narration": [],
+  "layers": [
+    {
+      "path": "../City-drive.mp4",
+      "kind": "B-roll",
+      "at": 12.0,
+      "duration": 7.0,
+      "trim": 5.0,
+      "width": 40.0,
+      "x": 96.0,
+      "y": 6.0,
+      "opacity": 1.0,
+      "gain": 0.0,
+      "framing": "Fill 16:9"
+    },
+    {
+      "path": "Cyan-border.png",
+      "kind": "Overlay",
+      "at": 12.0,
+      "duration": 7.0,
+      "width": 100.0,
+      "x": 0.0,
+      "y": 0.0,
+      "opacity": 1.0
+    },
+    {
+      "path": "Corner.jpg",
+      "kind": "Overlay",
+      "at": 21.0,
+      "duration": 5.0,
+      "width": 40.0,
+      "x": 96.0,
+      "y": 6.0,
+      "opacity": 1.0
+    },
+    {
+      "path": "Cyan-border.png",
+      "kind": "Overlay",
+      "at": 21.0,
+      "duration": 5.0,
+      "width": 100.0,
+      "x": 0.0,
+      "y": 0.0,
+      "opacity": 1.0
+    },
+    {
+      "path": "Replay.png",
+      "kind": "Overlay",
+      "at": 12.0,
+      "duration": 7.0,
+      "width": 10.0,
+      "x": 64.5,
+      "y": 4.5,
+      "opacity": 1.0
+    },
+    {
+      "path": "../city-050/Night-drive.wav",
+      "kind": "Music",
+      "at": 0.0,
+      "duration": 16.0,
+      "trim": 0.0,
+      "gain": 0.8,
+      "fade_in": 0.3,
+      "fade_out": 0.0,
+      "duck": true
+    },
+    {
+      "path": "../city-050/Night-drive.wav",
+      "kind": "Music",
+      "at": 16.0,
+      "duration": 14.0,
+      "trim": 0.0,
+      "gain": 0.8,
+      "fade_in": 0.0,
+      "fade_out": 1.5,
+      "duck": true
+    }
+  ]
+}
