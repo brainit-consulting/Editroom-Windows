@@ -10,8 +10,8 @@ The [backlog](backlog.md) tracks follow-up testing for the optional update notif
 
 Personal voice generation is planned. Kokoro stays the starting default. Once a user approves a personal profile, the proposed Preferences setting lets them select it for future narration.
 
-## Recording and personal voice milestones (planned)
+## Recording and personal voice milestones
 
-Start with the [OBS gameplay exercise](docs/obs-gameplay.md). Target 0.9.0 for local game, window and display recording with preview, audio meters, shortcuts, markers, recoverable files and automatic library import. Keep OBS browsing. Require visible local consent to capture. Test interruptions, audio drift, focus changes and packaged playback before release. Lesson 8 will repeat the corner edit using the built-in recorder.
+See the [0.9.0 recording preview and limitations](docs/release-090.md). Continue testing capture recovery and audio sync. Proposed next steps are 0.10.0 for agent-assisted highlights, 0.11.0 for webcam overlays and audio controls, then reliability and usability work toward 1.0.0. Use 1.x for refinements and local voice experiments.
 
 Target 2.0.0 for optional My Voice. Prototype offline reference-based speech first and compare with local fine-tuning before requiring training. Reuse the reading sheets above. Let speakers record, retry individual lines, compare unseen sentences and approve a profile before use. Keep samples local and deletable. Agents may draft scripts and request narration with an approved profile. Keep Kokoro available and selected by default until the user changes Preferences. Gate release on consent, model licensing, hardware tests and understandable pronunciation and intonation controls.
