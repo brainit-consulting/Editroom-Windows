@@ -41,3 +41,9 @@ Preview and export share session settings. Choose 24, 25, 30, 50 or 60 fps, or f
 Select a clip and choose Fades. Enter fade-in and fade-out durations in seconds. Zero disables that edge. For a transition through black, fade out the first clip and fade in the next. Audio follows the picture. If both fades exceed the available duration together, they shrink proportionally. Splitting copies the settings to both pieces.
 
 Use Render preview or Export MP4 to see fades. The source monitor and single-clip player omit them. The desktop test saves a fade through the dialog. The media test measures brightness and sound at both ends and the middle of a rendered clip.
+
+## Timing across cuts
+
+The exporter rounds cumulative cut positions to the selected frame rate, keeping at least one frame per clip. It uses temporary MOV files with uncompressed stereo audio and encodes AAC once for the whole sequence. Allow extra temporary disk space for audio (about 11 MiB per minute) alongside video.
+
+The media test joins twelve 117 ms edits at 30000/1001 fps. The measured result was 42 frames with both streams lasting 1.401 seconds. This checks short-sequence timing. Long recordings and subjective lip sync still need review.

@@ -1,6 +1,7 @@
 import tkinter as t, json, subprocess as sp, os, tempfile, threading, queue
 from tkinter import filedialog as fd, messagebox as mb
 from pathlib import Path
+from fractions import Fraction
 
 def run(args):
     return sp.check_output(args,stderr=sp.STDOUT,creationflags=sp.CREATE_NO_WINDOW)
@@ -45,16 +46,23 @@ def render(rows,out,size="1920:1080",fps='30',quality='High'):
         raise ValueError('Unsupported export settings')
     with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as tmp:
         folder=Path(tmp)
+        # Round cumulative cut positions so fractional frames do not accumulate.
+        rate=Fraction(fps)
+        elapsed=Fraction(0)
+        frames=0
         for i,c in enumerate(rows):
-            duration=str(c['end']-c['start'])
+            elapsed+=Fraction(str(c['end']))-Fraction(str(c['start']))
+            stop=max(frames+1,round(elapsed*rate))
+            duration=str(float((stop-frames)/rate))
+            frames=stop
             args=['ffmpeg','-v','error','-ss',str(c['start']),'-i',c['path']]
             if not c['audio']:
                 args+=['-f','lavfi','-i','anullsrc']
             run(args+['-map','0:v:0','-map','0:a:0' if c['audio'] else '1:a:0','-t',duration,
-                '-vf',grade_filter(c)+f',scale={size}:force_original_aspect_ratio=decrease:force_divisible_by=2,pad={size}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps={fps}'+fades(c),
-                '-af','volume='+str(c['volume'])+',apad'+fades(c,True),'-ar','48000','-ac','2','-c:a','aac','-c:v','libx264','-preset','veryfast','-crf',str(QUALITY[quality]),'-pix_fmt','yuv420p',str(folder/f'{i}.mp4')])
-        (folder/'list.txt').write_text(''.join(f'file {i}.mp4\n' for i in range(len(rows))))
-        run(['ffmpeg','-v','error','-n','-f','concat','-i',str(folder/'list.txt'),'-c','copy','-movflags','+faststart',out])
+                '-vf',grade_filter(c)+f',scale={size}:force_original_aspect_ratio=decrease:force_divisible_by=2,pad={size}:(ow-iw)/2:(oh-ih)/2,setsar=1,tpad=stop_mode=clone:stop_duration=1,fps={fps}'+fades(c),
+                '-af','volume='+str(c['volume'])+',apad'+fades(c,True),'-ar','48000','-ac','2','-c:a','pcm_s16le','-c:v','libx264','-preset','veryfast','-crf',str(QUALITY[quality]),'-pix_fmt','yuv420p',str(folder/f'{i}.mov')])
+        (folder/'list.txt').write_text(''.join(f'file {i}.mov\n' for i in range(len(rows))))
+        run(['ffmpeg','-v','error','-n','-f','concat','-i',str(folder/'list.txt'),'-c:v','copy','-c:a','aac','-b:a','192k','-movflags','+faststart',out])
 
 def main():
     root=t.Tk()

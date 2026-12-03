@@ -22,3 +22,12 @@ with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as d:
         middle=level(1,audio)
         assert middle>0 and max(level(0,audio),level(1.9,audio))<middle*.4
     print('Rendered picture and sound fades passed')
+    # Twelve non-frame-aligned cuts must stay on the same output clock.
+    cuts=str(Path(d)/'cuts.mp4')
+    e.render([dict(c,end=.117) for _ in range(12)],cuts,'1280:720','30000/1001')
+    streams=e.json.loads(e.run(['ffprobe','-v','error','-show_streams','-of','json',cuts]))['streams']
+    video,audio=streams
+    expected=42*1001/30000
+    print('Cut sequence',video['nb_frames'],video['duration'],audio['duration'])
+    assert int(video['nb_frames'])==42
+    assert all(abs(float(stream['duration'])-expected)<.01 for stream in streams)
