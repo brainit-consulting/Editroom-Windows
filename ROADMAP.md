@@ -2,7 +2,7 @@
 
 The current preview is described in the [release history](CHANGELOG.md).
 
-The [backlog](backlog.md) tracks follow-up testing for the optional update notifications introduced in 0.5.0. The 0.13 timeline supports shared zoom, snapping and independent layer cuts. Version 0.14 adds timed layer mixing, waveform alignment, mute, solo and lock. Possible next steps include title animation, keyframes and broader Windows compatibility testing. These are proposals without promised dates. Suggest priorities in Discussions or file a concrete issue.
+The [backlog](backlog.md) tracks follow-up testing for the optional update notifications introduced in 0.5.0. The 0.13 timeline supports shared zoom, snapping and independent layer cuts. Version 0.14 adds timed layer mixing, waveform alignment, mute, solo and lock. Version 0.15 adds editable titles with position, scale and opacity keyframes. Possible next steps include caption editing, extending keyframes to other visual layers and broader Windows compatibility testing. These are proposals without promised dates. Suggest priorities in Discussions or file a concrete issue.
 
 ## Personal narration research
 

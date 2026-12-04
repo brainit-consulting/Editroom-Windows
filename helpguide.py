@@ -251,9 +251,9 @@ Opening zoom fades in and grows. Lower third slides a name in near the bottom le
 
 Try a lower third. Type a name and role on separate lines. Apply Lower third. Select a visible key, click the picture to position the text and choose Store key. Repeat for the other visible key to keep the name still. Choose Preview to check your changes. A zero-opacity or offscreen key is intentionally invisible.
 
-Time is a percentage of the title duration. To add a key, change Time to 50, choose Sample time to load the in-between values, set X, Y, Scale and Opacity, then choose Store key. Store each change before selecting another key. Motion between keys is linear. Keep the 0 and 100 endpoints. X and Y run from 0 at the left or top to 100 at the right or bottom. Values outside that range move text offscreen. Size uses a 1080p reference. Add line breaks if text extends outside the frame.
+Store changes before moving the slider. Release it to see the interpolated position at any moment. Time is a percentage of the title duration. To add a key, change Time to 50, choose Sample time to load the in-between values, set X, Y, Scale and Opacity, then choose Store key. Store each change before selecting another key. Motion between keys is linear. Keep the 0 and 100 endpoints. X and Y run from 0 at the left or top to 100 at the right or bottom. Values outside that range move text offscreen. Size uses a 1080p reference. Add line breaks if text extends outside the frame.
 
-Save title stores the current key too. Double-click its pink band to edit. Drag to move, trim either edge to retime the animation or right-click to split, duplicate or remove. Gold diamonds mark interior keys. Titles appear above pictures and below tutorial pointers. Only time inside the movie exports. Scrub for individual frames and use Play sequence to check transitions and motion. Save the project to keep text editable. Title projects require 0.15.0 or later.'''
+Save title stores your current edits too. Sampling alone adds no key. Double-click its pink band to edit. Drag to move, trim either edge to retime the animation or right-click to split, duplicate or remove. Gold diamonds mark interior keys. Titles appear above pictures and below tutorial pointers. Only time inside the movie exports. Scrub for individual frames and use Play sequence to check transitions and motion. Save the project to keep text editable. Title projects require 0.15.0 or later.'''
 PAGES['Bring your own agent']+='\n\nConnected agents can read title text and animation settings. Try asking “Use arrange_media to propose a three-second Title saying Morning light. Fade in over the first 20 percent, hold and fade out. Show me the timing before I approve.” Review the edits, then double-click the pink band to refine them.'
 NAMES=list(PAGES)
 TIPS={
@@ -392,9 +392,10 @@ class Guide:
                 copy.configure(text='Prompt copied')
             copy=ttk.Button(self.actions,text='Copy example prompt',command=copy_prompt)
             copy.pack(pady=6)
-        pictures={'Spoken word timing':'words.png','Tutorial pointers':'tutorial.png','B-roll cutaways':'broll.png','Narration Studio':'narration.png','Scene scripts':'scripts.png','Transitions':'transitions.png'}
+        pictures={'Animated titles':'titles.png','Spoken word timing':'words.png','Tutorial pointers':'tutorial.png','B-roll cutaways':'broll.png','Narration Studio':'narration.png','Scene scripts':'scripts.png','Transitions':'transitions.png'}
         if title in pictures:
             self.frames=[tk.PhotoImage(file=str(MEDIA/pictures[title]))]
+            if title=='Animated titles':self.frames[0]=self.frames[0].subsample(2)
             b.image_create('end',image=self.frames[0])
         if title in (NAMES[1],NAMES[3]):
             if title==NAMES[1]:

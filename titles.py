@@ -63,6 +63,7 @@ def split(c, at):
 
 def graph(source, layers, folder, instant=False):
     events=[]
+    styles=[]
     for index,c in enumerate(layers):
         if c['kind']!=KIND:continue
         colour=c['colour']
@@ -70,9 +71,8 @@ def graph(source, layers, folder, instant=False):
         align={'Left':4,'Centre':5,'Right':6}[c['anchor']]
         style=f'T{index}'
         border=3 if c['panel'] else 1
-        styles=f'Style: {style},{c["font"]},{c["size"]},&H00{bgr},&H00FFFFFF,&H001A1010,&H80000000,-1,0,0,0,100,100,0,0,{border},4,0,{align},0,0,0,1\n'
-        if not events:header=HEADER
-        header=header.replace('[Events]',styles+'[Events]')
+        style_line=f'Style: {style},{c["font"]},{c["size"]},&H00{bgr},&H00FFFFFF,&H001A1010,&H80000000,-1,0,0,0,100,100,0,0,{border},4,0,{align},0,0,0,1\n'
+        styles.append(style_line)
         keys=c['keys']
         if instant:
             k=sample(keys,100*c['elapsed']/c['duration'])
@@ -89,6 +89,7 @@ def graph(source, layers, folder, instant=False):
             events.append(f'Dialogue: {index},{stamp(start)},{stamp(end)},{style},,0,0,0,,{{{tags}}}{text}\n')
     if not events:return [],source
     path=Path(folder).resolve()/'titles.ass'
+    header=HEADER.replace('[Events]',''.join(styles)+'[Events]')
     path.write_text(header+''.join(events),encoding='utf8')
     escaped=path.as_posix().replace(':',r'\:').replace("'",r"'\\\''")
     return [f"{source}ass=filename='{escaped}'[titled]"],'[titled]'
@@ -110,7 +111,7 @@ def dialog(root, initial, frame, commit, help_text):
         ctl=ttk.Combobox(row,textvariable=var,values=choices,state='readonly',width=18) if choices else ttk.Entry(row,textvariable=var,width=20)
         ctl.pack(side='right',fill='x',expand=True)
         return var
-    preset=field(left,'Animation',next(iter(PRESETS)),tuple(PRESETS))
+    preset=field(left,'Preset to apply',next(iter(PRESETS)),tuple(PRESETS))
     ttk.Button(left,text='Apply preset (replace keys)',command=lambda:reset()).pack(fill='x')
     ttk.Label(left,text='Title text · Enter adds a line').pack(anchor='w',pady=(10,0))
     text=tk.Text(left,width=32,height=4,wrap='word',undo=True)
@@ -131,7 +132,10 @@ def dialog(root, initial, frame, commit, help_text):
     ttk.Label(left,text='Click the colour above to change it.').pack(anchor='w')
     canvas=tk.Canvas(right,width=448,height=252,bg='#11202a',highlightthickness=0,cursor='crosshair')
     canvas.pack()
-    ttk.Label(right,text='Click the picture to position the text. Preview checks the current key.').pack()
+    ttk.Label(right,text='Click to position text. Release the slider to sample a moment.').pack()
+    scrub=tk.DoubleVar(w,50)
+    slider=ttk.Scale(right,from_=0,to=100,variable=scrub)
+    slider.pack(fill='x',pady=3)
     keys=[list(k) for k in initial['keys']]
     line=ttk.Frame(right);line.pack(fill='x')
     box=tk.Listbox(line,height=5,width=22,exportselection=False)
@@ -141,7 +145,8 @@ def dialog(root, initial, frame, commit, help_text):
     message=tk.StringVar(w)
     ttk.Label(right,textvariable=message,wraplength=460).pack(anchor='w')
     def select(k):
-        for v,n in zip(values,k):v.set(f'{n:.10g}')
+        scrub.set(k[0])
+        for v,n in zip(values,k):v.set(str(n))
     def reload(k):
         box.delete(0,'end')
         for f in keys:box.insert('end',f'{f[0]:g}%    ({f[1]:g}, {f[2]:g})')
@@ -161,7 +166,8 @@ def dialog(root, initial, frame, commit, help_text):
         preview()
     def read(store=False):
         k=[float(v.get()) for v in values]
-        frames=sorted([f for f in keys if abs(f[0]-k[0])>1e-8]+[k])
+        frames=sorted([f for f in keys if f[0]!=k[0]]+[k])
+        if not store and k==sample(keys,k[0]):frames=keys
         c=make(float(at.get()),float(duration.get()),text.get('1.0','end-1c'),frames,font.get(),float(size.get()),colour.get(),anchor.get(),panel.get())
         if store:
             keys[:]=frames
@@ -191,6 +197,11 @@ def dialog(root, initial, frame, commit, help_text):
         box.selection_clear(0,'end')
         select(sample(keys,pct))
         preview()
+    def scrub_to(_):
+        values[0].set(round(scrub.get(),1))
+        interpolate()
+    slider.bind('<ButtonRelease-1>',scrub_to)
+    slider.bind('<KeyRelease>',scrub_to)
     def remove():
         if not box.curselection():return
         i=box.curselection()[0]
@@ -200,10 +211,7 @@ def dialog(root, initial, frame, commit, help_text):
         keys.pop(i);reload(keys[i-1]);preview()
     def save():
         try:
-            c,k=read()
-            if all(abs(a-b)<1e-7 for a,b in zip(k,sample(keys,k[0]))) and not any(f[0]==k[0] for f in keys):
-                c['keys']=keys
-            commit(c)
+            commit(read()[0])
         except ValueError as exc:message.set(str(exc));return
         w.destroy()
     bar=ttk.Frame(right);bar.pack(pady=4)
@@ -216,9 +224,6 @@ def dialog(root, initial, frame, commit, help_text):
     ttk.Button(actions,text='Cancel',command=w.destroy).pack(side='right')
     w.bind('<F1>',help_)
     w.bind('<Escape>',lambda _:w.destroy())
-    reload(keys[len(keys)//2])
-    if len(keys)==2:
-        values[0].set(50)
-        interpolate()
-        return
-    preview()
+    reload(keys[0])
+    values[0].set(50)
+    interpolate()

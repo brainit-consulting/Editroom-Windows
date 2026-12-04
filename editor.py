@@ -969,14 +969,26 @@ def main(recovery_dir=None):
     controls.wrap(top)
     controls.wrap(bottom)
     controls.wrap(fields,pairs=True)
+    columns=[1]
     def resize_stage(event):
         if event.widget not in (root,top,bottom,fields,tools,lane,clock,message,bands.canvas):return
         reserved=sum(w.winfo_reqheight()+8 for w in (top,bottom,fields))
         reserved+=timeline.winfo_reqheight()+clock.winfo_reqheight()+message.winfo_reqheight()+10
         if lane.winfo_manager():reserved+=lane.winfo_reqheight()
         if bands.canvas.winfo_manager():reserved+=bands.canvas.winfo_reqheight()
-        minimum=max(224,tools.winfo_reqheight())
         rows_height=box.winfo_reqheight()
+        heading,*buttons=tools.winfo_children()
+        tall=heading.winfo_reqheight()+8+sum(w.winfo_reqheight()+4 for w in buttons)
+        count=2 if root.winfo_height()-reserved-rows_height<tall else 1
+        if count!=columns[0]:
+            columns[0]=count
+            for w in (heading,*buttons):
+                w.pack_forget()
+                w.grid_forget()
+            heading.grid(row=0,columnspan=count,pady=4)
+            for j,w in enumerate(buttons):
+                w.grid(row=1+j//count,column=j%count,sticky='ew',padx=4,pady=2)
+        minimum=max(194,heading.winfo_reqheight()+8+sum(max(w.winfo_reqheight() for w in buttons[j:j+2])+4 for j in range(0,len(buttons),2)))
         root.minsize(960,max(680,reserved+minimum+rows_height))
         height=max(minimum,root.winfo_height()-reserved-rows_height)
         if int(stage['height'])!=height:stage.configure(height=height)
