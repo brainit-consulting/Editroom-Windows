@@ -28,6 +28,19 @@ with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as d:
             time.sleep(.01)
         assert monitor.frame.width()*9==monitor.frame.height()*16 and monitor.frame.width()>=384
         canvas.event_generate('<B1-Motion>',x=canvas.winfo_width()//4,y=25)
+        # A centered zoom changes pixel scale but keeps ruler and picture aligned.
+        clock=next(w for w in widgets if any(x.winfo_class()=='TScrollbar' and str(x['orient'])=='horizontal' for x in w.winfo_children()) and any(x.winfo_class()=='Canvas' for x in w.winfo_children()))
+        ruler=next(x for x in clock.winfo_children() if x.winfo_class()=='Canvas')
+        zoom=next(x for x in clock.winfo_children() if x.winfo_class()=='TButton' and x['text']=='+')
+        zoom.invoke()
+        zoom.invoke()
+        root.update()
+        assert canvas.canvasx(0)>0 and abs(canvas.canvasx(0)-ruler.canvasx(0))<2
+        ruler.event_generate('<Button-1>',x=ruler.winfo_width()//2,y=8)
+        next(x for x in clock.winfo_children() if x.winfo_class()=='TButton' and 'Fit' in x['text']).invoke()
+        root.update()
+        assert canvas.canvasx(0)==0
+        canvas.event_generate('<Button-1>',x=canvas.winfo_width()//4,y=25)
         buttons['Split'].invoke()
         assert box.size()==2 and '0.500' in box.get(0)
         buttons['Undo'].invoke()

@@ -245,22 +245,77 @@ def main(recovery_dir=None):
     box=t.Listbox(root,height=3,bg='#263342',fg='white',selectbackground='#126f78',exportselection=False)
     box.pack(fill='both',expand=True,padx=16)
     timeline=t.Canvas(root,cursor='hand2',height=70,bg='#101820',highlightthickness=0)
-    clock=t.Label(root,text='0.00 / 0.00 s',anchor='e',bg='#192028',fg='#d5e8ef')
+    clock=t.Frame(root,height=52,bg='#192028')
+    readout=t.Label(clock,anchor='e',bg='#192028',fg='#d5e8ef')
+    readout.place(relx=1,anchor='ne')
     clock.pack(fill='x',padx=16)
     timeline.pack(fill='x',padx=16)
+    ruler=t.Canvas(clock,bg='#192028',highlightthickness=0,height=22)
+    ruler.place(x=0,rely=1,anchor='sw',relwidth=1,height=17)
+    zoom=1
+    origin=0.
+    def span():return max(1,timeline.winfo_width())*zoom
+    def align():
+        nonlocal origin
+        origin=max(0,min(origin,1-1/zoom))
+        for canvas in (timeline,ruler,lane):
+            canvas.configure(scrollregion=(0,0,span(),canvas.winfo_height()))
+            canvas.xview_moveto(origin)
+        if bands is not None:
+            bands.zoom=zoom
+            bands.origin=origin
+            bands.canvas.xview_moveto(origin)
+        scroll.set(origin,origin+1/zoom)
+    def pan(op,value,*units):
+        nonlocal origin
+        origin=float(value) if op=='moveto' else origin+int(value)*(.85 if units[0]=='pages' else .08)/zoom
+        align()
+    def magnify(factor):
+        nonlocal zoom,origin
+        try:center=position()/(tracks.length(rows) or 1)
+        except (ValueError,IndexError,t.TclError):center=origin+.5/zoom
+        zoom=min(16,max(1,int(zoom*factor)))
+        origin=center-.5/zoom
+        fit.configure(text=f'{zoom}×  Fit')
+        align()
+        draw()
+        draw_voice()
+        bands.draw()
+    from tkinter import ttk
+    for x,title,factor in [(142,'−',.5),(192,'+',2)]:
+        ttk.Button(clock,padding=0,text=title,command=lambda f=factor:magnify(f)).place(x=x,y=0,width=48,height=34)
+    fit=ttk.Button(clock,padding=0,text='1×  Fit',command=lambda:magnify(0))
+    fit.place(x=242,y=0,width=92,height=34)
+    scroll=ttk.Scrollbar(clock,orient='horizontal',command=pan)
+    scroll.place(x=345,y=6,relwidth=1,width=-505)
+    def ticks(*_):
+        ruler.delete('all')
+        total=tracks.length(rows)
+        width=span()
+        if not total or width<60:return
+        step=next((n*10**k for k in range(-3,10) for n in (1,2,5) if n*10**k*width/total>=85),total)
+        for j in range(int(total/step)+1):
+            sec=j*step
+            x=sec*width/total
+            ruler.create_line(x,6,x,21,fill='#7295ae')
+            if x+63<width:ruler.create_text(x+5,11,anchor='w',text=f'{sec:g}s',fill='#bdd4e6')
+    ruler.bind('<Configure>',ticks)
+    bands=None
     saved=state()
     future=[]
     history=[]
     previous=state()
     label_font=controls.font.nametofont('TkDefaultFont')
     def draw(*_):
+        align()
+        ticks()
         timeline.delete('all')
         total=sum(c['end']-c['start'] for c in rows)
         x=0
         shelf.sequence=[Path(c['path']) for c in rows]
         if not rows:timeline.create_text(20,34,anchor='w',fill='#bcd1e6',text='＋   Drop video here to start your timeline')
         for i,c in enumerate(rows):
-            w=timeline.winfo_width()*(c['end']-c['start'])/total
+            w=span()*(c['end']-c['start'])/total
             timeline.create_rectangle(x,5,x+w,62,fill='#168486' if i in box.curselection() else '#395575')
             available=w-14
             thumb=shelf.images.get(Path(c['path']))
@@ -285,8 +340,9 @@ def main(recovery_dir=None):
             x+=w
         cursor()
     def cursor():
+        if bands is not None:bands.marker()
         timeline.delete('cursor')
-        clock.configure(text='0.00 / 0.00 s')
+        readout.configure(text='0.00 / 0.00 s')
         if not rows or not box.curselection():return
         i=index()
         try:point=float(values[3].get())
@@ -294,7 +350,7 @@ def main(recovery_dir=None):
         if not rows[i]['start']<=point<=rows[i]['end']:return
         elapsed=sum(c['end']-c['start'] for c in rows[:i])+point-rows[i]['start']
         total=sum(c['end']-c['start'] for c in rows)
-        width=timeline.winfo_width()
+        width=span()
         x=width*elapsed/total
         timeline.create_line(x,0,x,70,fill='#ffcb60',width=5,tags='cursor')
         grip=max(10,min(width-10,x))
@@ -302,10 +358,10 @@ def main(recovery_dir=None):
         for dx in (-2,2):
             timeline.create_line(grip+dx,31,grip+dx,39,fill='#122334',tags='cursor')
         warning='Voice exceeds video     ' if any(v['at']+v['duration']>total for v in voices) else ''
-        clock.configure(text=f'{warning}{elapsed:.2f} / {total:.2f} s')
+        readout.configure(text=f'{warning if clock.winfo_width()>850 else (chr(9888) if warning else str())}{elapsed:.2f} / {total:.2f} s')
     drag=[None]
     def target(x):
-        remaining=max(0,x)/timeline.winfo_width()*sum(c['end']-c['start'] for c in rows)
+        remaining=max(0,timeline.canvasx(x))/span()*sum(c['end']-c['start'] for c in rows)
         for i,c in enumerate(rows):
             remaining-=c['end']-c['start']
             if remaining<0:return i
@@ -313,11 +369,11 @@ def main(recovery_dir=None):
     resizing=[None]
     def edge(x):
         for i,c in enumerate(rows):
-            if tracks.image(c['path']) and abs(boundary(None,i+1)-x)<=7:return i
+            if tracks.image(c['path']) and abs(boundary(None,i+1)-timeline.canvasx(x))<=7:return i
     def start_seek(e):
         i=edge(e.x)
         if i is None:return seek(e)
-        resizing[0]=(i,e.x,tracks.length(rows)/max(1,timeline.winfo_width()),rows[i]['end'])
+        resizing[0]=(i,e.x,tracks.length(rows)/span(),rows[i]['end'])
     def begin_move(e):
         if rows:drag[0]=target(e.x)
     def moving(e):
@@ -346,7 +402,7 @@ def main(recovery_dir=None):
         if drag[0] is not None:
             moving(e)
             return
-        offset=min(0.999999,max(0,e.x)/timeline.winfo_width())*sum(c['end']-c['start'] for c in rows)
+        offset=min(0.999999,max(0,timeline.canvasx(e.x))/span())*sum(c['end']-c['start'] for c in rows)
         for i,c in enumerate(rows):
             length=c['end']-c['start']
             if offset<length:
@@ -360,6 +416,12 @@ def main(recovery_dir=None):
 
                 return
             offset-=length
+    def ruler_seek(e):
+        from types import SimpleNamespace
+        seek(SimpleNamespace(x=e.x*timeline.winfo_width()/max(1,ruler.winfo_width()),num=1))
+    ruler.configure(cursor='hand2')
+    ruler.bind('<Button-1>',ruler_seek)
+    ruler.bind('<B1-Motion>',ruler_seek)
     timeline.bind('<Configure>',draw)
     timeline.bind('<Button-1>',start_seek)
     timeline.bind('<Motion>',lambda e:timeline.configure(cursor='sb_h_double_arrow' if edge(e.x) is not None else 'hand2'))
@@ -431,6 +493,7 @@ def main(recovery_dir=None):
     root.bind('<Control-y>',redo)
     lane=t.Canvas(root,height=28,bg='#101820',highlightthickness=0,cursor='hand2')
     def draw_voice(*_):
+        align()
         lane.delete('all')
         if not voices:
             lane.pack_forget()
@@ -438,12 +501,12 @@ def main(recovery_dir=None):
         if not lane.winfo_manager():lane.pack(before=fields,fill='x',padx=16)
         total=sum(c['end']-c['start'] for c in rows)
         if not total:return
-        scale=lane.winfo_width()/total
+        scale=span()/total
         # Group overlapping takes into one labelled span without changing the mix.
         spans=[]
         for n,c in sorted(enumerate(voices,1),key=lambda pair:pair[1]['at']):
             x=c['at']*scale
-            end=min(lane.winfo_width(),x+c['duration']*scale)
+            end=min(span(),x+c['duration']*scale)
             if spans and x<spans[-1][1]:
                 spans[-1][1]=max(spans[-1][1],end)
                 spans[-1][3]+=1
@@ -529,9 +592,9 @@ def main(recovery_dir=None):
     def boundary(x,i=None):
         edges=[0]
         for c in rows:edges.append(edges[-1]+c['end']-c['start'])
-        width=timeline.winfo_width()
+        width=span()
         pixels=[max(2,min(width-2,width*v/(edges[-1] or 1))) for v in edges]
-        return pixels[i] if i is not None else min(range(len(edges)),key=lambda j:abs(pixels[j]-x))
+        return pixels[i] if i is not None else min(range(len(edges)),key=lambda j:abs(pixels[j]-timeline.canvasx(x)))
     shelf.connect(timeline,box,insert_media,boundary)
     def project(save,recover=False):
         nonlocal recovery
@@ -794,6 +857,10 @@ def main(recovery_dir=None):
                 return 'break'
             window.bind('<F1>',track_help)
     bands=tracks.Bands(root,rows,layers,fields,refresh_tracks,selected,edit_tracks,status)
+    bands.point=position
+    t.Checkbutton(clock,text="Snap layers",variable=bands.snap,bg="#192028",fg="white",selectcolor="#168486").pack(side="left",anchor="n")
+    clock.pack_propagate(False)
+
     button(tools,'Tracks',edit_tracks)
     def overlay():
         paths=shelf.selected()
