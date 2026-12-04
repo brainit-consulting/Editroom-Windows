@@ -3,7 +3,7 @@ import scenes,transitions,tracks,updates
 import narration
 from copy import deepcopy
 import word_timing
-import tutorial
+import tutorial, titles
 import helpguide, agents_ui
 import tkinter as t, json, subprocess as sp, os, tempfile, threading, queue
 from tkinter import filedialog as fd, messagebox as mb
@@ -158,7 +158,7 @@ def main(recovery_dir=None):
     def state():
         return deepcopy([rows,voices,layers])
     def document():
-        if layers or any(tracks.image(c["path"]) for c in rows):return dict(format=9 if any(c.get(k) for c in layers for k in tracks.MIX_FLAGS) else 8 if any(v.get("binding") for v in layers) else 7 if any(v['kind']==tutorial.KIND for v in layers) else 6 if any(v["kind"]=="B-roll" for v in layers) else 4,clips=rows,narration=voices,layers=layers)
+        if layers or any(tracks.image(c["path"]) for c in rows):return dict(format=10 if any(v["kind"]==titles.KIND for v in layers) else 9 if any(c.get(k) for c in layers for k in tracks.MIX_FLAGS) else 8 if any(v.get("binding") for v in layers) else 7 if any(v['kind']==tutorial.KIND for v in layers) else 6 if any(v["kind"]=="B-roll" for v in layers) else 4,clips=rows,narration=voices,layers=layers)
         advanced=any(v.get('anchor') for v in voices) or any(c.get('transition') for c in rows)
         return dict(format=3 if advanced else 2,clips=rows,narration=voices) if voices or advanced else rows
     events=queue.Queue()
@@ -208,7 +208,7 @@ def main(recovery_dir=None):
         if c['start']<=position<c['end']:
             units=max(12,min(64,(monitor.winfo_height()-4)//9,(monitor.winfo_width()-4)//16))
             at=sum(r['end']-r['start'] for r in rows[:box.curselection()[0]])+position-c['start']
-            active=[dict(v,elapsed=at-v['at']) for v in layers if v['kind'] in tracks.VISUAL+(tutorial.KIND,) and v['at']<=at<v['at']+v['duration']]
+            active=[dict(v,elapsed=at-v['at']) for v in layers if v['kind'] in tracks.VISUAL+(tutorial.KIND,titles.KIND) and v['at']<=at<v['at']+v['duration']]
             pending[0]=(generation[0],c.copy(),position,grade_filter(c),f'{16*units}:{9*units}',active)
     def frame_bytes(c,position,grade,size,active):
         with tempfile.TemporaryDirectory() as folder:
@@ -217,6 +217,8 @@ def main(recovery_dir=None):
             vf=grade+f',scale={size}:force_original_aspect_ratio=decrease:force_divisible_by=2,pad={size}:(ow-iw)/2:(oh-ih)/2,setsar=1'
             if still:vf+=tracks.motion(c,size,'30',1,(position-c['start'])/(c['end']-c['start']))
             extra,graph,video=tracks.composite('[base]',tracks.visuals(active),size,1,True)
+            more,video=titles.graph(video,active,folder,instant=True)
+            graph.extend(more)
             more,video=tutorial.graph(video,[v for v in active if v['kind']==tutorial.KIND],folder,instant=True)
             graph.extend(more)
             data=run(['ffmpeg','-v','error',*args,'-i',c['path'],*extra,'-filter_complex',';'.join(['[0:v:0]'+vf+'[base]']+graph),'-map',video,'-frames:v','1','-threads','1','-f','image2pipe','-c:v','png','pipe:1'])
@@ -622,7 +624,7 @@ def main(recovery_dir=None):
                 extra=[]
                 audio=[]
                 if isinstance(data,dict):
-                    if data.get('format') not in (2,3,4,5,6,7,8,9):raise ValueError('Unsupported project version')
+                    if data.get('format') not in (2,3,4,5,6,7,8,9,10):raise ValueError('Unsupported project version')
                     extra=data.get('layers',[])
                     audio=data['narration']
                     data=data['clips']
@@ -833,7 +835,7 @@ def main(recovery_dir=None):
         d=min(total,2.)
         initial=layers[i] if i is not None else tutorial.make(min(position(),total-d),duration=d,travel=d*.3,click_at=d*.45)
         def frame(at,cue):
-            active=[dict(v,elapsed=at-v['at']) for v in tracks.visuals(layers) if v['at']<=at<v['at']+v['duration']]
+            active=[dict(v,elapsed=at-v['at']) for v in layers if v["kind"] in tracks.VISUAL+(titles.KIND,) and v['at']<=at<v['at']+v['duration']]
             if cue:active.append(dict(cue,elapsed=at-cue['at']))
             for clip in rows:
                 length=clip['end']-clip['start']
@@ -852,9 +854,31 @@ def main(recovery_dir=None):
             else:layers[i]=c
             refresh_voice(c['at'])
         tutorial.dialog(root,initial,frame,takes,commit,helpguide.PAGES['Tutorial pointers'])
+    def edit_title(i=None):
+        total=tracks.length(rows)
+        if total<.1:raise ValueError('Add a picture or video first.')
+        start=min(position(),total-.1)
+        initial=layers[i] if i is not None else titles.make(start,min(4,max(.1,total-start)),'Your title',titles.PRESETS['Opening zoom'][3],size=106)
+        def frame(at,title):
+            stack=list(layers)
+            if i is None:stack.append(title)
+            else:stack[i]=title
+            active=[dict(v,elapsed=at-v['at']) for v in stack if v['at']<=at<v['at']+v['duration']]
+            for clip in rows:
+                length=clip['end']-clip['start']
+                if at<length:return frame_bytes(clip,clip['start']+at,grade_filter(clip),'448:252',active)
+                at-=length
+            raise ValueError('This key falls outside the movie. Shorten the title or extend the movie.')
+        def commit(c):
+            if c['at']>=total:raise ValueError('Start the title inside the movie.')
+            if i is None:layers.append(c)
+            else:layers[i]=c
+            refresh_voice(min(total-.001,c['at']+c['duration']/2))
+        titles.dialog(root,initial,frame,commit,helpguide.PAGES['Animated titles'])
     def edit_tracks(initial=None):
+        if initial is not None and layers[initial]['kind']==titles.KIND:return edit_title(initial)
         if initial is not None and layers[initial]['kind']==tutorial.KIND:return edit_cue(initial)
-        tracks.dialog(root,rows,layers,selected,refresh_tracks,position,initial,edit_cue)
+        tracks.dialog(root,rows,layers,selected,refresh_tracks,position,initial,edit_tracks)
         window=root.grab_current()
         if window:
             def track_help(_):
@@ -866,6 +890,7 @@ def main(recovery_dir=None):
     t.Checkbutton(clock,text="Snap layers",variable=bands.snap,bg="#192028",fg="white",selectcolor="#168486").pack(side="left",anchor="n")
     clock.pack_propagate(False)
 
+    button(tools,'Titles',edit_title)
     button(tools,'Tracks',edit_tracks)
     def overlay():
         paths=shelf.selected()

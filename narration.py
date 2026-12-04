@@ -121,18 +121,21 @@ def mix(voices,picture=0,layers=(),size="1920:1080",quality=18,folder=None,fps="
     filters.append(''.join(labels)+f'amix=inputs={len(labels)}:duration=first:normalize=0,alimiter=limit=0.95:level=0:latency=1[mix]')
     overlays=tracks.visuals(layers)
     extra,graph,video=tracks.composite(f'[{picture}:v]',overlays,size,picture+len(voices)+len(sounds)+1)
-    import tutorial
+    import tutorial, titles
+    has_titles=any(v['kind']==titles.KIND for v in layers)
+    more,video=titles.graph(video,layers,folder)
+    graph.extend(more)
     cues=[v for v in layers if v['kind']==tutorial.KIND]
     more,video=tutorial.graph(video,cues,folder,fps)
     graph.extend(more)
-    codec=['libx264','-preset','veryfast','-crf',str(quality),'-pix_fmt','yuv420p'] if overlays or cues else ['copy']
+    codec=['libx264','-preset','veryfast','-crf',str(quality),'-pix_fmt','yuv420p'] if overlays or cues or has_titles else ['copy']
     spec=';'.join(filters+graph)
     options=['-filter_complex',spec]
     if cues and len(spec)>8000:
         script=Path(folder)/'mix.ffgraph'
         script.write_text(spec,encoding='utf8')
         options=['-filter_complex_script',str(script)]
-    return args+extra+options+['-map',video if overlays or cues else f'{picture}:v:0','-map','[mix]','-ac','2','-c:v',*codec]
+    return args+extra+options+['-map',video if overlays or cues or has_titles else f'{picture}:v:0','-map','[mix]','-ac','2','-c:v',*codec]
 
 
 def load(items,folder):
