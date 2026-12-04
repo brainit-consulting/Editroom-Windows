@@ -53,6 +53,12 @@ def motion(c,size,fps,frames,fraction=None):
     x={'Pan left':f'(iw-iw/zoom)*(1-({progress}))','Pan right':f'(iw-iw/zoom)*({progress})'}.get(mode,'(iw-iw/zoom)/2')
     return f",scale=3840:-2,zoompan=z='{z}':x='{x}':y='(ih-ih/zoom)/2':d={frames}:s={size.replace(':','x')}:fps={fps}"
 
+MIX_FLAGS=('mute','solo','locked')
+MIXABLE=SOUNDS+('B-roll',)
+
+def audible(c,solo):
+    return not c.get('mute') and (not solo or c.get('solo',False))
+
 def make(path,kind,at,**opts):
     if kind=='Tutorial':return tutorial.make(at,**opts)
     path=str(Path(path).resolve())
@@ -70,6 +76,11 @@ def make(path,kind,at,**opts):
         source=narration.duration(path)
         item=dict(duration=source-opts.get('trim',0),trim=0.,gain=.35 if kind=='Music' else 1.,fade_in=0.,fade_out=0.,duck=kind=='Music')
         limits=dict(trim=(0,source),gain=(0,4),fade_in=(0,86400),fade_out=(0,86400))
+    if kind in MIXABLE:
+        for flag in MIX_FLAGS:
+            value=opts.pop(flag,False)
+            if type(value) is not bool:raise ValueError(flag+' must be on or off')
+            if value:item[flag]=True
     if set(opts)-set(item):raise ValueError('Unsupported layer settings')
     item.update(opts)
     for key,bounds in dict(limits,duration=(.001,86400)).items():item[key]=number(item[key],*bounds,key)
@@ -175,7 +186,7 @@ def dialog(root,rows,layers,selected,refresh,position,initial=None,cue_editor=No
         box.delete(0,'end')
         photos[:]=[i for i,c in enumerate(rows) if image(c['path'])]
         for i in photos:box.insert('end',f"Photo · clip {i+1}    {Path(rows[i]['path']).name}")
-        for c in layers:box.insert('end',f"{c['kind']}    {c['at']:.2f}–{c['at']+c['duration']:.2f}    {Path(c['path']).name}")
+        for c in layers:box.insert('end',''.join(k.upper()+' ' for k in MIX_FLAGS if c.get(k))+f"{c['kind']}    {c['at']:.2f}–{c['at']+c['duration']:.2f}    {Path(c['path']).name}")
         if box.size():
             index=max(0,min(index,box.size()-1));box.selection_set(index);box.see(index)
         select()
@@ -235,13 +246,22 @@ def dialog(root,rows,layers,selected,refresh,position,initial=None,cue_editor=No
             if 'duck' in item:
                 values['duck']=tk.BooleanVar(value=item['duck'])
                 ttk.Checkbutton(form,text='Lower during narration using each voice’s background level',variable=values['duck']).pack(anchor='w')
+        if item.get('kind') in MIXABLE:
+            switches=ttk.Frame(form)
+            switches.pack(fill='x')
+            for key,title in zip(MIX_FLAGS,('Mute','Solo (also on export)','Lock layer')):
+                values[key]=tk.BooleanVar(w,item.get(key,False))
+                ttk.Checkbutton(switches,text=title,variable=values[key]).pack(side='left',padx=4)
         def apply():
-            opts={k:v.get() if k in ('kind','duck','motion','framing','border','border_color') else float(v.get()) for k,v in values.items()}
+            if not still and item.get('locked') and values['locked'].get():
+                raise ValueError('Clear Lock layer before applying changes.')
+            opts={k:v.get() if k in MIX_FLAGS or k in ('kind','duck','motion','framing','border','border_color') else float(v.get()) for k,v in values.items()}
             if still:
                 rows[photos[n]]=photo(dict(item,end=item['start']+opts['duration'],motion=opts['motion']))
             else:layers[i]=make(**dict(item,**opts))
             refresh(photos[n] if still else selected());reload(n)
         def remove():
+            if layers[i].get("locked"):raise ValueError("Unlock this layer before removing it.")
             layers.pop(i);refresh(selected());reload(n)
         row=ttk.Frame(form);row.pack(fill='x',pady=5)
         ttk.Button(row,text='Apply changes',command=apply).pack(side='left')
@@ -272,6 +292,7 @@ class Bands:
         self.images={};self.pending=set();self.results=queue.Queue()
         w.bind('<Configure>',lambda _:self.draw())
         w.bind('<Button-1>',self.begin)
+        w.bind('<Alt-Button-1>',self.begin)
         w.bind('<B1-Motion>',self.move)
         w.bind('<ButtonRelease-1>',self.finish)
         w.bind('<Double-Button-1>',self.open)
@@ -281,7 +302,7 @@ class Bands:
         if not self.results.empty():
             key,data=self.results.get()
             self.pending.discard(key)
-            if len(self.images)>48:self.images.clear()
+            if len(self.images)>256:self.images.pop(next(iter(self.images)))
             self.images[key]=tk.PhotoImage(data=data,format='png') if data else None
             self.draw()
         self.canvas.after(150,self.poll)
@@ -318,20 +339,34 @@ class Bands:
                 else:
                     w.create_rectangle(x,y+1,end,y+32,fill=color,outline='#40ffff' if c is self.active else '#a0c3d9',width=2,tags=tag)
                     width=int(end-x)
-                    if width>104 and kind in SOUNDS:
-                        key=(c['path'],c['trim'],min(c['duration'],total-c['at']),min(8192,width-92))
-                        if self.images.get(key):w.create_image(x+82,y+16,anchor='w',image=self.images[key],tags=tag)
-                        elif key not in self.images and not self.pending:
-                            self.pending.add(key);threading.Thread(target=self.wave,args=(key,),daemon=True).start()
-                    if width>66:
-                        caption=kind
-                        if kind in VISUAL and width>170:
-                            from tkinter import font
-                            face=font.nametofont('TkDefaultFont')
-                            caption=label
-                            while len(caption)>len(kind) and face.measure(caption+'…')>width-18:caption=caption[:-1]
-                            if caption!=label:caption+='…'
-                        w.create_text(x+5,y+16,anchor='w',text=caption,fill='white',tags=tag)
+                    flags=' '.join(k.upper() for k in MIX_FLAGS if c.get(k))
+                    left=max(x,self.origin*pixels)
+                    if kind in SOUNDS:
+                        # Each waveform pixel represents the same time as the ruler above.
+                        # Tile long bands so zoom never stretches or truncates the waveform.
+                        first=max(0,int((left-x)//1024)*1024)
+                        for offset in range(first,min(width,first+w.winfo_width()+1024),1024):
+                            size=min(1024,width-offset)
+                            key=(c['path'],c['trim']+offset/self.scale,size/self.scale,size)
+                            if self.images.get(key):
+                                w.create_image(x+offset,y+21,anchor='w',image=self.images[key],tags=tag)
+                            elif key not in self.images and not self.pending:
+                                self.pending.add(key)
+                                threading.Thread(target=self.wave,args=(key,),daemon=True).start()
+                        level=y+29-min(18,12*math.sqrt(c['gain']))
+                        f1=x+c['fade_in']*self.scale
+                        f2=x+(c['duration']-c['fade_out'])*self.scale
+                        w.create_line(x,y+31,f1,level,f2,level,x+c['duration']*self.scale,y+31,fill='#ffcb60',width=2,tags=tag)
+                        label=f"{kind}  {c['gain']:.0%}  "+('DUCK  ' if c['duck'] else '')+Path(c['path']).name
+                    if end-left>48:
+                        from tkinter import font
+                        face=font.nametofont('TkDefaultFont')
+                        caption=(flags+'  '+label).strip()
+                        while caption and face.measure(caption)>end-left-16:caption=caption[:-1]
+                        if caption:
+                            cy=y+9 if kind in SOUNDS else y+16
+                            w.create_rectangle(left+4,cy-8,left+10+face.measure(caption),cy+8,fill='#142436',outline='',tags=tag)
+                            w.create_text(left+6,cy,anchor='w',text=caption,fill='#ffcb60' if flags else 'white',tags=tag)
                     w.create_line(x+2,y+4,x+2,y+28,width=3,fill="#75ebff",tags=tag)
                     w.create_line(end-2,y+4,end-2,y+28,width=3,fill='#ffd572',tags=tag)
                 y+=34
@@ -372,6 +407,14 @@ class Bands:
         i=self.choose()
         if i is None:return
         m=tk.Menu(self.canvas,tearoff=False)
+        if self.active['kind'] in MIXABLE:
+            for flag,title in [('mute','Mute'),('solo','Solo for playback and export'),('locked','Lock layer')]:
+                m.add_checkbutton(label=title,variable=self.switch(m,flag),command=lambda f=flag:self.toggle(f),
+                                  state='disabled' if self.active.get('locked') and flag!='locked' else 'normal')
+            if self.active['kind'] in SOUNDS:
+                m.add_checkbutton(label='Duck during narration',variable=self.switch(m,'duck'),command=lambda:self.toggle('duck'),
+                                  state='disabled' if self.active.get('locked') else 'normal')
+            m.add_separator()
         m.add_command(label='Layer settings…',command=lambda:self.edit(i))
         m.add_command(label='Split at playhead',state='disabled' if self.active['kind']==tutorial.KIND else 'normal',command=lambda:self.action('split'))
         m.add_command(label='Duplicate after layer',command=lambda:self.action('copy'))
@@ -379,9 +422,24 @@ class Bands:
         m.add_separator()
         m.add_checkbutton(label='Snap while dragging',variable=self.snap)
         try:m.tk_popup(e.x_root,e.y_root)
-        finally:m.grab_release()
+        finally:
+            m.grab_release()
+            m.destroy()
 
-    def apply(self,items):
+    def switch(self,menu,key):
+        # Keep the Tcl check state alive for the lifetime of this menu.
+        var=tk.BooleanVar(menu,bool(self.active.get(key)))
+        setattr(menu,'flag_'+key,var)
+        return var
+
+    def toggle(self,key):
+        if self.active.get('locked') and key!='locked':return
+        self.apply([dict(self.active,**{key:not self.active.get(key)})],unlock=key=='locked')
+
+    def apply(self,items,unlock=False):
+        if self.active.get('locked') and not unlock:
+            self.status.set('Layer locked. Right-click and clear Lock layer first.')
+            return
         i=next((j for j,c in enumerate(self.layers) if c is self.active),None)
         if i is None:return
         checked=[make(**c) for c in items]
@@ -407,16 +465,33 @@ class Bands:
     def begin(self,e):
         if self.choose() is None or not length(self.rows):return
         c=self.active
+        if c.get('locked'):
+            self.status.set('Layer locked. Right-click to unlock.')
+            return
         a=c['at']*self.scale
         b=min(length(self.rows),c['at']+c['duration'])*self.scale
         margin=min(7,max(0,(b-a)/4))
         side='left' if abs(a-self.canvas.canvasx(e.x))<=margin else 'right' if abs(b-self.canvas.canvasx(e.x))<=margin else 'move'
+        if c['kind'] in SOUNDS:
+            if e.state&1 and side!='move':side='fade_in' if side=='left' else 'fade_out'
+            elif e.state&8 or e.state&0x20000:side='gain'
+        self.start_y=e.y
         self.drag=(side,e.x)
+        if c['kind'] in SOUNDS:
+            self.status.set('Alt-drag vertically for volume · Shift-drag an edge for fades · Right-click for mute, solo, lock and ducking')
+            return
         self.status.set('Drag either edge to trim · Right-click for split and more · Arrow keys nudge · Esc cancels')
 
     def proposal(self,e):
         side,x=self.drag
         c=self.active
+        if side=='gain':
+            return dict(c,gain=round(max(0,min(4,c['gain']+(self.start_y-e.y)/100)),2))
+        if side in ('fade_in','fade_out'):
+            other='fade_out' if side=='fade_in' else 'fade_in'
+            seconds=(e.x-x)/self.scale
+            if side=='fade_out':seconds=c['duration']-seconds
+            return dict(c,**{side:max(0,min(c['duration']-c[other],seconds))})
         end=c['at']+c['duration']
         base=min(length(self.rows),end) if side=='right' else c['at']
         at=base+(e.x-x)/self.scale
@@ -436,6 +511,10 @@ class Bands:
     def move(self,e):
         if not self.drag:return
         c=self.proposal(e)
+        side=self.drag[0]
+        if side in ('gain','fade_in','fade_out'):
+            self.status.set(f"Volume {c['gain']:.0%}    Fade in {c['fade_in']:.2f} s    Fade out {c['fade_out']:.2f} s    ·    Release to apply or Esc to cancel")
+            return
         a,b=c['at'],c['at']+c['duration']
         self.canvas.delete('guide')
         for t in (a,b):
@@ -445,9 +524,10 @@ class Bands:
     def finish(self,e):
         if not self.drag:return
         try:
-            if abs(e.x-self.drag[1])>=3:
+            distance=abs(e.y-self.start_y) if self.drag[0]=='gain' else abs(e.x-self.drag[1])
+            if distance>=3:
                 item=self.proposal(e)
-                if any(item[k]!=self.active[k] for k in ('at','duration')):self.apply([item])
+                if any(item[k]!=self.active[k] for k in ('at','duration','gain','fade_in','fade_out') if k in item):self.apply([item])
         except (ValueError,OSError,RuntimeError) as exc:self.status.set(str(exc))
         finally:self.cancel()
 
