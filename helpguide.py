@@ -232,11 +232,24 @@ Install faster-whisper in a local Python environment with python -m pip install 
 Linked projects use format 8. Save a copy before editing older projects."""
 PAGES['Narration Studio']+='\n\nNew Kokoro takes include word times. See Spoken word timing to align tutorial pointers or analyse recordings.'
 PAGES['Bring your own agent']+='\n\nUse narration_words and arrange_media to propose linked tutorial clicks. See Spoken word timing for permissions and an example.'
+PAGES['Audio mixer and layer locks']='''Practice with a movie, narration and a music file. Use Play sequence to hear the mix. Play clip auditions the source.
+
+1. Click Mute, Solo or Lock directly on a wide Music, Effects or B-roll band. A coloured button is on. For short bands, zoom in or right-click. You can also double-click the band, set the switches in Tracks and choose Apply changes. Mute silences its audio without hiding the picture. Solo isolates one or more bands and silences the main soundtrack and narration. Mute wins over Solo. Clear every Solo before exporting the full mix. The gold SOLO clock warns that the export will be isolated.
+
+2. On Music or Effects, hold Alt and drag vertically for volume. Up raises it. The percentage is gain, with 100% at original level. The waveform shows source activity. The gold line indicates the level and fades. Hold Shift and drag inward from either edge for a fade. For exact seconds or to reset a fade to zero, double-click the band and apply the settings.
+
+3. Right-click Music or Effects and enable Duck during narration. Music starts with this on. Set the background level for each take in Narration Studio. The sound dips for the scheduled take and comes back afterwards. Recorded microphone Effects do not trigger ducking. Solo silences narration and suspends ducking.
+
+4. Lock layer protects that band from edits, including agent placement changes. Right-click again to unlock. Undo still works. Mute, Solo and Lock are saved with the project. Projects using these switches need 0.14.0 or newer. Save a separate copy for older versions.
+
+Try a two-second fade at each end, lower music to 25%, then compare with ducking on and off. Listen through the full sequence before exporting.'''
+PAGES['Photos, music and overlays']+='\n\nRight-click a sound band for mixing. See Audio mixer and layer locks for volume, fades and solo.'
+PAGES['B-roll cutaways']+='\n\nRight-click a band for audio and locking options. See Audio mixer and layer locks.'
 NAMES=list(PAGES)
 TIPS={
     'Tutorial':(NAMES.index('Tutorial pointers'),'Animate a pointer and align its click to a spoken word.'),
     'Add B-roll':(NAMES.index('B-roll cutaways'),'Show the selected video over the main picture at the playhead. Its sound starts muted.'),
-    'Tracks':(NAMES.index('Photos, music and overlays'),'Adjust photos, overlays, music and effects.'),
+    'Tracks':(NAMES.index('Photos, music and overlays'),'Adjust layers, volume, fades, mute, solo and locks.'),
     'Add image overlay':(NAMES.index('Photos, music and overlays'),'Place a picture over the sequence.'),
 'Scripts':(13,'Write or review timed lines across clips.'),'Transitions':(14,'Choose an effect after this clip.'),'Narration':(12,'Generate speech, import audio and place recordings on the purple track.'),'Agents':(11,'Connect your assistant and control session access.'),'Rough cut…':(2,'Review highlight and quiet-pause suggestions. Save a separate project or apply with Undo.'),'Record…':(2,'Capture a game window or display. Preview first and check audio. F10 stops.'),'Import media':(2,'Browse OBS or drag files here, then drag to the timeline.'),'Import video':(2,'Append one or more videos.'),'Colour':(5,'Adjust brightness, contrast and saturation.'),
 'Fades':(6,'Fade picture and sound together.'),'Recover':(8,'Find an automatic recovery snapshot.'),
@@ -251,7 +264,7 @@ TIPS={
 'In (s)':(3,'First source second to keep.'),'Out (s)':(3,'Ending source boundary in seconds.'),
 'Volume (1 = original)':(6,'Use 0 to mute or 1 for original volume. Click Apply.'),
 'Split at source second':(3,'Enter a source time inside the clip, then click Split.'),
-'Timeline':(3,'Click the seconds ruler or drag to scrub. Shift-drag to reorder. Right-click a layer to split, duplicate or remove it.'),'Clips':(1,'Select a piece to edit.')}
+'Timeline':(3,'Click the seconds ruler or drag to scrub. Shift-drag to reorder. Right-click a band for editing and audio controls.'),'Clips':(1,'Select a piece to edit.')}
 
 class Guide:
     def __init__(self,root,practice):

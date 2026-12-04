@@ -158,7 +158,7 @@ def main(recovery_dir=None):
     def state():
         return deepcopy([rows,voices,layers])
     def document():
-        if layers or any(tracks.image(c["path"]) for c in rows):return dict(format=8 if any(v.get("binding") for v in layers) else 7 if any(v['kind']==tutorial.KIND for v in layers) else 6 if any(v["kind"]=="B-roll" for v in layers) else 4,clips=rows,narration=voices,layers=layers)
+        if layers or any(tracks.image(c["path"]) for c in rows):return dict(format=9 if any(c.get(k) for c in layers for k in tracks.MIX_FLAGS) else 8 if any(v.get("binding") for v in layers) else 7 if any(v['kind']==tutorial.KIND for v in layers) else 6 if any(v["kind"]=="B-roll" for v in layers) else 4,clips=rows,narration=voices,layers=layers)
         advanced=any(v.get('anchor') for v in voices) or any(c.get('transition') for c in rows)
         return dict(format=3 if advanced else 2,clips=rows,narration=voices) if voices or advanced else rows
     events=queue.Queue()
@@ -270,6 +270,7 @@ def main(recovery_dir=None):
         nonlocal origin
         origin=float(value) if op=='moveto' else origin+int(value)*(.85 if units[0]=='pages' else .08)/zoom
         align()
+        bands.draw()
     def magnify(factor):
         nonlocal zoom,origin
         try:center=position()/(tracks.length(rows) or 1)
@@ -358,6 +359,10 @@ def main(recovery_dir=None):
         for dx in (-2,2):
             timeline.create_line(grip+dx,31,grip+dx,39,fill='#122334',tags='cursor')
         warning='Voice exceeds video     ' if any(v['at']+v['duration']>total for v in voices) else ''
+        if any(c.get('solo') for c in layers):
+            readout.configure(text=f'SOLO   {elapsed:.2f}s',fg='#ffcb60')
+            return
+        readout.configure(fg='#d5e8ef')
         readout.configure(text=f'{warning if clock.winfo_width()>850 else (chr(9888) if warning else str())}{elapsed:.2f} / {total:.2f} s')
     drag=[None]
     def target(x):
@@ -617,7 +622,7 @@ def main(recovery_dir=None):
                 extra=[]
                 audio=[]
                 if isinstance(data,dict):
-                    if data.get('format') not in (2,3,4,5,6,7,8):raise ValueError('Unsupported project version')
+                    if data.get('format') not in (2,3,4,5,6,7,8,9):raise ValueError('Unsupported project version')
                     extra=data.get('layers',[])
                     audio=data['narration']
                     data=data['clips']

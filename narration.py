@@ -87,6 +87,7 @@ def mix(voices,picture=0,layers=(),size="1920:1080",quality=18,folder=None,fps="
     if not voices and not layers:return []
     args=[]
     filters=[]
+    solo=any(c.get('solo') for c in layers)
     factors=['1']
     labels=['[bed]']
     for i,c in enumerate(voices,1):
@@ -94,15 +95,17 @@ def mix(voices,picture=0,layers=(),size="1920:1080",quality=18,folder=None,fps="
         args+=['-i',c['path']]
         start=c['at']
         end=start+c['duration']
-        if c['gain']>0 and c['bed']<1:
+        gain=0 if solo else c['gain']
+        if gain>0 and c['bed']<1:
             # Ease down just before speech and recover gently after the take.
             factors.append(f"1-(1-{c['bed']})*clip(min((t-{start}+.10)/.10,({end}+.18-t)/.18),0,1)")
-        filters.append(f"[{i+picture}:a:0]aresample=48000,asetpts=PTS-STARTPTS,volume={c['gain']},adelay={round(start*48000)}S:all=1[v{i}]")
+        filters.append(f"[{i+picture}:a:0]aresample=48000,asetpts=PTS-STARTPTS,volume={gain},adelay={round(start*48000)}S:all=1[v{i}]")
         labels.append(f'[v{i}]')
     duck=factors[0]
     for factor in factors[1:]:duck=f'min({duck},{factor})'
-    sounds=[c for c in layers if c['kind'] in tracks.SOUNDS]
-    sounds.extend(dict(c,fade_in=0,fade_out=0,duck=True) for c in layers if c['kind']=='B-roll' and c['gain'])
+    heard=[c for c in layers if tracks.audible(c,solo)]
+    sounds=[c for c in heard if c['kind'] in tracks.SOUNDS]
+    sounds.extend(dict(c,fade_in=0,fade_out=0,duck=True) for c in heard if c['kind']=='B-roll' and c['gain'])
     for j,c in enumerate(sounds):
         args+=['-i',c['path']]
         idx=picture+len(voices)+1+j
@@ -113,7 +116,8 @@ def mix(voices,picture=0,layers=(),size="1920:1080",quality=18,folder=None,fps="
         if c['duck']:chain+=f",volume='{duck}':eval=frame"
         filters.append(chain+f'[sound{j}]')
         labels.append(f'[sound{j}]')
-    filters.append(f"[0:a]volume='{duck}':eval=frame[bed]")
+    bed='0' if solo else duck
+    filters.append(f"[0:a]volume='{bed}':eval=frame[bed]")
     filters.append(''.join(labels)+f'amix=inputs={len(labels)}:duration=first:normalize=0,alimiter=limit=0.95:level=0:latency=1[mix]')
     overlays=tracks.visuals(layers)
     extra,graph,video=tracks.composite(f'[{picture}:v]',overlays,size,picture+len(voices)+len(sounds)+1)

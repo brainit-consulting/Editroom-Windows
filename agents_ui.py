@@ -219,6 +219,7 @@ class Agents:
             for raw in params['items']:
                 op=raw.copy();kind=op.pop('kind');key=op.pop('asset',None);n=op.pop('layer',None)
                 if n is not None and not 1<=n<=len(layers):raise ValueError('Unknown layer')
+                if n and layers[n-1].get('locked'):raise ValueError('Unlock this timeline layer before changing it.')
                 path=self.assets.get(key) if key else layers[n-1]['path'] if n else None
                 if kind=='Tutorial':
                     if key or (n and layers[n-1]['kind']!='Tutorial'):raise ValueError('Tutorial needs no asset and can only replace a tutorial cue')
