@@ -1,5 +1,7 @@
 # Editroom for Windows 0.14.0
 
+[Watch Lesson 13](https://youtu.be/6VEXYb0DdDc) · [Free Skool exercise](https://www.skool.com/codedungeon-1002/classroom/ca80e4b3?md=8c9d0cdb576c49689161f602103a7f41)
+
 Mix the City Drive soundtrack directly on the timeline.
 
 * Click **Mute**, **Solo** or **Lock** on Music, Effects and B-roll bands. Right-click narrow bands for the same controls.
