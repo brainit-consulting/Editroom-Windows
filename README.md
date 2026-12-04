@@ -1,5 +1,21 @@
 # Editroom for Windows 11 (early preview)
 
+## 0.14.0
+
+Mix the City Drive soundtrack directly on the timeline.
+
+* Click **Mute**, **Solo** or **Lock** on Music, Effects and B-roll bands. Right-click narrow bands for the same controls.
+* Alt-drag vertically on Music or Effects to change gain. Shift-drag an edge inward to fade. Double-click for exact values.
+* The waveform follows the time ruler. The gold line shows gain and fades. Enable ducking to lower music during scheduled narration takes.
+* Solo affects sequence playback and export, including the main soundtrack and narration. Clear every Solo for the full mix. Mute takes precedence.
+* Projects saved with active mute, solo or lock switches require 0.14.0 or later. Keep a separate copy for older editors.
+
+[Download the City Drive practice project](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.14.0/City-Drive-Mix.zip). Extract the whole folder. Open Start.json and compare your work with Mix.json.
+
+This is an unsigned Windows preview. Feedback, issues and pull requests are welcome.
+
+![City Drive with the music waveform and mixer switches](docs/mixer-014.png)
+
 ## 0.13.0
 
 [Watch Lesson 12](https://youtu.be/-oYBmyJZ-pw) · [Free Skool exercise](https://www.skool.com/codedungeon-1002/classroom/ca80e4b3?md=a92a88a1762849cf91d6d4f992d393e8) · [Last Turn practice files](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.12.0/Last-Turn.zip)
@@ -125,7 +141,7 @@ Editroom is a work in progress. [Tell us what you tried](https://github.com/brai
 
 ## Install on Windows 11 x64
 
-[Download Editroom Setup 0.13.0](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.13.0/Editroom-Setup-0.13.0.exe). This independent preview is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.13.0.exe.sha256) before running it.
+[Download Editroom Setup 0.14.0](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.14.0/Editroom-Setup-0.14.0.exe). This independent preview is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.14.0.exe.sha256) before running it.
 
 Recording requires the gfxcapture filter. Install FFmpeg with ffmpeg, ffprobe and ffplay on PATH first. Setup checks for all three. Python is included. Run Setup, then open Editroom from Start or the optional desktop shortcut. Remove it through Settings > Apps > Installed apps.
 

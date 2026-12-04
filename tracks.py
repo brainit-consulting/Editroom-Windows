@@ -358,11 +358,21 @@ class Bands:
                         f2=x+(c['duration']-c['fade_out'])*self.scale
                         w.create_line(x,y+31,f1,level,f2,level,x+c['duration']*self.scale,y+31,fill='#ffcb60',width=2,tags=tag)
                         label=f"{kind}  {c['gain']:.0%}  "+('DUCK  ' if c['duck'] else '')+Path(c['path']).name
-                    if end-left>48:
+                    right=min(end,(self.origin+1/self.zoom)*pixels)
+                    room=right-left
+                    if kind in MIXABLE and room>235:
+                        for j,(key,title,colour) in enumerate(zip(MIX_FLAGS,('Mute','Solo','Lock'),('#fa9785','#ffcb60','#82ebeb'))):
+                            bx=right-151+j*47
+                            tags=(tag,'switch_'+key)
+                            on=c.get(key,False)
+                            w.create_rectangle(bx,y+4,bx+44,y+29,fill=colour if on else '#172634',outline=colour if on else '#7892a7',tags=tags)
+                            w.create_text(bx+22,y+16,text=title,font=('Segoe UI',9,'bold'),fill='#101820' if on else '#eef8ff',tags=tags)
+                        room-=154
+                    if room>48:
                         from tkinter import font
                         face=font.nametofont('TkDefaultFont')
                         caption=(flags+'  '+label).strip()
-                        while caption and face.measure(caption)>end-left-16:caption=caption[:-1]
+                        while caption and face.measure(caption)>room-16:caption=caption[:-1]
                         if caption:
                             cy=y+9 if kind in SOUNDS else y+16
                             w.create_rectangle(left+4,cy-8,left+10+face.measure(caption),cy+8,fill='#142436',outline='',tags=tag)
@@ -380,6 +390,7 @@ class Bands:
             if tag.startswith('layer'):return int(tag[5:])
 
     def open(self,event):
+        if any(t.startswith('switch_') for t in self.canvas.gettags('current')):return self.begin(event)
         self.drag=None
         self.edit(self.hit())
 
@@ -433,7 +444,9 @@ class Bands:
         return var
 
     def toggle(self,key):
-        if self.active.get('locked') and key!='locked':return
+        if self.active.get('locked') and key!='locked':
+            self.status.set('Unlock this band before changing its mix.')
+            return
         self.apply([dict(self.active,**{key:not self.active.get(key)})],unlock=key=='locked')
 
     def apply(self,items,unlock=False):
@@ -463,7 +476,11 @@ class Bands:
         return 'break'
 
     def begin(self,e):
+        switch=next((t[7:] for t in self.canvas.gettags('current') if t.startswith('switch_')),None)
         if self.choose() is None or not length(self.rows):return
+        if switch:
+            self.toggle(switch)
+            return
         c=self.active
         if c.get('locked'):
             self.status.set('Layer locked. Right-click to unlock.')

@@ -234,7 +234,7 @@ PAGES['Narration Studio']+='\n\nNew Kokoro takes include word times. See Spoken 
 PAGES['Bring your own agent']+='\n\nUse narration_words and arrange_media to propose linked tutorial clicks. See Spoken word timing for permissions and an example.'
 PAGES['Audio mixer and layer locks']='''Practice with a movie, narration and a music file. Use Play sequence to hear the mix. Play clip auditions the source.
 
-1. Right-click a Music, Effects or B-roll band. You can also double-click the band, set the switches in Tracks and choose Apply changes. Mute silences its audio without hiding the picture. Solo isolates one or more bands and silences the main soundtrack and narration. Mute wins over Solo. Clear every Solo before exporting the full mix. The gold SOLO clock warns that the export will be isolated.
+1. Click Mute, Solo or Lock directly on a wide Music, Effects or B-roll band. A coloured button is on. For short bands, zoom in or right-click. You can also double-click the band, set the switches in Tracks and choose Apply changes. Mute silences its audio without hiding the picture. Solo isolates one or more bands and silences the main soundtrack and narration. Mute wins over Solo. Clear every Solo before exporting the full mix. The gold SOLO clock warns that the export will be isolated.
 
 2. On Music or Effects, hold Alt and drag vertically for volume. Up raises it. The percentage is gain, with 100% at original level. The waveform shows source activity. The gold line indicates the level and fades. Hold Shift and drag inward from either edge for a fade. For exact seconds or to reset a fade to zero, double-click the band and apply the settings.
 
@@ -249,7 +249,7 @@ NAMES=list(PAGES)
 TIPS={
     'Tutorial':(NAMES.index('Tutorial pointers'),'Animate a pointer and align its click to a spoken word.'),
     'Add B-roll':(NAMES.index('B-roll cutaways'),'Show the selected video over the main picture at the playhead. Its sound starts muted.'),
-    'Tracks':(NAMES.index('Photos, music and overlays'),'Adjust photos, overlays, music and effects.'),
+    'Tracks':(NAMES.index('Photos, music and overlays'),'Adjust layers, volume, fades, mute, solo and locks.'),
     'Add image overlay':(NAMES.index('Photos, music and overlays'),'Place a picture over the sequence.'),
 'Scripts':(13,'Write or review timed lines across clips.'),'Transitions':(14,'Choose an effect after this clip.'),'Narration':(12,'Generate speech, import audio and place recordings on the purple track.'),'Agents':(11,'Connect your assistant and control session access.'),'Rough cut…':(2,'Review highlight and quiet-pause suggestions. Save a separate project or apply with Undo.'),'Record…':(2,'Capture a game window or display. Preview first and check audio. F10 stops.'),'Import media':(2,'Browse OBS or drag files here, then drag to the timeline.'),'Import video':(2,'Append one or more videos.'),'Colour':(5,'Adjust brightness, contrast and saturation.'),
 'Fades':(6,'Fade picture and sound together.'),'Recover':(8,'Find an automatic recovery snapshot.'),

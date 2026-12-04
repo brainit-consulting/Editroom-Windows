@@ -43,7 +43,9 @@ with tempfile.TemporaryDirectory(dir=e.WORKSPACE) as folder:
     assert layers[0]['gain']==.75,layers
     drag(round(.25*band.scale)+2,18,64,0,1)
     assert .2<layers[0]['fade_in']<.3,layers
-    band.toggle('mute');assert layers[0]['mute']
+    x,y=w.coords(w.find_withtag('switch_mute')[-1])
+    drag(int(x),int(y),0,0,0)
+    assert layers[0]['mute']
     band.toggle('solo');assert not layers[0].get('solo')
     root.destroy()
     print('Measured solo, multiple solos, mute, fades, project reload, lock and timeline gestures passed')
