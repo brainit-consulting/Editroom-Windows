@@ -17,6 +17,11 @@ def exercise(root):
     press(root,'Titles')
     w=root.grab_current()
     def widget(kind):return next(v for v in children(w) if v.winfo_class()==kind)
+    slider=widget('TScale')
+    slider.set(45)
+    slider.event_generate('<ButtonRelease-1>')
+    root.update()
+    assert widget('Listbox').size()==4
     widget('Text').delete('1.0','end')
     widget('Text').insert('1.0','A new day\nHarbour, 07:30')
     widget('TCombobox').set('Lower third')
@@ -35,6 +40,11 @@ def exercise(root):
     data=json.loads(path.read_text())
     c=data['layers'][0]
     assert data['format']==10 and c['panel'] and c['keys'][1][1]==20.09,c
+    root.update()
+    for control in children(root):
+        if control.winfo_class()=='Button' and control['text'] in ('Titles','Tracks','Transitions'):
+            assert control.winfo_ismapped()
+            assert control.winfo_rooty()+control.winfo_height()<=control.master.winfo_rooty()+control.master.winfo_height()
     press(root,'Undo');press(root,'Redo')
     with patch.object(e.mb,'askyesnocancel',return_value=False),patch.object(e.fd,'askopenfilename',return_value=str(path)):
         press(root,'Open project')
@@ -61,6 +71,12 @@ def render(d):
     assert bounds(a)[2]-bounds(a)[0]<bounds(b)[2]-bounds(b)[0]
     assert z.getextrema()[1]<100 and b.getextrema()[1]>220
     assert not bounds(pixels(2.6))
+    styles=[]
+    for i,(anchor,size,panel,keys) in enumerate(titles.PRESETS.values()):
+        styles.append(titles.make(.7*i,.7,'Line one\nLine two',keys,anchor=anchor,size=size,panel=panel))
+    out=d/'presets.mp4'
+    e.render([e.clip(str(src))],str(out),'640:360',layers=styles)
+    assert all(bounds(pixels(.35+.7*i)) for i in range(len(styles)))
     for invalid in ('','{override}',chr(92)+'N'):
         try:titles.make(**dict(c,text=invalid))
         except ValueError:continue
