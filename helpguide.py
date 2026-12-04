@@ -245,8 +245,19 @@ PAGES['Audio mixer and layer locks']='''Practice with a movie, narration and a m
 Try a two-second fade at each end, lower music to 25%, then compare with ducking on and off. Listen through the full sequence before exporting.'''
 PAGES['Photos, music and overlays']+='\n\nRight-click a sound band for mixing. See Audio mixer and layer locks for volume, fades and solo.'
 PAGES['B-roll cutaways']+='\n\nRight-click a band for audio and locking options. See Audio mixer and layer locks.'
+PAGES['Animated titles']='''Add a picture or video. Click the ruler where the title should start and choose Titles. Replace the sample text. Enter adds a new line. Choose an animation and click Apply preset to replace its keys, size, alignment and background.
+
+Opening zoom fades in and grows. Lower third slides a name in near the bottom left. Still heading stays put. Rolling credits move upward. Give longer credits more seconds and adjust the first and last Y positions until every line clears the picture.
+
+Try a lower third. Type a name and role on separate lines. Apply Lower third. Select a visible key, click the picture to position the text and choose Store key. Repeat for the other visible key to keep the name still. Choose Preview to check your changes. A zero-opacity or offscreen key is intentionally invisible.
+
+Store changes before moving the slider. Release it to see the interpolated position at any moment. Time is a percentage of the title duration. To add a key, change Time to 50, choose Sample time to load the in-between values, set X, Y, Scale and Opacity, then choose Store key. Store each change before selecting another key. Motion between keys is linear. Keep the 0 and 100 endpoints. X and Y run from 0 at the left or top to 100 at the right or bottom. Values outside that range move text offscreen. Size uses a 1080p reference. Add line breaks if text extends outside the frame.
+
+Save title stores your current edits too. Sampling alone adds no key. Double-click its pink band to edit. Drag to move, trim either edge to retime the animation or right-click to split, duplicate or remove. Gold diamonds mark interior keys. Titles appear above pictures and below tutorial pointers. Only time inside the movie exports. Scrub for individual frames and use Play sequence to check transitions and motion. Save the project to keep text editable. Title projects require 0.15.0 or later.'''
+PAGES['Bring your own agent']+='\n\nConnected agents can read title text and animation settings. Try asking “Use arrange_media to propose a three-second Title saying Morning light. Fade in over the first 20 percent, hold and fade out. Show me the timing before I approve.” Review the edits, then double-click the pink band to refine them.'
 NAMES=list(PAGES)
 TIPS={
+    'Titles':(NAMES.index('Animated titles'),'Create editable headings, lower thirds and rolling credits with keyframes.'),
     'Tutorial':(NAMES.index('Tutorial pointers'),'Animate a pointer and align its click to a spoken word.'),
     'Add B-roll':(NAMES.index('B-roll cutaways'),'Show the selected video over the main picture at the playhead. Its sound starts muted.'),
     'Tracks':(NAMES.index('Photos, music and overlays'),'Adjust layers, volume, fades, mute, solo and locks.'),
@@ -381,9 +392,10 @@ class Guide:
                 copy.configure(text='Prompt copied')
             copy=ttk.Button(self.actions,text='Copy example prompt',command=copy_prompt)
             copy.pack(pady=6)
-        pictures={'Spoken word timing':'words.png','Tutorial pointers':'tutorial.png','B-roll cutaways':'broll.png','Narration Studio':'narration.png','Scene scripts':'scripts.png','Transitions':'transitions.png'}
+        pictures={'Animated titles':'titles.png','Spoken word timing':'words.png','Tutorial pointers':'tutorial.png','B-roll cutaways':'broll.png','Narration Studio':'narration.png','Scene scripts':'scripts.png','Transitions':'transitions.png'}
         if title in pictures:
             self.frames=[tk.PhotoImage(file=str(MEDIA/pictures[title]))]
+            if title=='Animated titles':self.frames[0]=self.frames[0].subsample(2)
             b.image_create('end',image=self.frames[0])
         if title in (NAMES[1],NAMES[3]):
             if title==NAMES[1]:

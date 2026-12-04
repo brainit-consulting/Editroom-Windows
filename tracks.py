@@ -10,8 +10,8 @@ AUDIO={'.wav','.mp3','.m4a','.aac','.flac','.ogg','.opus','.wma','.aif','.aiff'}
 MOTION=('Still','Zoom in','Zoom out','Pan left','Pan right')
 VISUAL=('B-roll','Overlay')
 SOUNDS=('Music','Effects')
-import tutorial
-KINDS=VISUAL+SOUNDS+(tutorial.KIND,)
+import tutorial, titles
+KINDS=VISUAL+SOUNDS+(tutorial.KIND,titles.KIND)
 FRAMING=('Fill 16:9','Original shape')
 BORDERS=('Auto','On','Off')
 CYAN='#28EDFF'
@@ -60,6 +60,7 @@ def audible(c,solo):
     return not c.get('mute') and (not solo or c.get('solo',False))
 
 def make(path,kind,at,**opts):
+    if kind==titles.KIND:return titles.make(at=at,**opts)
     if kind=='Tutorial':return tutorial.make(at,**opts)
     path=str(Path(path).resolve())
     if kind not in KINDS:raise ValueError('Choose B-roll, Overlay, Music or Effects.')
@@ -102,7 +103,7 @@ def load(items,folder):
     for item in items:
         if item['kind']=='B-roll' and 'border' not in item:
             item=dict(item,border='Off')  # Preserve the appearance of 0.6.0 projects.
-        if item['kind']=='Tutorial':out.append(make(**item));continue
+        if item['kind'] in ('Tutorial',titles.KIND):out.append(make(**item));continue
         old=item['path']
         path=replacements.get(old,folder/old)
         if not path.is_file():
@@ -201,6 +202,9 @@ def dialog(root,rows,layers,selected,refresh,position,initial=None,cue_editor=No
         n=box.curselection()[0];i=n-len(photos)
         still=i<0
         item=rows[photos[n]] if still else layers[i]
+        if item.get('kind')==titles.KIND:
+            ttk.Button(form,text='Edit title',command=lambda:(w.destroy(),cue_editor(i))).pack()
+            return
         if item.get('kind')=='Tutorial':
             def remove_cue():
                 layers.pop(i);refresh(selected());reload()
@@ -327,13 +331,13 @@ class Bands:
         pixels=max(1,w.winfo_width())*self.zoom
         self.scale=pixels/total
         y=0
-        for kind,color in zip(KINDS,('#55469b','#775635','#174e57','#384880','#805825')):
+        for kind,color in zip(KINDS,('#55469b','#775635','#174e57','#384880','#805825','#82426f')):
             for i,c in enumerate(self.layers):
                 if c['kind']!=kind:continue
                 tag='layer'+str(i)
                 x=c['at']*self.scale
                 end=min(total,c['at']+c['duration'])*self.scale
-                label=kind+'   '+(c.get('label') or Path(c['path']).name)
+                label=kind+'   '+(c.get('label') or c.get('text','').split('\n')[0] or Path(c['path']).name)
                 if x>=pixels:
                     w.create_text(6,y+16,anchor='w',text=label+' · outside movie',fill='#ffc759',tags=tag)
                 else:
@@ -377,6 +381,10 @@ class Bands:
                             cy=y+9 if kind in SOUNDS else y+16
                             w.create_rectangle(left+4,cy-8,left+10+face.measure(caption),cy+8,fill='#142436',outline='',tags=tag)
                             w.create_text(left+6,cy,anchor='w',text=caption,fill='#ffcb60' if flags else 'white',tags=tag)
+                    if kind==titles.KIND:
+                        for key in c['keys'][1:-1]:
+                            px=x+self.scale*c['duration']*key[0]/100
+                            if px<end:w.create_polygon(px,y+21,px+4,y+25,px,y+29,px-4,y+25,fill='#ffdf87',tags=tag)
                     w.create_line(x+2,y+4,x+2,y+28,width=3,fill="#75ebff",tags=tag)
                     w.create_line(end-2,y+4,end-2,y+28,width=3,fill='#ffd572',tags=tag)
                 y+=34
@@ -553,7 +561,7 @@ def adjust(source,side,time):
     c=source.copy()
     c.pop('binding',None)
     old=c['duration']
-    minimum=.1 if c['kind']==tutorial.KIND else min(.04,old)
+    minimum=.1 if c['kind'] in (tutorial.KIND,titles.KIND) else min(.04,old)
     if side=='move':c['at']=max(0,time)
     elif side=='left':
         delta=max(-c['at'],-c.get('trim',86400),min(old-minimum,time-c['at']))
@@ -570,6 +578,7 @@ def divide(c,at):
     offset=at-c['at']
     if c['kind']==tutorial.KIND or min(offset,c['duration']-offset)<.04:
         raise ValueError('Place the playhead inside a media layer with at least 0.04 seconds on each side.')
+    if c['kind']==titles.KIND:return titles.split(c,at)
     if offset<c.get('fade_in',0) or c['duration']-offset<c.get('fade_out',0):
         raise ValueError('Move the split outside the fade or shorten the fade first.')
     a,b=adjust(c,'right',at),adjust(c,'left',at)

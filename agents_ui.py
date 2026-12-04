@@ -221,7 +221,11 @@ class Agents:
                 if n is not None and not 1<=n<=len(layers):raise ValueError('Unknown layer')
                 if n and layers[n-1].get('locked'):raise ValueError('Unlock this timeline layer before changing it.')
                 path=self.assets.get(key) if key else layers[n-1]['path'] if n else None
-                if kind=='Tutorial':
+                if kind=='Title':
+                    if key or (n and layers[n-1]['kind']!='Title'):raise ValueError('Titles need no asset and can only replace titles.')
+                    if not n and not {'text','duration','keys'}<=op.keys():raise ValueError('Supply title text, duration and keys.')
+                    path=''
+                elif kind=='Tutorial':
                     if key or (n and layers[n-1]['kind']!='Tutorial'):raise ValueError('Tutorial needs no asset and can only replace a tutorial cue')
                     path=''
                 elif not path:raise ValueError('Ask the user to choose media first')

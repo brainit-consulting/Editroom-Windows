@@ -1,5 +1,20 @@
 # Editroom for Windows 11 (early preview)
 
+## 0.15.0
+
+Create editable titles without preparing a separate image. Click the timeline ruler, choose **Titles**, type your text and apply a preset. Start with Opening zoom, Lower third, Still heading or Rolling credits.
+
+* Click the preview to position text. Set its font, colour, size, alignment and optional dark background.
+* Release the slider to sample a moment. Change position, scale or opacity and choose **Store key** before moving on. Motion between keys is linear.
+* Save the title and use **Play sequence** to check the animation. Double-click the pink band to edit it. Resize to retime the keys or split to edit the pieces separately.
+* Connected agents can propose titles through arrange_media. Inspect the text and timing before approving. Agent access remains opt-in.
+
+Keyframes currently apply to titles. Text does not wrap to the frame automatically. Add line breaks and check the first and last positions of long credits. Projects containing titles need 0.15.0 or newer. Keep a separate copy for earlier editors.
+
+This is an unsigned Windows preview. Feedback, issues and pull requests are welcome.
+
+![Editing a lower third over a practice clip](guide/titles.png)
+
 ## 0.14.0
 
 [Watch Lesson 13](https://youtu.be/6VEXYb0DdDc) · [Free Skool exercise](https://www.skool.com/codedungeon-1002/classroom/ca80e4b3?md=8c9d0cdb576c49689161f602103a7f41)
@@ -143,7 +158,7 @@ Editroom is a work in progress. [Tell us what you tried](https://github.com/brai
 
 ## Install on Windows 11 x64
 
-[Download Editroom Setup 0.14.0](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.14.0/Editroom-Setup-0.14.0.exe). This independent preview is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.14.0.exe.sha256) before running it.
+[Download Editroom Setup 0.15.0](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.15.0/Editroom-Setup-0.15.0.exe). This independent preview is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.15.0.exe.sha256) before running it.
 
 Recording requires the gfxcapture filter. Install FFmpeg with ffmpeg, ffprobe and ffplay on PATH first. Setup checks for all three. Python is included. Run Setup, then open Editroom from Start or the optional desktop shortcut. Remove it through Settings > Apps > Installed apps.
 
