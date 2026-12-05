@@ -35,14 +35,14 @@ def open_recorder(shelf):
     old=getattr(root,'recorder',None)
     if old and old.winfo_exists():old.lift();return
     w=root.recorder=tk.Toplevel(root)
-    w.title('Record · Editroom')
+    w.title('Record · ReelChisel')
     w.configure(bg='#171923')
     w.resizable(True,False)
     events=queue.Queue()
     quit_keys=threading.Event()
     prefs=shelf.file.with_name('recording.json')
     try:folder=json.loads(prefs.read_text(encoding='utf8'))['folder']
-    except (OSError,ValueError,KeyError):folder=str(Path.home()/'Videos'/'Editroom')
+    except (OSError,ValueError,KeyError):folder=str(Path.home()/'Videos'/'ReelChisel')
     target=tk.StringVar();dest=tk.StringVar(value=folder)
     cursor,system,mic,append=[tk.BooleanVar(value=v) for v in (True,False,False,False)]
     fps=tk.IntVar(value=30);quality=tk.StringVar(value='High')
@@ -237,7 +237,7 @@ def open_recorder(shelf):
                 canvas.create_image(180,101,image=canvas.image)
             status.set(f'● Recording   {take.position():.1f} s    ·    F10 stops')
             if take.process.poll() is not None or (take.audio and take.audio.error):finish()
-        w.title('● Recording · F10 stops' if running else 'Record · Editroom')
+        w.title('● Recording · F10 stops' if running else 'Record · ReelChisel')
         for name,meter in meters.items():meter['value']=take.audio.levels.get(name,0) if running and take.audio else 0
         if w.winfo_exists():w.after(100,poll)
     threading.Thread(target=shortcuts,args=(quit_keys,events),daemon=True).start()

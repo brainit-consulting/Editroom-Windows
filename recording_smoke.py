@@ -8,7 +8,7 @@ from narration_smoke import children,press
 def exercise(r):
     errors=[]
     r.report_callback_exception=lambda *a:errors.append(a[1])
-    source=e.t.Toplevel(r);source.title('Editroom motion fixture')
+    source=e.t.Toplevel(r);source.title('ReelChisel motion fixture')
     label=e.t.Label(source,width=48,height=12);label.pack()
     def animate():
         label.configure(text=str(time.monotonic()),bg=['cyan','orange'][int(time.monotonic()*4)%2])
@@ -16,7 +16,7 @@ def exercise(r):
     animate();r.update()
     press(r,'Record…');w=r.recorder
     combo=next(x for x in children(w) if x.winfo_class()=='TCombobox')
-    combo.set(next(v for v in combo['values'] if 'Editroom motion fixture' in v))
+    combo.set(next(v for v in combo['values'] if 'ReelChisel motion fixture' in v))
     def wait(test,seconds=18):
         deadline=time.monotonic()+seconds
         while not test():

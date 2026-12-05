@@ -8,7 +8,7 @@ import roughcuts as cuts,word_timing
 def show(agent,options=None):
     if not agent.rows:raise ValueError('Add recordings to the timeline first.')
     rows=deepcopy(agent.rows)
-    w=tk.Toplevel(agent.root);w.title('Rough cut · Editroom');w.transient(agent.root)
+    w=tk.Toplevel(agent.root);w.title('Rough cut · ReelChisel');w.transient(agent.root)
     w.geometry('840x620');w.minsize(800,520);w.grab_set()
     items=[];events=queue.Queue();busy=False;preview=None
     opts=dict(mode='markers',before=5,after=3,target=0,threshold=-38,pause=.8)
@@ -143,7 +143,7 @@ def show(agent,options=None):
         try:
             clips=cuts.assemble(rows,items)
             if save:
-                path=fd.asksaveasfilename(parent=w,title='Save a separate rough cut',defaultextension='.json',filetypes=[('Editroom project','*.json')])
+                path=fd.asksaveasfilename(parent=w,title='Save a separate rough cut',defaultextension='.json',filetypes=[('ReelChisel project','*.json')])
                 if not path:return
                 with open(path,'x',encoding='utf8') as file:json.dump(clips,file,indent=2)
                 agent.status.set('Open the new rough cut from '+path)

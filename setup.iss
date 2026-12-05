@@ -2,23 +2,24 @@
 #define V FileRead(VFile)
 #expr FileClose(VFile)
 #ifndef Payload
-#define Payload SourcePath + "dist\Editroom"
+#define Payload SourcePath + "dist\ReelChisel"
 #endif
 [Setup]
+SetupIconFile=ReelChisel.ico
 AppId=BrainIT.Editroom.Windows
-AppName=Editroom
+AppName=ReelChisel
 VersionInfoVersion={#V}.0
 AppVersion={#V}
-AppVerName=Editroom {#V}
+AppVerName=ReelChisel {#V}
 AppPublisher=BrainIT Consulting
 AppPublisherURL=https://github.com/brainit-consulting/reelchisel
-DefaultDirName={localappdata}\Programs\Editroom
+DefaultDirName={localappdata}\Programs\ReelChisel
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 MinVersion=10.0.22000
-UninstallDisplayIcon={app}\Editroom.exe
+UninstallDisplayIcon={app}\ReelChisel.exe
 OutputDir=dist
-OutputBaseFilename=Editroom-Setup-{#V}
+OutputBaseFilename=ReelChisel-Setup-{#V}
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -27,11 +28,16 @@ DisableProgramGroupPage=yes
 Name: desktopicon; Description: "Create a desktop shortcut"
 [Files]
 Source: "{#Payload}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "tmp*\*"
+Source: "{#Payload}\agent\ReelChiselAgent.exe"; DestDir: "{app}\agent"; DestName: "EditroomAgent.exe"; Check: FileExists(ExpandConstant('{app}\agent\EditroomAgent.exe')); Flags: ignoreversion
+[InstallDelete]
+Type: files; Name: "{userprograms}\Editroom.lnk"
+Type: files; Name: "{userdesktop}\Editroom.lnk"
+Type: files; Name: "{app}\Editroom.exe"
 [Icons]
-Name: "{userprograms}\Editroom"; Filename: "{app}\Editroom.exe"; WorkingDir: "{app}"
-Name: "{userdesktop}\Editroom"; Filename: "{app}\Editroom.exe"; WorkingDir: "{app}"; Tasks: desktopicon
+Name: "{userprograms}\ReelChisel"; Filename: "{app}\ReelChisel.exe"; WorkingDir: "{app}"
+Name: "{userdesktop}\ReelChisel"; Filename: "{app}\ReelChisel.exe"; WorkingDir: "{app}"; Tasks: desktopicon
 [Run]
-Filename: "{app}\Editroom.exe"; Description: "Open Editroom"; Flags: postinstall nowait skipifsilent
+Filename: "{app}\ReelChisel.exe"; Description: "Open ReelChisel"; Flags: postinstall nowait skipifsilent
 [Code]
 function Available(Name: String): Boolean;
 var

@@ -1,3 +1,7 @@
+# ReelChisel 0.19.0
+
+New name, logo, Windows shortcuts, website and offline guide branding. Existing projects, settings and agent connections retain their storage paths.
+
 # Editroom for Windows 0.18.1
 
 Guide screenshots now use their original resolution when space permits. Click an image or choose Enlarge screenshot for 100%, 200% or 300% zoom. Drag to pan and press Escape to close.

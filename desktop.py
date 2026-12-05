@@ -55,5 +55,5 @@ if __name__ == '__main__':
         if any(arg.startswith('--check') for arg in sys.argv):
             sys.exit(1)
         else:
-            messagebox.showerror('Editroom could not start', str(exc))
+            messagebox.showerror('ReelChisel could not start', str(exc))
         raise

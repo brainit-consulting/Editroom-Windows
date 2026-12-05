@@ -97,7 +97,7 @@ def approve(root,edits):
 
 def command():
     if getattr(sys,'frozen',False):
-        return [str(Path(sys.executable).parent/'agent'/'EditroomAgent.exe')]
+        return [str(Path(sys.executable).parent/'agent'/'ReelChiselAgent.exe')]
     return [str(Path(sys.executable).with_name('python.exe')),str(Path(__file__).with_name('agent_server.py'))]
 
 def register(client):
@@ -108,20 +108,20 @@ def register(client):
         data=json.loads(path.read_text(encoding='utf-8-sig')) if path.exists() else {}
         servers=data.setdefault('mcpServers',{})
         entry=dict(command=cmd[0],args=cmd[1:])
-        if servers.get('editroom')==entry:return
-        if 'editroom' in servers:raise ValueError('Existing editroom entry differs. Review it in Claude Desktop settings.')
+        if servers.get('reelchisel')==entry:return
+        if 'reelchisel' in servers:raise ValueError('Existing reelchisel entry differs. Review it in Claude Desktop settings.')
         if path.exists():shutil.copy2(path,path.with_suffix('.json.'+str(time.time_ns())+'.bak'))
-        servers['editroom']=entry
+        servers['reelchisel']=entry
         temp=path.with_suffix('.tmp-'+str(time.time_ns()))
         temp.write_text(json.dumps(data,indent=2),encoding='utf-8')
         temp.replace(path)
         return
     name='codex' if client=='Codex' else 'claude'
     exe=shutil.which(name)
-    if not exe:raise ValueError('Install the '+name+' CLI and restart Editroom.')
+    if not exe:raise ValueError('Install the '+name+' CLI and restart ReelChisel.')
     args=[exe,'mcp','add']
     if name=='claude':args+=['--scope','user']
-    result=subprocess.run(args+['editroom','--',*cmd],capture_output=True,text=True,timeout=30,creationflags=subprocess.CREATE_NO_WINDOW)
+    result=subprocess.run(args+['reelchisel','--',*cmd],capture_output=True,text=True,timeout=30,creationflags=subprocess.CREATE_NO_WINDOW)
     if result.returncode:raise ValueError(result.stderr or 'Registration failed. Check existing MCP settings.')
 
 class Agents:
@@ -336,10 +336,10 @@ class Agents:
         w.title('Bring your own agent')
         w.transient(self.root)
         tk.Label(w,textvariable=self.label,font=('Segoe UI',16,'bold')).pack(pady=10)
-        tk.Label(w,justify='left',wraplength=530,text='Use your own signed-in client. Register once, restart the client, then enable access each editing session. Clients can read clip names and settings, including linked phrases, while enabled. Sharing source frames or a full timed transcript requires separate approval for each request. Review each proposed batch here. No account password or API key belongs in Editroom.').pack(padx=18)
+        tk.Label(w,justify='left',wraplength=530,text='Use your own signed-in client. Register once, restart the client, then enable access each editing session. Clients can read clip names and settings, including linked phrases, while enabled. Sharing source frames or a full timed transcript requires separate approval for each request. Review each proposed batch here. No account password or API key belongs in ReelChisel.').pack(padx=18)
         for name in ('Codex','Claude Desktop','Claude Code'):
             def connect(client=name):
-                if mb.askyesno('Register Editroom?',f'Add Editroom to your {client} user settings?',parent=w):
+                if mb.askyesno('Register ReelChisel?',f'Add ReelChisel to your {client} user settings?',parent=w):
                     register(client)
                     mb.showinfo('Registered','Restart '+client+' and enable session access.',parent=w)
             tk.Button(w,text='Register with '+name,command=connect).pack(fill='x',padx=20,pady=2)

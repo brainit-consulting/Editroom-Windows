@@ -104,7 +104,7 @@ def exercise(root):
     def review():
         root.after(80,review)
         for w in root.winfo_children():
-            if isinstance(w,e.t.Toplevel) and w.title()=='Rough cut · Editroom':
+            if isinstance(w,e.t.Toplevel) and w.title()=='Rough cut · ReelChisel':
                 w.tk.call(w.protocol('WM_DELETE_WINDOW'))
                 continue
             if isinstance(w,e.t.Toplevel) and w.title()=='Scene scripts':
