@@ -265,8 +265,17 @@ Optional connected agent prompt
 Inspect my captions. Suggest spelling and punctuation fixes, preserve word counts and times, and propose white text with gold word highlighting. Let me review before applying.
 
 A connected agent can read project text and may send it to its provider. Leave access off for local editing.'''
+PAGES['Visual motion']='''Add the practice clips from Help. Select the first picture and choose Motion. Pick Cinematic push-in, apply the preset and sample the middle with the slider. Choose Smooth for a gentle start and finish. Save motion and use Play sequence to see the result. Gold diamonds mark keys.
+
+Choose a picture, B-roll or image overlay in the target list. Drag the centre to move, the corner to resize or the round handle to rotate. Dragging stores a key at the sampled time. For precise changes type values and choose Store key before sampling another time. Select a key to revise it. Keep the first and last keys. Time is a percentage of this clip. X and Y locate its centre in the movie. Positive angles turn clockwise. Scale and opacity multiply the underlying layer settings. Motion replaces static layer positioning. Start with a full-width B-roll for the inset expansion preset. Set its border to On if wanted. Use Still on photos to avoid combining two zooms.
+
+Copy motion, then save. Choose another target and paste. Timing adapts to the new length. Remove motion restores ordinary placement. Save the project separately. Use a new filename for compatibility with earlier versions. Check cuts after splitting because easing restarts on each side. Play sequence includes the effects. Source playback shows the original.
+
+Agent example
+Inspect my timeline. Propose a smooth push-in on picture 1 from 100 to 125 percent. Move the B-roll from a lower-right inset to the centre and fade it out at the end. Let me review the keys.'''
 NAMES=list(PAGES)
 TIPS={
+    'Motion':(NAMES.index('Visual motion'),'Move, resize, rotate and fade pictures, B-roll or overlays with keyframes.'),
     'Captions':(NAMES.index('Captions'),'Transcribe speech, edit timed text or exchange SRT subtitles.'),
     'Titles':(NAMES.index('Animated titles'),'Create editable headings, lower thirds and rolling credits with keyframes.'),
     'Tutorial':(NAMES.index('Tutorial pointers'),'Animate a pointer and align its click to a spoken word.'),

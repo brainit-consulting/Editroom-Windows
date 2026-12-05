@@ -11,7 +11,7 @@ def describe(rows,voices=(),layers=()):
     digest=hashlib.sha256(json.dumps([rows,voices,layers],sort_keys=True).encode()).hexdigest()
     clips=[]
     for i,c in enumerate(rows,1):
-        item={k:c[k] for k in ('start','end','volume','audio','grade','fade_in','fade_out','transition','motion','highlights') if k in c}
+        item={k:c[k] for k in ('start','end','volume','audio','grade','fade_in','fade_out','transition','motion','transforms','curve','highlights') if k in c}
         clips.append(dict(item,clip=i,name=Path(c['path']).name,sequence_start=sum(r['end']-r['start'] for r in rows[:i-1])))
     return dict(revision=digest,clips=clips,layers=[dict({k:v for k,v in c.items() if k!="path"},layer=i,name=Path(c["path"]).name) for i,c in enumerate(layers,1)],narration=[
         dict({k:c[k] for k in ('at','duration','gain','bed','voice') if k in c},timed_words=len(c.get('words',[]))) for c in voices])
@@ -24,7 +24,9 @@ def propose(rows,edits,voices=None):
         if not 0<=i<len(out):raise ValueError('Unknown clip')
         c=out[i]
         action=op['action']
-        if action=='photo':
+        if action=='animate':
+            c.update(tracks.mk.validate(op.get('transforms'),op.get('curve','Linear')))
+        elif action=='photo':
             if not tracks.image(c['path']):raise ValueError('Choose a photo clip')
             c.update(end=c['start']+op.get('seconds',c['end']-c['start']),motion=op.get('motion',c.get('motion','Still')))
             tracks.photo(c)
@@ -236,6 +238,7 @@ class Agents:
                 if kind=='Picture':
                     if n is not None:raise ValueError('Use edit_timeline for existing picture clips')
                     c=self.clip(path)
+                    if 'transforms' in op:c.update(tracks.mk.validate(op.pop('transforms'),op.pop('curve','Linear')))
                     if tracks.image(path):
                         c.update(end=op.pop('duration',5),motion=op.pop('motion','Still'));tracks.photo(c)
                     else:

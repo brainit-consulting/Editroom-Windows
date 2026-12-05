@@ -21,7 +21,9 @@ def layout(rows):
 def split(c,at,voices):
     left,right=dict(c,end=at),dict(c,start=at,id=uuid.uuid4().hex)
     left.pop('transition',None)
+    import motion_keys
     cut=at-c['start']
+    motion_keys.split(c,left,right,cut/(c['end']-c['start']))
     for v in voices:
         if v.get('anchor') and v['anchor']==c.get('id') and v['offset']>=cut:
             v.update(anchor=right['id'],offset=v['offset']-cut)

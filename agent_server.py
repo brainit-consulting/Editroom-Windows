@@ -9,7 +9,9 @@ import bridge
 server=FastMCP('Editroom',host='127.0.0.1',port=8765,stateless_http=True,json_response=True)
 
 class Edit(BaseModel):
-    action:Literal['trim','split','move','duplicate','remove','volume','colour','fades','transition','photo']
+    transforms:list[list[float]]|None=Field(None,max_length=64,description='Ordered [time %, centre X %, centre Y %, relative scale %, clockwise degrees, opacity %]. First time 0, last 100. Picture, Overlay or B-roll only.')
+    curve:Literal['Linear','Ease in','Ease out','Smooth']|None=None
+    action:Literal['animate','trim','split','move','duplicate','remove','volume','colour','fades','transition','photo']
     clip:int=Field(ge=1,description='One-based position after all previous operations')
     start:float|None=None
     end:float|None=None
@@ -66,6 +68,8 @@ def propose_scene_scripts(revision:str,lines:list[Line])->dict:
 class Placement(BaseModel):
     kind:Literal['Picture','B-roll','Overlay','Music','Effects','Tutorial','Title','Caption']
     text:str|None=Field(None,max_length=2000)
+    transforms:list[list[float]]|None=Field(None,max_length=64,description='Ordered [time %, centre X %, centre Y %, relative scale %, clockwise degrees, opacity %]. First time 0, last 100. Picture, Overlay or B-roll only.')
+    curve:Literal['Linear','Ease in','Ease out','Smooth']|None=None
     keys:list[list[float]]|None=Field(None,max_length=100)
     font:Literal['Segoe UI','Arial','Georgia','Impact','Consolas']|None=None
     colour:str|None=None

@@ -1,3 +1,4 @@
+import motion_keys as mk
 import controls,media_shelf,action_icons
 import scenes,transitions,tracks,updates
 import narration
@@ -14,6 +15,16 @@ WORKSPACE = Path(sys.executable if getattr(sys, "frozen", False) else __file__).
 from fractions import Fraction
 
 def run(args):
+    if sum(len(str(v)) for v in args)>22000 and any(v in args for v in ('-vf','-filter_complex')):
+        with tempfile.TemporaryDirectory() as folder:
+            args=list(args)
+            for flag in ('-vf','-filter_complex'):
+                if flag in args:
+                    i=args.index(flag)
+                    path=Path(folder)/(flag+'.txt')
+                    path.write_text(args[i+1],encoding='utf8')
+                    args[i:i+2]=['-/'+flag[1:],str(path)]
+            return sp.check_output(args,stderr=sp.STDOUT,creationflags=sp.CREATE_NO_WINDOW)
     return sp.check_output(args,stderr=sp.STDOUT,creationflags=sp.CREATE_NO_WINDOW)
 
 def clip(path):
@@ -97,7 +108,7 @@ def render(rows,out,size="1920:1080",fps='30',quality='High',voices=(),layers=()
             if not c['audio']:
                 args+=['-f','lavfi','-i','anullsrc']
             run(args+['-map','0:v:0','-map','0:a:0' if c['audio'] else '1:a:0','-t',duration,
-                '-vf',grade_filter(c)+f',scale={size}:force_original_aspect_ratio=decrease:force_divisible_by=2:out_range=tv:out_color_matrix=bt709,pad={size}:(ow-iw)/2:(oh-ih)/2,setsar=1{motion},format=yuv420p,setparams=range=limited:colorspace=bt709:color_primaries=bt709:color_trc=bt709,tpad=stop_mode=clone:stop_duration={duration if still and not motion else 1},fps={fps}'+fades(c),
+                '-vf',grade_filter(c)+f',scale={size}:force_original_aspect_ratio=decrease:force_divisible_by=2:out_range=tv:out_color_matrix=bt709,pad={size}:(ow-iw)/2:(oh-ih)/2,setsar=1{motion},format=yuv420p,setparams=range=limited:colorspace=bt709:color_primaries=bt709:color_trc=bt709,tpad=stop_mode=clone:stop_duration={duration if still and not motion else 1},fps={fps}'+mk.picture(c,size,fps)+fades(c),
                 '-af','volume='+str(c['volume'])+',apad'+fades(c,True),'-ar','48000','-ac','2','-c:a','pcm_s16le','-c:v','libx264','-preset','veryfast','-crf',str(QUALITY[quality]),'-pix_fmt','yuv420p',str(folder/f'{i}.mov')])
         (folder/'list.txt').write_text(''.join(f'file {i}.mov\n' for i in range(len(rows))))
         picture=transitions.video(run,folder,rows,counts,fps,QUALITY[quality])
@@ -158,6 +169,7 @@ def main(recovery_dir=None):
     def state():
         return deepcopy([rows,voices,layers])
     def document():
+        if any("transforms" in c for c in rows+layers):return dict(format=12,clips=rows,narration=voices,layers=layers)
         if layers or any(tracks.image(c["path"]) for c in rows):return dict(format=11 if any(v["kind"]==captions.KIND for v in layers) else 10 if any(v["kind"]==titles.KIND for v in layers) else 9 if any(c.get(k) for c in layers for k in tracks.MIX_FLAGS) else 8 if any(v.get("binding") for v in layers) else 7 if any(v['kind']==tutorial.KIND for v in layers) else 6 if any(v["kind"]=="B-roll" for v in layers) else 4,clips=rows,narration=voices,layers=layers)
         advanced=any(v.get('anchor') for v in voices) or any(c.get('transition') for c in rows)
         return dict(format=3 if advanced else 2,clips=rows,narration=voices) if voices or advanced else rows
@@ -216,6 +228,7 @@ def main(recovery_dir=None):
             args=[] if still else ['-ss',str(position)]
             vf=grade+f',scale={size}:force_original_aspect_ratio=decrease:force_divisible_by=2,pad={size}:(ow-iw)/2:(oh-ih)/2,setsar=1'
             if still:vf+=tracks.motion(c,size,'30',1,(position-c['start'])/(c['end']-c['start']))
+            vf+=mk.picture(c,size,30,100*(position-c["start"])/(c["end"]-c["start"]))
             extra,graph,video=tracks.composite('[base]',tracks.visuals(active),size,1,True)
             more,video=titles.graph(video,active,folder,instant=True)
             graph.extend(more)
@@ -338,6 +351,7 @@ def main(recovery_dir=None):
                     name=name+'…' if name else ''
                 if name:timeline.create_text(x+6,47,anchor='w',fill='white',text=name,font=label_font)
             if tracks.image(c['path']):timeline.create_line(x+w-3,9,x+w-3,59,width=4,fill='#f5cc73')
+            mk.diamonds(timeline,c,x,w,55)
             for mark in c.get('highlights',[]):
                 if c['start']<=mark<c['end']:
                     mx=x+w*(mark-c['start'])/(c['end']-c['start'])
@@ -626,7 +640,7 @@ def main(recovery_dir=None):
                 extra=[]
                 audio=[]
                 if isinstance(data,dict):
-                    if data.get('format') not in (2,3,4,5,6,7,8,9,10,11):raise ValueError('Unsupported project version')
+                    if data.get('format') not in (2,3,4,5,6,7,8,9,10,11,12):raise ValueError('Unsupported project version')
                     extra=data.get('layers',[])
                     audio=data['narration']
                     data=data['clips']
@@ -641,6 +655,7 @@ def main(recovery_dir=None):
                 sources={}
                 for c in data:
                     if c.get("transition"):transitions.spec(**c["transition"])
+                    mk.check(c)
                     grade_filter(c)
                     fades(c)
                     old=c['path']
