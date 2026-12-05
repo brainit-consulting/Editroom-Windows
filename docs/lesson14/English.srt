@@ -1,0 +1,266 @@
+1
+00:00:00,575 --> 00:00:01,850
+Watch the opening.
+
+2
+00:00:01,850 --> 00:00:03,900
+The title gives the drive a name.
+
+3
+00:00:03,900 --> 00:00:05,962
+The gold word follows the voice.
+
+4
+00:00:05,962 --> 00:00:09,940
+In this lesson we will build both in
+Editroom for Windows.
+
+5
+00:00:10,575 --> 00:00:11,938
+Start in My media.
+
+6
+00:00:11,938 --> 00:00:15,725
+Drop a video, a photo, or an audio
+file inside the turquoise
+
+7
+00:00:15,725 --> 00:00:16,625
+outline.
+
+8
+00:00:16,625 --> 00:00:18,662
+You can also click there to browse.
+
+9
+00:00:18,662 --> 00:00:20,362
+This fills the library.
+
+10
+00:00:20,362 --> 00:00:24,240
+Drag a thumbnail to the timeline when
+you want it in the movie.
+
+11
+00:00:24,850 --> 00:00:29,062
+For this exercise, extract the
+practice download linked below.
+
+12
+00:00:29,062 --> 00:00:32,062
+Click the folder and open Start.json.
+
+13
+00:00:32,062 --> 00:00:35,600
+The cuts, voice and music from our
+mixing lesson are already in
+
+14
+00:00:35,600 --> 00:00:36,475
+place.
+
+15
+00:00:36,475 --> 00:00:39,607
+Save a working copy with the disk
+button.
+
+16
+00:00:40,217 --> 00:00:42,242
+Click the very start of the ruler.
+
+17
+00:00:42,242 --> 00:00:43,392
+Choose Titles.
+
+18
+00:00:43,392 --> 00:00:46,017
+Replace the sample words with Last
+Turn.
+
+19
+00:00:46,017 --> 00:00:48,067
+Set the duration to two seconds.
+
+20
+00:00:48,067 --> 00:00:51,407
+Choose Opening zoom and apply the
+preset.
+
+21
+00:00:52,067 --> 00:00:53,667
+Move the slider to the middle.
+
+22
+00:00:53,667 --> 00:00:55,392
+The title is visible here.
+
+23
+00:00:55,392 --> 00:00:58,054
+At the first key its opacity is zero.
+
+24
+00:00:58,054 --> 00:01:00,192
+That is why it disappears at the
+start.
+
+25
+00:01:00,192 --> 00:01:02,073
+Save the title.
+
+26
+00:01:02,708 --> 00:01:04,058
+Open Captions.
+
+27
+00:01:04,058 --> 00:01:06,921
+Choose the narration take as your
+speech source and click
+
+28
+00:01:06,921 --> 00:01:07,933
+Generate.
+
+29
+00:01:07,933 --> 00:01:11,446
+The practice take includes word times,
+so you can follow along
+
+30
+00:01:11,446 --> 00:01:14,873
+offline without installing a speech
+model.
+
+31
+00:01:15,483 --> 00:01:19,046
+With your own untimed recording,
+install the optional local
+
+32
+00:01:19,046 --> 00:01:22,296
+English model using the spoken word
+timing guide.
+
+33
+00:01:22,296 --> 00:01:24,033
+Always check what it heard.
+
+34
+00:01:24,033 --> 00:01:26,758
+Here, listen for the pause after city.
+
+35
+00:01:26,758 --> 00:01:29,173
+We want a new sentence there.
+
+36
+00:01:29,808 --> 00:01:31,321
+Select the first line.
+
+37
+00:01:31,321 --> 00:01:33,371
+Turn on Highlight current word.
+
+38
+00:01:33,371 --> 00:01:36,671
+Click Preview and move the slider to
+check the gold word.
+
+39
+00:01:36,671 --> 00:01:38,896
+Apply this style to all captions.
+
+40
+00:01:38,896 --> 00:01:42,040
+Keep the words low enough to clear the
+title.
+
+41
+00:01:42,650 --> 00:01:45,962
+If a word lights up late, choose Edit
+word starts.
+
+42
+00:01:45,962 --> 00:01:48,862
+Each number is measured from the start
+of this caption.
+
+43
+00:01:48,862 --> 00:01:52,137
+Make that number smaller, keeping the
+times in order.
+
+44
+00:01:52,137 --> 00:01:55,407
+Cancel if the timing already looks
+right.
+
+45
+00:01:56,042 --> 00:01:59,667
+Export an SRT file if you need
+separate subtitles.
+
+46
+00:01:59,667 --> 00:02:01,992
+It keeps the words and cue times.
+
+47
+00:02:01,992 --> 00:02:05,042
+The colours and moving highlight stay
+in the project and appear
+
+48
+00:02:05,042 --> 00:02:06,542
+in the rendered movie.
+
+49
+00:02:06,542 --> 00:02:09,973
+Save captions, then save the project.
+
+50
+00:02:10,608 --> 00:02:12,121
+Choose Play sequence.
+
+51
+00:02:12,121 --> 00:02:15,546
+Watch the title clear the screen and
+follow the gold words.
+
+52
+00:02:15,546 --> 00:02:18,221
+Try changing the title to your own
+film name.
+
+53
+00:02:18,221 --> 00:02:21,408
+In lesson fifteen we will turn a small
+replay into the next
+
+54
+00:02:21,408 --> 00:02:22,258
+shot.
+
+55
+00:02:22,258 --> 00:02:24,740
+Here is the complete edit.
+
+56
+00:02:25,870 --> 00:02:27,650
+One last run through the city.
+
+57
+00:02:27,650 --> 00:02:29,780
+The red car is right where I left
+it.
+
+58
+00:02:29,830 --> 00:02:31,140
+One turn, then another.
+
+59
+00:02:31,450 --> 00:02:33,480
+By sunset, I will be miles away.
+
+60
+00:02:33,800 --> 00:02:40,500
+[Music]
+
