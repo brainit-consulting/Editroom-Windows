@@ -221,7 +221,11 @@ class Agents:
                 if n is not None and not 1<=n<=len(layers):raise ValueError('Unknown layer')
                 if n and layers[n-1].get('locked'):raise ValueError('Unlock this timeline layer before changing it.')
                 path=self.assets.get(key) if key else layers[n-1]['path'] if n else None
-                if kind=='Title':
+                if kind=='Caption':
+                    if key or (n and layers[n-1]['kind']!='Caption'):raise ValueError('Captions need no asset and can only replace captions.')
+                    if not n and not {'text','duration'}<=op.keys():raise ValueError('Supply caption text and duration.')
+                    path=''
+                elif kind=='Title':
                     if key or (n and layers[n-1]['kind']!='Title'):raise ValueError('Titles need no asset and can only replace titles.')
                     if not n and not {'text','duration','keys'}<=op.keys():raise ValueError('Supply title text, duration and keys.')
                     path=''
@@ -245,7 +249,7 @@ class Agents:
                     timing={k:op.pop(k) for k in ('narration','phrase','occurrence','nudge','follow') if k in op}
                     if timing and kind!='Tutorial':raise ValueError('Word timing requires a Tutorial cue.')
                     if 'at' in op:base.pop('binding',None)
-                    c=tracks.make(**dict(base,**op,path=path,kind=kind))
+                    c=tracks.captions.revise(base,**op) if n and kind=="Caption" else tracks.make(**dict(base,**op,path=path,kind=kind))
                     if timing:
                         index=timing.get('narration',0)
                         if 'at' in op or not 1<=index<=len(self.voices) or not timing.get('phrase'):

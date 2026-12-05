@@ -47,13 +47,17 @@ async def test():
             items=[dict(kind='Overlay',asset=picked['media'][0]['asset']),
                    dict(kind='B-roll',asset=picked['media'][1]['asset'],at=1,trim=.5,duration=2,width=35,border='On',border_color='#28EDFF',radius=12),
                    dict(kind='Tutorial',narration=1,phrase='split',occurrence=2,nudge=-.1,x=65,y=40,label='Split clip',click_at=1),
-                   dict(kind='Title',text='Opening',at=0,duration=2,keys=[[0,50,50,90,0],[100,50,50,110,100]])]
+                   dict(kind='Title',text='Opening',at=0,duration=2,keys=[[0,50,50,90,0],[100,50,50,110,100]]),
+                   dict(kind="Caption",text="Good morn",at=0,duration=2,marks=[0,.3])]
             changed=await call('arrange_media',revision=picked['revision'],items=items)
             assert 'layers' in changed,changed
             assert changed['layers'][0]['name']=='map.png',changed
             assert changed['layers'][2]['at']==.9 and changed['layers'][2]['binding']['nudge']==-.1
             assert changed['layers'][2]['label']=='Split clip' and changed['layers'][2]['click_at']==1
             assert changed['layers'][3]['text']=='Opening' and changed['layers'][3]['keys'][1][3]==110
+            changed=await call('arrange_media',revision=changed['revision'],items=[dict(kind='Caption',layer=5,text='Good morning!',highlight=True)])
+            cue=changed['layers'][4]
+            assert cue['text']=='Good morning!' and cue['highlight'] and cue['marks']==[0,.3]
             assert changed['layers'][1]['radius']==12
             assert changed['layers'][1]['kind']=='B-roll' and changed['layers'][1]['gain']==0
             assert 'error' in await call('arrange_media',revision=changed['revision'],items=items)
@@ -91,7 +95,7 @@ def exercise(root):
     next(w for w in panel.winfo_children() if isinstance(w,e.t.Button) and w['text']=='Enable session access').invoke()
     panel.destroy()
     drafts=[]
-    answers=iter(['Apply edits','Decline','Apply edits','Decline'])
+    answers=iter(['Apply edits','Decline','Apply edits','Apply edits','Decline'])
     def review():
         root.after(80,review)
         for w in root.winfo_children():
@@ -117,7 +121,7 @@ def exercise(root):
         time.sleep(.01)
     if errors:raise errors[0]
     assert done.is_set() and drafts==['Welcome aboard.']
-    for _ in range(2):next(w for w in buttons if w['text']=='Undo').invoke()
+    for _ in range(3):next(w for w in buttons if w['text']=='Undo').invoke()
     assert next(w for w in root.winfo_children() if isinstance(w,e.t.Listbox)).size()==2
     root.destroy()
     print('MCP stdio and loopback HTTP, live editor, approval, rejection, revision and undo passed')
