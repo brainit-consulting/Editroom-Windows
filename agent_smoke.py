@@ -34,8 +34,9 @@ async def test():
             assert 'review opened' in batch['status'],batch
             await asyncio.sleep(.5)
             motion=[[0,50,50,100,0,100],[100,50,50,120,5,90]]
-            edits=[dict(action='animate',clip=1,transforms=motion,curve='Smooth'),dict(action='split',clip=1,at=2),dict(action='volume',clip=2,volume=.4)]
+            edits=[dict(action='look',clip=1,look=dict(temperature=20,aspect='2.39:1')),dict(action='animate',clip=1,transforms=motion,curve='Smooth'),dict(action='split',clip=1,at=2),dict(action='volume',clip=2,volume=.4)]
             changed=await call('edit_timeline',revision=state['revision'],edits=edits)
+            assert changed['clips'][1]['look']['temperature']==20
             assert changed['clips'][0]['transforms'][-1][1:]==changed['clips'][1]['transforms'][0][1:]
             assert len(changed['clips'])==3 and changed['clips'][1]['volume']==.4,changed
             assert 'error' in await call('edit_timeline',revision=state['revision'],edits=edits)
@@ -47,7 +48,7 @@ async def test():
                 picked=await call('choose_media')
             assert 'path' not in picked['media'][0]
             items=[dict(kind='Overlay',transforms=motion,curve='Ease out',asset=picked['media'][0]['asset']),
-                   dict(kind='B-roll',asset=picked['media'][1]['asset'],at=1,trim=.5,duration=2,width=35,border='On',border_color='#28EDFF',radius=12),
+                   dict(kind='B-roll',look=dict(grain=12),asset=picked['media'][1]['asset'],at=1,trim=.5,duration=2,width=35,border='On',border_color='#28EDFF',radius=12),
                    dict(kind='Tutorial',narration=1,phrase='split',occurrence=2,nudge=-.1,x=65,y=40,label='Split clip',click_at=1),
                    dict(kind='Title',text='Opening',at=0,duration=2,keys=[[0,50,50,90,0],[100,50,50,110,100]]),
                    dict(kind="Caption",text="Good morn",at=0,duration=2,marks=[0,.3])]
@@ -61,6 +62,7 @@ async def test():
             changed=await call('arrange_media',revision=changed['revision'],items=[dict(kind='Caption',layer=5,text='Good morning!',highlight=True)])
             cue=changed['layers'][4]
             assert cue['text']=='Good morning!' and cue['highlight'] and cue['marks']==[0,.3]
+            assert changed['layers'][1]['look']==dict(grain=12)
             assert changed['layers'][1]['radius']==12
             assert changed['layers'][1]['kind']=='B-roll' and changed['layers'][1]['gain']==0
             assert 'error' in await call('arrange_media',revision=changed['revision'],items=items)

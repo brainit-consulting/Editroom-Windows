@@ -17,10 +17,24 @@ def exercise(root):
     s.folder(str(folder))
     assert s.file.exists()
     s.show(False)
+    zone=s.importer
+    assert zone.winfo_ismapped() and zone.winfo_height()>=100
+    def native(event,files):
+        callback=root.tk.call('bind',str(zone),event).split()[0]
+        return root.tk.call(callback,*(['copy']*7),files,*(['']*7),str(zone),0,0)
     w=s.tree
-    callback=root.tk.call('bind',str(w),'<<Drop>>').split()[0]
     files=root.tk.call('list',str(source),str(second))
-    root.tk.call(callback,*(['copy']*7),files,*(['']*7),str(w),0,0)
+    native('<<DropEnter>>',files)
+    assert s.drag_over and any(zone.itemcget(i,'text')=='Release to import' for i in zone.find_all() if zone.type(i)=='text')
+    native('<<DropLeave>>',files)
+    assert not s.drag_over
+    native('<<DropEnter>>',files);native('<<Drop>>',files)
+    assert not s.drag_over
+    with patch.object(e.fd,'askopenfilenames',return_value=()) as browse:
+        zone.event_generate('<Button-1>');root.update()
+        assert browse.called
+        zone.focus_force();root.update();zone.event_generate('<Return>');root.update()
+        assert browse.call_count==2
     root.update()
     assert s.paths==[source,second] and not s.box.size()
     for row,side in [(0,0),(1,1),(1,0.5)]:

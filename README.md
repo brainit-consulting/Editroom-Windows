@@ -1,4 +1,24 @@
-# Editroom for Windows 11 (early preview)
+# Editroom for Windows 11
+
+## 0.18.0
+
+[Download Editroom Setup 0.18.0](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.18.0/Editroom-Setup-0.18.0.exe). This installer is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.18.0.exe.sha256) before running it.
+
+**Editroom for Windows 11 · Stable release**
+
+Drag video, images or audio into the outlined **Drop media here** area, or click it to browse. It stays visible above the library and lights up when files are ready to drop. Drag thumbnails onto the timeline to start editing. The refreshed dark toolbar highlights the main actions.
+
+Choose **Looks** to style video, stills and unlocked B-roll. Try Golden hour, Cool night, Vintage print, Film noir, Wide cinema, Handheld or Action. Adjust temperature, contrast, saturation, vignette, film grain, shake and framing. Compare the result, save a reusable JSON preset or apply a look across the main sequence.
+
+The offline guide includes illustrated practice steps. Connected agents can propose looks for review. Use **Play sequence** to check moving effects. Frame masks cover the edges inside the existing canvas. Separate titles and captions remain visible. Shake crops slightly. Reset look preserves ordinary Colour adjustments.
+
+Save a copy before upgrading projects. Projects with looks require 0.18.0 or newer. Optional update checks default to stable releases on new installations. Existing preferences are retained.
+
+Install FFmpeg with ffmpeg, ffprobe and ffplay on PATH. The Windows installer is unsigned. Compare its SHA-256 with the published checksum before running it. Hardware capture depends on your devices and FFmpeg build.
+
+![Cinematic looks](guide/looks.png)
+
+## Earlier releases
 
 ## 0.17.0
 
@@ -170,7 +190,7 @@ An independent Windows implementation inspired by [Robbie Tilton's Editroom](htt
 
 [Install on Windows](#install-on-windows-11-x64) · [Try the practice edit](#try-the-city-drive) · [Browse screenshots](examples/screenshots)
 
-![Editroom for Windows showing the City Drive media library, preview, two video clips and their purple voiceover tracks](examples/screenshots/editor.png)
+![The media drop zone, preview, editing tools and timeline](guide/workspace.png)
 
 *One recording, two eight-second clips and a voiceover for each scene. The practice exercise below walks you through this edit.*
 
@@ -182,7 +202,7 @@ Editroom is a work in progress. [Tell us what you tried](https://github.com/brai
 
 ## Install on Windows 11 x64
 
-[Download Editroom Setup 0.17.0](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.17.0/Editroom-Setup-0.17.0.exe). This independent preview is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.17.0.exe.sha256) before running it.
+See the [current installer and checksum](#editroom-for-windows-11) above.
 
 Recording requires the gfxcapture filter. Install FFmpeg with ffmpeg, ffprobe and ffplay on PATH first. Setup checks for all three. Python is included. Run Setup, then open Editroom from Start or the optional desktop shortcut. Remove it through Settings > Apps > Installed apps.
 
@@ -194,7 +214,7 @@ Hover over a control or reach it with Tab to read its name and action below the 
 
 ## My media and OBS
 
-Drop files from Explorer into My media or choose Import media. Library shortcuts persist locally across projects. OBS recordings reads the active standard Windows OBS profile and lists its recording folder newest first. Use Folder to override the location, Auto to reset and Refresh after recording. Portable OBS and nested recording folders may need manual selection.
+Drop files from Explorer into the outlined area in My media or click it to browse. Library shortcuts persist locally across projects. OBS recordings reads the active standard Windows OBS profile and lists its recording folder newest first. Use Folder to override the location, Auto to reset and Refresh after recording. Portable OBS and nested recording folders may need manual selection.
 
 Drag footage onto the timeline at the green insertion marker, double-click to append or use Add to timeline. Import video still appends directly. Timeline thumbnails identify the original source. The central monitor shows the selected frame. Only placed clips participate in export and agent editing. The library stays local and separate from project files. Removing a shortcut leaves the recording intact.
 

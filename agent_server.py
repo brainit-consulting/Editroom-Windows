@@ -9,9 +9,10 @@ import bridge
 server=FastMCP('Editroom',host='127.0.0.1',port=8765,stateless_http=True,json_response=True)
 
 class Edit(BaseModel):
+    look:dict|None=Field(None,description='Replace cinematic settings for Picture or B-roll. Empty object clears. Whole numbers temperature -100..100, contrast 25..200 and saturation 0..200 (both neutral 100), vignette/grain/shake 0..100, speed 1..10. Optional aspect Original, 2.39:1, 2.00:1, 1.85:1, 4:3 or 1:1.')
     transforms:list[list[float]]|None=Field(None,max_length=64,description='Ordered [time %, centre X %, centre Y %, relative scale %, clockwise degrees, opacity %]. First time 0, last 100. Picture, Overlay or B-roll only.')
     curve:Literal['Linear','Ease in','Ease out','Smooth']|None=None
-    action:Literal['animate','trim','split','move','duplicate','remove','volume','colour','fades','transition','photo']
+    action:Literal['look','animate','trim','split','move','duplicate','remove','volume','colour','fades','transition','photo']
     clip:int=Field(ge=1,description='One-based position after all previous operations')
     start:float|None=None
     end:float|None=None
@@ -34,7 +35,7 @@ def inspect_timeline()->dict:
 
 @server.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=True,openWorldHint=False))
 def edit_timeline(revision:str,edits:list[Edit])->dict:
-    """Propose up to 40 sequential edits to the inspected revision. User must approve in Editroom. One undo reverses the batch. Use animate with transforms and optional curve for picture motion. Empty transforms remove animation. Key times are percentages. Trim and split times are source seconds. Trim shortens within existing bounds. Move uses a one-based destination."""
+    """Propose up to 40 sequential edits to the inspected revision. User must approve in Editroom. One undo reverses the batch. Use action look with a look object for cinematic effects. Use animate with transforms and optional curve for picture motion. Empty transforms remove animation. Key times are percentages. Trim and split times are source seconds. Trim shortens within existing bounds. Move uses a one-based destination."""
     return bridge.request('edit',revision=revision,edits=[e.model_dump(exclude_none=True) for e in edits])
 
 @server.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,openWorldHint=False))
@@ -68,6 +69,7 @@ def propose_scene_scripts(revision:str,lines:list[Line])->dict:
 class Placement(BaseModel):
     kind:Literal['Picture','B-roll','Overlay','Music','Effects','Tutorial','Title','Caption']
     text:str|None=Field(None,max_length=2000)
+    look:dict|None=Field(None,description='Replace cinematic settings for Picture or B-roll. Empty object clears. Whole numbers temperature -100..100, contrast 25..200 and saturation 0..200 (both neutral 100), vignette/grain/shake 0..100, speed 1..10. Optional aspect Original, 2.39:1, 2.00:1, 1.85:1, 4:3 or 1:1.')
     transforms:list[list[float]]|None=Field(None,max_length=64,description='Ordered [time %, centre X %, centre Y %, relative scale %, clockwise degrees, opacity %]. First time 0, last 100. Picture, Overlay or B-roll only.')
     curve:Literal['Linear','Ease in','Ease out','Smooth']|None=None
     keys:list[list[float]]|None=Field(None,max_length=100)
@@ -139,7 +141,7 @@ def propose_rough_cut(revision:str,mode:Literal['markers','sound','both']='marke
 
 @server.tool(annotations=ToolAnnotations(readOnlyHint=True,openWorldHint=False))
 def clip_transcript(revision:str,clip:int,share:bool=False)->dict:
-    """Get availability of locally prepared source words for one timeline clip. Explicit share requests require a separate user approval. Use animate with transforms and optional curve for picture motion. Empty transforms remove animation. Key times are percentages. Trim and split times are source seconds."""
+    """Get availability of locally prepared source words for one timeline clip. Explicit share requests require a separate user approval. Use action look with a look object for cinematic effects. Use animate with transforms and optional curve for picture motion. Empty transforms remove animation. Key times are percentages. Trim and split times are source seconds."""
     return bridge.request('clip_transcript',revision=revision,clip=clip,share=share)
 
 if __name__=='__main__':

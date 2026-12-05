@@ -16,6 +16,7 @@ def check():
         editor.run(['ffmpeg', '-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=d=1', src])
         cue=editor.captions.make(0,1,'Caption check',highlight=True,marks=[0,.5])
         picture=editor.clip(src)
+        picture['look']=dict(editor.looks.PRESETS['Action'],grain=12,temperature=15,vignette=18)
         picture.update(editor.mk.validate(editor.mk.presets(50,50)['Fade and turn'],'Smooth'))
         editor.render([picture], out, '1280:720',layers=[cue])
         if abs(editor.clip(out)['end'] - 1) > .05:

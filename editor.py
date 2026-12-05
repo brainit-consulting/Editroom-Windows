@@ -1,3 +1,4 @@
+import looks
 import motion_keys as mk
 import controls,media_shelf,action_icons
 import scenes,transitions,tracks,updates
@@ -108,7 +109,7 @@ def render(rows,out,size="1920:1080",fps='30',quality='High',voices=(),layers=()
             if not c['audio']:
                 args+=['-f','lavfi','-i','anullsrc']
             run(args+['-map','0:v:0','-map','0:a:0' if c['audio'] else '1:a:0','-t',duration,
-                '-vf',grade_filter(c)+f',scale={size}:force_original_aspect_ratio=decrease:force_divisible_by=2:out_range=tv:out_color_matrix=bt709,pad={size}:(ow-iw)/2:(oh-ih)/2,setsar=1{motion},format=yuv420p,setparams=range=limited:colorspace=bt709:color_primaries=bt709:color_trc=bt709,tpad=stop_mode=clone:stop_duration={duration if still and not motion else 1},fps={fps}'+mk.picture(c,size,fps)+fades(c),
+                '-vf',grade_filter(c)+f',scale={size}:force_original_aspect_ratio=decrease:force_divisible_by=2:out_range=tv:out_color_matrix=bt709,pad={size}:(ow-iw)/2:(oh-ih)/2,setsar=1{motion},format=yuv420p,setparams=range=limited:colorspace=bt709:color_primaries=bt709:color_trc=bt709,tpad=stop_mode=clone:stop_duration={duration if still and not motion else 1},fps={fps}'+mk.picture(c,size,fps)+looks.filters(c,fps)+fades(c),
                 '-af','volume='+str(c['volume'])+',apad'+fades(c,True),'-ar','48000','-ac','2','-c:a','pcm_s16le','-c:v','libx264','-preset','veryfast','-crf',str(QUALITY[quality]),'-pix_fmt','yuv420p',str(folder/f'{i}.mov')])
         (folder/'list.txt').write_text(''.join(f'file {i}.mov\n' for i in range(len(rows))))
         picture=transitions.video(run,folder,rows,counts,fps,QUALITY[quality])
@@ -159,7 +160,7 @@ def main(recovery_dir=None):
 
     root=t.Tk()
     controls.install(root)
-    root.title('Editroom '+helpguide.VERSION+'   /   Windows preview')
+    root.title('Editroom '+helpguide.VERSION+'   /   Windows')
     root.geometry('1320x750')
     root.configure(bg='#192028')
     root.option_add('*Font','{Segoe UI} 11')
@@ -169,6 +170,7 @@ def main(recovery_dir=None):
     def state():
         return deepcopy([rows,voices,layers])
     def document():
+        if any(c.get("look") for c in rows+layers):return dict(format=13,clips=rows,narration=voices,layers=layers)
         if any("transforms" in c for c in rows+layers):return dict(format=12,clips=rows,narration=voices,layers=layers)
         if layers or any(tracks.image(c["path"]) for c in rows):return dict(format=11 if any(v["kind"]==captions.KIND for v in layers) else 10 if any(v["kind"]==titles.KIND for v in layers) else 9 if any(c.get(k) for c in layers for k in tracks.MIX_FLAGS) else 8 if any(v.get("binding") for v in layers) else 7 if any(v['kind']==tutorial.KIND for v in layers) else 6 if any(v["kind"]=="B-roll" for v in layers) else 4,clips=rows,narration=voices,layers=layers)
         advanced=any(v.get('anchor') for v in voices) or any(c.get('transition') for c in rows)
@@ -200,7 +202,7 @@ def main(recovery_dir=None):
     tools=t.Frame(root,bg='#171923')
     tools.pack(in_=stage,side='right',fill='y')
     t.Label(tools,text='Editing tools',bg='#171923',fg='white').pack(pady=4)
-    monitor=t.Label(root,bg='#101820',fg='white',text='Select a clip to inspect its frames')
+    monitor=t.Label(root,bg='#101820',fg='white',text='Add a clip to the timeline to preview it')
     monitor.pack(in_=stage,fill='both',expand=True)
     frames=queue.Queue()
     pending=[None]
@@ -210,7 +212,7 @@ def main(recovery_dir=None):
         generation[0]+=1
         pending[0]=None
         if not rows or not box.curselection():
-            monitor.configure(image='',text='Select a clip to inspect its frames')
+            monitor.configure(image='',text='Add a clip to the timeline to preview it')
             return
         c=rows[box.curselection()[0]]
         try:
@@ -229,6 +231,7 @@ def main(recovery_dir=None):
             vf=grade+f',scale={size}:force_original_aspect_ratio=decrease:force_divisible_by=2,pad={size}:(ow-iw)/2:(oh-ih)/2,setsar=1'
             if still:vf+=tracks.motion(c,size,'30',1,(position-c['start'])/(c['end']-c['start']))
             vf+=mk.picture(c,size,30,100*(position-c["start"])/(c["end"]-c["start"]))
+            vf+=looks.filters(c,30,position-c["start"])
             extra,graph,video=tracks.composite('[base]',tracks.visuals(active),size,1,True)
             more,video=titles.graph(video,active,folder,instant=True)
             graph.extend(more)
@@ -331,7 +334,10 @@ def main(recovery_dir=None):
         total=sum(c['end']-c['start'] for c in rows)
         x=0
         shelf.sequence=[Path(c['path']) for c in rows]
-        if not rows:timeline.create_text(20,34,anchor='w',fill='#bcd1e6',text='＋   Drop video here to start your timeline')
+        if not rows:
+            width=timeline.winfo_width()
+            timeline.create_rectangle(5,5,width-6,63,outline='#53758b',dash=(6,4),fill='#15232f')
+            timeline.create_text(width/2,34,fill='#c4dce9',font=('Segoe UI Semibold',11),text='＋   Drag video or images here to start your timeline')
         for i,c in enumerate(rows):
             w=span()*(c['end']-c['start'])/total
             timeline.create_rectangle(x,5,x+w,62,fill='#168486' if i in box.curselection() else '#395575')
@@ -547,7 +553,7 @@ def main(recovery_dir=None):
         t.Label(fields,text=label,bg='#192028',fg='white').pack(side='left')
         v=t.StringVar()
         values.append(v)
-        t.Entry(fields,textvariable=v,width=10).pack(side='left',padx=4)
+        t.Entry(fields,textvariable=v,width=10,bg='#233041',fg='white',insertbackground='white',relief='flat',highlightthickness=1,highlightbackground='#435367',highlightcolor='#55e4cd').pack(side='left',padx=4)
     values[3].trace_add('write',lambda *_:(request_frame(),cursor()))
     bottom=bar()
     message=t.Label(root,textvariable=status,bg='#192028',fg='#86dfda',anchor='w',height=1)
@@ -640,7 +646,7 @@ def main(recovery_dir=None):
                 extra=[]
                 audio=[]
                 if isinstance(data,dict):
-                    if data.get('format') not in (2,3,4,5,6,7,8,9,10,11,12):raise ValueError('Unsupported project version')
+                    if data.get('format') not in (2,3,4,5,6,7,8,9,10,11,12,13):raise ValueError('Unsupported project version')
                     extra=data.get('layers',[])
                     audio=data['narration']
                     data=data['clips']
@@ -655,6 +661,7 @@ def main(recovery_dir=None):
                 sources={}
                 for c in data:
                     if c.get("transition"):transitions.spec(**c["transition"])
+                    looks.validate(c.get("look",{}))
                     mk.check(c)
                     grade_filter(c)
                     fades(c)
@@ -780,12 +787,15 @@ def main(recovery_dir=None):
     def button(f,label,fn):
         control=t.Button(f,text=label,command=fn,bg='#ddedea',relief='flat')
         control.action_icon=label in action_icons.paths
+        if f is tools:control.tool_tile=True
         if f is tools:control.pack(fill='x',padx=8,pady=2)
         else:control.pack(side='left',padx=4)
         guide.hint(control,label)
     guide=helpguide.Guide(root,practice)
     for w in (*shelf.panel.winfo_children(),*shelf.options.winfo_children(),*shelf.tabs.winfo_children()):
         if isinstance(w,(t.Button,t.Entry)):guide.hint(w,'Add B-roll' if w is shelf.broll else 'Add image overlay' if w is shelf.overlay else 'Record…' if isinstance(w,t.Button) and w.cget('text')=='Record…' else 'Import media')
+    guide.hint(shelf.importer,'Import media')
+    guide.hint(shelf.record,'Record…')
     guide.hint(shelf.tree,'Import media')
     guide.hint(box,'Clips')
     guide.hint(timeline,'Timeline')
@@ -923,11 +933,11 @@ def main(recovery_dir=None):
     t.Checkbutton(clock,text="Snap layers",variable=bands.snap,bg="#192028",fg="white",selectcolor="#168486").pack(side="left",anchor="n")
     clock.pack_propagate(False)
 
-    def edit_motion(layer=None):
+    def edit_motion(layer=None,cinema=False):
         if not rows:raise ValueError('Add a picture or video first.')
         targets=[(f'Picture {i+1} · {Path(c["path"]).name}',c,start,length) for i,c,start,length in scenes.layout(rows)]
         targets.extend((f'{c["kind"]} {i+1} · {Path(c["path"]).name}',c,c['at'],c['duration'])
-                       for i,c in enumerate(layers) if c['kind'] in tracks.VISUAL and not c.get('locked'))
+                       for i,c in enumerate(layers) if c['kind'] in tracks.VISUAL and not c.get('locked') and (not cinema or c['kind']=='B-roll'))
         def geometry(c):
             if 'kind' not in c:return 50,50,512,288
             width=512*c['width']/100
@@ -941,11 +951,14 @@ def main(recovery_dir=None):
             result={}
             for i,data in drafts.items():
                 original=targets[i][1]
+                if cinema:
+                    result[id(original)]=looks.apply(original,data)
+                    continue
                 result[id(original)]=dict({k:v for k,v in original.items() if k not in ('transforms','curve')},**data)
             return result
         def frame(drafts,i,t):
             _,_,start,length=targets[i]
-            at=start+min(length*t/100,max(0,length-.001))
+            at=start+min(length*t/100,max(0,length-.05))
             edits=changed(drafts)
             active=[dict(edits.get(id(v),v),elapsed=at-v['at']) for v in layers if v['at']<=at<v['at']+v['duration']]
             for _,c,begin,d in scenes.layout(rows):
@@ -959,8 +972,11 @@ def main(recovery_dir=None):
             layers[:]=[edits.get(id(c),c) for c in layers]
             refresh(selected())
         initial=selected() if layer is None else next(i for i,v in enumerate(targets) if v[1] is layers[layer])
+        if cinema:return looks.dialog(root,targets,initial,frame,commit,helpguide.PAGES["Cinematic looks"])
         mk.dialog(root,targets,initial,geometry,frame,commit,helpguide.PAGES['Visual motion'])
     bands.motion=edit_motion
+    bands.look=lambda i:edit_motion(i,True)
+    button(tools,"Looks",lambda:edit_motion(cinema=True))
     button(tools,'Motion',edit_motion)
     button(tools,'Titles',edit_title)
     button(tools,'Captions',edit_captions)

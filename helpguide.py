@@ -21,9 +21,9 @@ PAGES = {
 5. Choose Save as and name the project. Then choose Export settings, select 1280:720 and 30 fps, and click Done. Choose Export MP4 and enter a new filename. An exercise started in an empty editor lasts about 7.5 seconds.
 
 Keep this guide open beside the editor. Select Editing the timeline to watch a cut being made.""",
-'Find your way around': """Read the numbered picture below
+'Find your way around': """Use the workspace picture below as a reference.
 
-1. My media holds your library and OBS recordings. Project, agent and export controls are above the preview. Scripts, Narration, Colour, Fades and Transitions are on its right.
+1. My media holds your library and OBS recordings. Project, agent and export controls are above the preview. The editing tools, including Looks, Motion and Captions, are on its right.
 2. The monitor shows the source frame at the selected position.
 3. Each row represents one piece of video. Select a row to edit it.
 4. The timeline shows pieces in playback order. Wider pieces last longer. Thumbnails identify the source file. Use the monitor to inspect the actual cut.
@@ -33,7 +33,7 @@ Keep this guide open beside the editor. Select Editing the timeline to watch a c
 The folder opens a project and the disk saves a copy. Curved arrows undo and redo. The triangle plays one clip. Scissors split, stacked pages duplicate, the bin removes a timeline clip and arrows move it earlier or later. The time display above the timeline shows the playhead position and total duration. Narrow clips shorten or hide labels. Overlapping voiceovers share a purple span showing the count when space permits. Open Narration to edit individual takes.""",
 'Importing media': """Bring footage into the sequence
 
-Drop files from Explorer onto My media or choose Import media. The local library remembers file paths across projects. Remove from library only forgets a shortcut. Select a thumbnail to see its full path. Filter by filename.
+Drag video, images or audio from Explorer into the outlined Drop media here area at the top of My media. It brightens and says Release to import. You can also click anywhere in the area or Tab to it and press Enter or Space to browse. If native dropping is unavailable, use the same area to browse. Importing here adds library items. Drag a thumbnail onto the separate timeline area to start editing. The local library remembers file paths across projects. Remove from library only forgets a shortcut. Select a thumbnail to see its full path. Filter by filename.
 
 Make a rough cut
 Add recordings to your timeline. Choose Rough cut… under My media. Highlights keeps time around F8 markers and combines overlapping ranges. Remove quiet pauses analyses original audio, ignoring timeline volume. It keeps clips without audio and leaves a short margin at quiet boundaries. Highlights minus pauses combines both. Music and background noise can hide pauses. Quiet action can be worth keeping.
@@ -65,7 +65,7 @@ Choose OBS recordings to browse the active OBS profile, newest first. If detecti
 
 Drag from either list to the lower timeline. The green line marks the nearest cut. Drop on the clip list to insert there, or double-click or choose Add to timeline to append. Explorer files can also go straight onto the timeline. Undo reverses a batch. Use Add B-roll for cutaway video. Use Tracks for photos, overlays, music and effects. Agents can inspect timeline metadata and request additional files through your picker. Use Scripts and Narration after arranging your footage.
 
-For the original direct import shortcut, choose Import video and select one or more files. New clips appear at the end. Try MP4, MOV, MKV or WebM. Actual support depends on the codecs your FFmpeg installation can decode. For photos and audio use Import media in My media. Silent clips are supported.
+For the original direct import shortcut, choose Import video and select one or more files. New clips appear at the end. Try MP4, MOV, MKV or WebM. Actual support depends on the codecs your FFmpeg installation can decode. For photos and audio use the outlined area in My media. Silent clips are supported.
 
 Try the optional City drive practice video below. Save the silent 30-second MP4 from GitHub. Drag it into My media and onto an empty timeline. Set In to 14, Out to 30 and Split at source second to 22. Choose Split. Select the first clip, apply a cross dissolve in Transitions, then use Scripts to narrate both clips. Play sequence to check your edit.
 
@@ -169,9 +169,9 @@ Choose a duration. Preview this cut renders a short sample with source sound and
 Transitions hold boundary frames briefly and blend around the cut. They preserve the sequence length and original audio timing. Very short clips limit the effect duration. Existing clip fades still apply. Remove them in Fades if the image dims unexpectedly. Moving a clip moves its outgoing effect. A final clip has no visible outgoing transition.""",
 'About Editroom': f"""Editroom for Windows {VERSION}
 
-An independent Windows preview inspired by Robbie Tilton’s Editroom. The original MIT notice is included with the application.
+An independent Windows editor inspired by Robbie Tilton’s Editroom. The original MIT notice is included with the application.
 
-This version edits one main sequence with B-roll, image overlays, narration, music and effects. Playback opens separately. Mac project files, independent multi-sequence editing and native text titles are unsupported."""
+This version edits one main sequence with B-roll, image overlays, narration, music and effects. Playback opens separately. Use Titles for animated text, Captions for subtitles, Motion for keyframes and Looks for cinematic effects. Mac project files and independent multi-sequence editing are unsupported."""
 }
 import tracks
 PAGES['Photos, music and overlays']="""Drag files into My media and then onto the timeline. Photos start at five seconds. Drag the right edge or open Tracks for duration and motion. Apply transitions between pictures.
@@ -184,7 +184,7 @@ PAGES['Agent movie example']=tracks.PROMPT+"""
 Copy this prompt into your connected assistant. Enable session access in Agents. Ask it to use choose_media and select your pictures, footage and music in Editroom. Filenames, settings, scripts and approved sample frames may reach your assistant provider.
 
 Review the arrangement and check duration after transitions. Review scene scripts, generate speech in Narration Studio and listen before exporting. Adjust music in Tracks."""
-PAGES['Updates']="""Choose Check for updates above. Optional startup checks contact GitHub. Include previews for early releases. Save before running the installer from the release page."""
+PAGES['Updates']="""Choose Check for updates above. Optional startup checks contact GitHub. New installations check stable releases by default. Enable Include early previews for prereleases. Existing saved preferences are kept. Save before running the installer from the release page."""
 PAGES['B-roll cutaways'] = '''Show another video while the main story and its sound continue.
 
 1. Add your main clip first. Import a second video into My media. Click the main timeline where the cutaway should begin. Select the second video in My media and choose Add B-roll. Dragging directly to the main timeline still inserts a regular clip. You can also choose Tracks → Add B-roll.
@@ -273,8 +273,19 @@ Copy motion, then save. The copy lasts until you exit Editroom. Choose another t
 
 Agent example
 Inspect my timeline. Propose a smooth push-in on picture 1 from 100 to 125 percent. Move the B-roll from a lower-right inset to the centre and fade it out at the end. Let me review the keys.'''
+PAGES['Cinematic looks']='''Practice with the two clips from Help. Select a picture and choose Looks. Pick Golden hour, then adjust Temperature, Contrast or Saturation. Move the time slider to inspect another moment. Toggle Bypass selected look for comparison. Bypass only affects this preview.
+
+Try Film noir or Vintage print. Vignette darkens the edges. Grain adds moving texture. Shake adds camera movement and crops slightly to hide the edges. Speed changes how rapidly it moves. Use Play sequence after applying to judge shake, grain and transitions. Individual preview grain samples may differ.
+
+Frame mask adds black bars inside the existing canvas. Wide masks hide the top and bottom of a landscape frame. Square and 4:3 hide the sides. Check important details near the edges. Titles, captions and separate layers stay above the main picture mask. B-roll gets its own look before its border and motion. Right-click unlocked B-roll and choose Looks, or select it in the list.
+
+Save preset writes a reusable JSON file. Load preset reads it on another clip or project. Reset look removes these effects and keeps ordinary Colour adjustments. Switching targets keeps individual drafts and clears the all-pictures checkbox. Also apply to every main picture replaces all main looks when you click Apply looks. Save the project separately. Projects using looks need 0.18.0 or newer.
+
+Connected agent example
+Inspect my timeline. Propose a warm look on the opening picture with gentle contrast and a 2.39:1 mask. Keep the captions readable. Show me the changes for approval.'''
 NAMES=list(PAGES)
 TIPS={
+    'Looks':(NAMES.index('Cinematic looks'),'Style pictures and B-roll with colour, grain, camera shake and frame masks.'),
     'Motion':(NAMES.index('Visual motion'),'Move, resize, rotate and fade pictures, B-roll or overlays with keyframes.'),
     'Captions':(NAMES.index('Captions'),'Transcribe speech, edit timed text or exchange SRT subtitles.'),
     'Titles':(NAMES.index('Animated titles'),'Create editable headings, lower thirds and rolling credits with keyframes.'),
@@ -282,7 +293,7 @@ TIPS={
     'Add B-roll':(NAMES.index('B-roll cutaways'),'Show the selected video over the main picture at the playhead. Its sound starts muted.'),
     'Tracks':(NAMES.index('Photos, music and overlays'),'Adjust layers, volume, fades, mute, solo and locks.'),
     'Add image overlay':(NAMES.index('Photos, music and overlays'),'Place a picture over the sequence.'),
-'Scripts':(13,'Write or review timed lines across clips.'),'Transitions':(14,'Choose an effect after this clip.'),'Narration':(12,'Generate speech, import audio and place recordings on the purple track.'),'Agents':(11,'Connect your assistant and control session access.'),'Rough cut…':(2,'Review highlight and quiet-pause suggestions. Save a separate project or apply with Undo.'),'Record…':(2,'Capture a game window or display. Preview first and check audio. F10 stops.'),'Import media':(2,'Browse OBS or drag files here, then drag to the timeline.'),'Import video':(2,'Append one or more videos.'),'Colour':(5,'Adjust brightness, contrast and saturation.'),
+'Scripts':(13,'Write or review timed lines across clips.'),'Transitions':(14,'Choose an effect after this clip.'),'Narration':(12,'Generate speech, import audio and place recordings on the purple track.'),'Agents':(11,'Connect your assistant and control session access.'),'Rough cut…':(2,'Review highlight and quiet-pause suggestions. Save a separate project or apply with Undo.'),'Record…':(2,'Capture a game window or display. Preview first and check audio. F10 stops.'),'Import media':(2,'Drop video, images or audio here, or click to browse. Then drag from My media to the timeline.'),'Import video':(2,'Append one or more videos.'),'Colour':(5,'Adjust brightness, contrast and saturation.'),
 'Fades':(6,'Fade picture and sound together.'),'Recover':(8,'Find an automatic recovery snapshot.'),
 'Open project':(8,'Open a saved JSON sequence.'),'Save as':(8,'Save applied edits as an editable project.'),
 'Render preview':(4,'Render the full sequence using export settings.'),'Export MP4':(7,'Write a new playable movie.'),
@@ -412,14 +423,14 @@ class Guide:
                 copy.configure(text='Prompt copied')
             copy=ttk.Button(self.actions,text='Copy example prompt',command=copy_prompt)
             copy.pack(pady=6)
-        pictures={'Visual motion':'motion.png','Captions':'captions.png','Animated titles':'titles.png','Spoken word timing':'words.png','Tutorial pointers':'tutorial.png','B-roll cutaways':'broll.png','Narration Studio':'narration.png','Scene scripts':'scripts.png','Transitions':'transitions.png'}
+        pictures={'Cinematic looks':'looks.png','Visual motion':'motion.png','Captions':'captions.png','Animated titles':'titles.png','Spoken word timing':'words.png','Tutorial pointers':'tutorial.png','B-roll cutaways':'broll.png','Narration Studio':'narration.png','Scene scripts':'scripts.png','Transitions':'transitions.png'}
         if title in pictures:
             self.frames=[tk.PhotoImage(file=str(MEDIA/pictures[title]))]
-            if title in ('Animated titles','Captions','Visual motion'):self.frames[0]=self.frames[0].subsample(2)
+            if title in ('Cinematic looks','Animated titles','Captions','Visual motion'):self.frames[0]=self.frames[0].subsample(2)
             b.image_create('end',image=self.frames[0])
         if title in (NAMES[1],NAMES[3]):
             if title==NAMES[1]:
-                self.frames=[tk.PhotoImage(file=str(MEDIA/'map.png'))]
+                self.frames=[tk.PhotoImage(file=str(MEDIA/'workspace.png')).subsample(2)]
             else:
                 with tempfile.TemporaryDirectory() as folder:
                     subprocess.run(['ffmpeg','-v','error','-i',str(MEDIA/'cut.mp4'),

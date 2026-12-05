@@ -44,7 +44,7 @@ def exercise(root):
                 click('Copy example prompt')
                 clear.assert_called_once()
                 append.assert_called_once_with(h.tracks.PROMPT)
-        if i in (1,3) or title in ("Visual motion","Captions","Narration Studio","Scene scripts","Transitions","B-roll cutaways"):assert body.image_names()
+        if i in (1,3) or title in ("Cinematic looks","Visual motion","Captions","Narration Studio","Scene scripts","Transitions","B-roll cutaways"):assert body.image_names()
         if i==3:
             click('Play split demonstration')
             click('Pause demonstration')

@@ -45,7 +45,7 @@ class Shelf:
         self.results=queue.Queue()
         self.drag=None
         metrics=font.Font(root=root,family='Segoe UI',size=11)
-        width=max(266,metrics.measure('Folder…AutoRefresh')+96,metrics.measure('LibraryOBS recordings')+68)
+        width=max(272,2*metrics.measure('OBS recordings')+70,metrics.measure('Folder…AutoRefresh')+96,metrics.measure('LibraryOBS recordings')+68)
         self.panel=p=tk.Frame(root,bg=BG,width=width)
         p.pack(side='left',fill='y',padx=(6,0),pady=6)
         p.pack_propagate(False)
@@ -53,14 +53,27 @@ class Shelf:
             w=tk.Label(p,text=text,bg=BG,fg='#dce4f6',wraplength=width-24,justify='left',anchor='w',font=('Segoe UI',size))
             w.pack(fill='x',padx=12,pady=5)
             return w
-        label('My media',16)
-        self.importer=tk.Button(p,text='Import media',bg='#98e4d3',command=lambda:self.collect(fd.askopenfilenames(title='Add to My media')))
-        self.importer.pack(fill='x',padx=10)
+        label('My media',16).configure(font=('Segoe UI Semibold',16))
+        self.native=False
+        self.drag_over=False
+        self.hover=False
+        self.zone_height=max(110,metrics.metrics('linespace')*4+36)
+        z=self.importer=tk.Canvas(p,height=self.zone_height,highlightthickness=0,bg=BG,cursor='hand2',takefocus=True)
+        z.pack(fill='x',padx=10,pady=(0,6))
+        def browse(_):
+            self.highlight(False)
+            self.collect(fd.askopenfilenames(parent=root,title='Add to My media'))
+            return 'break'
+        for event in ('<Button-1>','<Return>','<space>'):z.bind(event,browse)
+        for event in ('<Configure>','<FocusIn>','<FocusOut>'):z.bind(event,lambda _:self.paint_zone())
+        def hover(on):
+            self.hover=on;self.paint_zone()
+        z.bind('<Enter>',lambda _:hover(True));z.bind('<Leave>',lambda _:hover(False))
         from recorder_ui import open_recorder
-        tk.Button(p,text='Record…',bg='#a9def5',command=lambda:open_recorder(self)).pack(fill='x',padx=10,pady=(4,0))
-        self.rough=tk.Button(p,text='Rough cut…',bg='#ffe2a1')
-        self.rough.pack(fill='x',padx=10,pady=(4,0))
-        self.hint=label('Drop video, photos or audio here')
+        self.capture=tk.Frame(p,bg=BG);self.capture.pack(fill='x',padx=10,pady=(0,5))
+        self.record=tk.Button(self.capture,text='Record…',command=lambda:open_recorder(self))
+        self.rough=tk.Button(self.capture,text='Rough cut…')
+        for button in (self.record,self.rough):button.pack(side='left',expand=True,fill='x')
         self.tabs=tabs=tk.Frame(p,bg=BG)
         tabs.pack(fill='x',padx=10)
         for title,cmd in [('Library',lambda:self.show(False)),('OBS recordings',lambda:self.show(True))]:
@@ -70,7 +83,7 @@ class Shelf:
         for title,cmd in [('Folder…',self.choose),('Auto',lambda:self.folder('')),('Refresh',lambda:self.show(True))]:
             tk.Button(self.options,text=title,command=cmd).pack(side='left')
         self.query=tk.StringVar()
-        self.search=tk.Entry(p,textvariable=self.query)
+        self.search=tk.Entry(p,textvariable=self.query,bg='#233041',fg='white',insertbackground='white',relief='flat',highlightthickness=1,highlightbackground='#435367',highlightcolor='#55e4cd')
         self.search.pack(fill='x',padx=12,pady=5)
         self.query.trace_add('write',lambda *_:self.populate())
         tk.Button(p,text='+ Add to timeline',command=self.append,bg='#98e4d3').pack(side='bottom',fill='x',padx=10,pady=8)
@@ -136,7 +149,7 @@ class Shelf:
             self.items=self.paths
             title='Local library · shared across projects'
             self.action.configure(text='Remove from library')
-        self.info.configure(text=title+'\nFilter by filename')
+        self.info.configure(text=(title if len(title)<44 else title[:15]+'…'+title[-24:])+'\nFilter by filename')
         self.query.set('')
 
     def populate(self):
@@ -144,8 +157,8 @@ class Shelf:
         self.visible=[p for p in self.items if self.query.get().casefold() in p.name.casefold()]
         for i,p in enumerate(self.visible):
             name=p.name
-            self.tree.insert('','end',iid=str(i),text=name if len(name)<=15 else name[:6]+'…'+name[-10:],image=self.images.get(p,''))
-        if not self.visible:self.status.set('No matching media. Import media, change the filter or choose an OBS folder.')
+            self.tree.insert('','end',iid=str(i),text='  '+(name if len(name)<=15 else name[:6]+'…'+name[-10:]),image=self.images.get(p,''))
+        if not self.visible:self.status.set('Drop files into My media or click the outlined area to browse.' if not self.obs and not self.query.get() else 'No matching media. Change the filter or choose an OBS folder.')
 
     def selected(self):return [self.visible[int(i)] for i in self.tree.selection()]
 
@@ -170,24 +183,53 @@ class Shelf:
         if self.selected():self.insert(self.selected(),None)
         else:self.status.set('Select media first.')
 
+    def paint_zone(self):
+        z=self.importer
+        width=z.winfo_width();height=z.winfo_height();x=width/2
+        z.delete('all')
+        active=self.drag_over
+        focus=z.focus_get()==z
+        edge='#ffd57b' if focus and not active else '#55e4cd'
+        fill='#166457' if active else '#153c42' if self.hover or focus else '#102e35'
+        z.create_rectangle(2,2,width-3,height-3,fill=fill,outline=edge,width=2,dash=() if active else (7,4))
+        y=height*.24
+        z.create_line(x-14,y+3,x-14,y+10,x+14,y+10,x+14,y+3,fill=edge,width=2)
+        z.create_line(x,y+4,x,y-12,fill=edge,width=2)
+        z.create_line(x-7,y-5,x,y-12,x+7,y-5,fill=edge,width=2)
+        title='Release to import' if active else 'Drop media here' if self.native else 'Import media'
+        z.create_text(x,height*.51,text=title,font=('Segoe UI Semibold',13),fill='white')
+        z.create_text(x,height*.70,text='Video   /   Images   /   Audio',font=('Segoe UI',10),fill='#d0e4e8')
+        z.create_text(x,height*.86,text='Add to My media' if active else 'Click to browse files',font=('Segoe UI Semibold',10),fill=edge)
+
+    def highlight(self,on):
+        self.drag_over=on
+        self.paint_zone()
+        return 'copy'
+
     def connect(self,timeline,box,insert,boundary):
         self.line,self.box,self.insert,self.boundary=timeline,box,insert,boundary
         try:
             from tkinterdnd2 import TkinterDnD,DND_FILES
             TkinterDnD._require(self.root)
         except (ImportError,RuntimeError,tk.TclError):
-            self.hint.configure(text='Use Import media to browse files')
+            self.paint_zone()
             return
         def drop(e):
+            self.highlight(False)
             files=self.root.tk.splitlist(e.data)
             if e.widget in (timeline,box):
                 self.place(list(map(Path,files)),self.location(e.x_root,e.y_root),e.x_root,e.y_root)
             else:self.collect(files)
             return 'copy'
-        for w in (self.panel,self.tree,self.hint,self.importer,timeline,box):
+        for w in (self.panel,self.tree,self.importer,timeline,box):
             w.drop_target_register(DND_FILES)
             w.dnd_bind('<<Drop>>',drop)
+            if w not in (timeline,box):
+                w.dnd_bind('<<DropEnter>>',lambda _:self.highlight(True))
+                w.dnd_bind('<<DropPosition>>',lambda _:'copy')
+                w.dnd_bind('<<DropLeave>>',lambda _:self.highlight(False))
         self.native=True
+        self.paint_zone()
 
     def location(self,x,y):
         # A Windows mouse grab can report the source widget during a drag.
