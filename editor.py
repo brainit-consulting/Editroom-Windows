@@ -952,7 +952,7 @@ def main(recovery_dir=None):
             return result
         def frame(drafts,i,t):
             _,_,start,length=targets[i]
-            at=start+min(length*t/100,max(0,length-.001))
+            at=start+min(length*t/100,max(0,length-.05))
             edits=changed(drafts)
             active=[dict(edits.get(id(v),v),elapsed=at-v['at']) for v in layers if v['at']<=at<v['at']+v['duration']]
             for _,c,begin,d in scenes.layout(rows):

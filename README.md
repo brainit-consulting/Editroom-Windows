@@ -1,4 +1,22 @@
-# Editroom for Windows 11 (early preview)
+# Editroom for Windows 11
+
+## 0.18.0
+
+[Download Editroom Setup 0.18.0](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.18.0/Editroom-Setup-0.18.0.exe). This installer is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.18.0.exe.sha256) before running it.
+
+**Editroom for Windows 11 · Stable release**
+
+Choose **Looks** to style video, stills and unlocked B-roll. Try Golden hour, Cool night, Vintage print, Film noir, Wide cinema, Handheld or Action. Adjust temperature, contrast, saturation, vignette, film grain, shake and framing. Compare the result, save a reusable JSON preset or apply a look across the main sequence.
+
+The offline guide includes illustrated practice steps. Connected agents can propose looks for review. Use **Play sequence** to check moving effects. Frame masks cover the edges inside the existing canvas. Separate titles and captions remain visible. Shake crops slightly. Reset look preserves ordinary Colour adjustments.
+
+Save a copy before upgrading projects. Projects with looks require 0.18.0 or newer. Optional update checks default to stable releases on new installations. Existing preferences are retained.
+
+Install FFmpeg with ffmpeg, ffprobe and ffplay on PATH. The Windows installer is unsigned. Compare its SHA-256 with the published checksum before running it. Hardware capture depends on your devices and FFmpeg build.
+
+![Cinematic looks](guide/looks.png)
+
+## Earlier releases
 
 ## 0.17.0
 
@@ -182,7 +200,7 @@ Editroom is a work in progress. [Tell us what you tried](https://github.com/brai
 
 ## Install on Windows 11 x64
 
-[Download Editroom Setup 0.17.0](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.17.0/Editroom-Setup-0.17.0.exe). This independent preview is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.17.0.exe.sha256) before running it.
+See the [current installer and checksum](#editroom-for-windows-11) above.
 
 Recording requires the gfxcapture filter. Install FFmpeg with ffmpeg, ffprobe and ffplay on PATH first. Setup checks for all three. Python is included. Run Setup, then open Editroom from Start or the optional desktop shortcut. Remove it through Settings > Apps > Installed apps.
 

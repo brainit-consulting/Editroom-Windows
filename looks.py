@@ -50,11 +50,11 @@ def filters(c,fps,instant=None):
         parts.append('perspective='+':'.join(points)+':eval=frame')
     if v.get('temperature'):
         k=v['temperature']*.002
-        parts.append(f'colorbalance=rm={k}:bm={-k}:rh={k*.5}:bh={-k*.5}:pl=1')
+        parts.append(f'colorbalance=rm={k}:bm={-k}:rh={k*.5}:bh={-k*.5}:pl=0')
     if 'contrast' in v or 'saturation' in v:
         parts.append(f"eq=contrast={v.get('contrast',100)/100}:saturation={v.get('saturation',100)/100}")
     if v.get('vignette'):parts.append(f"vignette=angle={v['vignette']*.0105}:dither=0")
-    if v.get('grain'):parts.append(f"noise=c0s={max(1,round(v['grain']*.45))}:c0_seed=73:c0f=t+u")
+    if v.get('grain'):parts.append(f"format=yuv444p,noise=c0s={max(1,round(v['grain']*.45))}:c0_seed=73:c0f=t+u")
     if 'aspect' in v:
         a,b=map(float,v['aspect'].split(':'));ratio=a/b
         # Skip zero-sized boxes (FFmpeg interprets a zero dimension as full frame).
@@ -145,16 +145,19 @@ def dialog(root,targets,initial,frame,commit,guide):
                 if not isinstance(data,dict) or data.get('editroom_look')!=1:raise ValueError('Choose an Editroom look preset.')
                 load(data.get('settings'))
         except (OSError,ValueError) as exc:note.set(str(exc))
+    def close():
+        if timer[0]:w.after_cancel(timer[0])
+        w.destroy()
     def save():
         remember()
         if all_pictures.get():
             for j,(_,c,*_) in enumerate(targets):
                 if 'kind' not in c:drafts[j]=read()
         if drafts:commit(drafts)
-        w.destroy()
+        close()
     def cancel():
         remember()
-        if not drafts or messagebox.askyesno('Discard looks?','Discard unsaved look changes?',parent=w):w.destroy()
+        if not drafts or messagebox.askyesno('Discard looks?','Discard unsaved look changes?',parent=w):close()
     def help_(*_):messagebox.showinfo('Cinematic looks',guide,parent=w)
     f=row(left);button(f,'Load preset',lambda:file(False));button(f,'Save preset',lambda:file(True));button(f,'Reset look',lambda:load({}))
     f=row(left);button(f,'Help (F1)',help_);button(f,'Cancel',cancel);button(f,'Apply looks',save)

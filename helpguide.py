@@ -171,7 +171,7 @@ Transitions hold boundary frames briefly and blend around the cut. They preserve
 
 An independent Windows editor inspired by Robbie Tilton’s Editroom. The original MIT notice is included with the application.
 
-This version edits one main sequence with B-roll, image overlays, narration, music and effects. Playback opens separately. Mac project files, independent multi-sequence editing and native text titles are unsupported."""
+This version edits one main sequence with B-roll, image overlays, narration, music and effects. Playback opens separately. Use Titles for animated text, Captions for subtitles, Motion for keyframes and Looks for cinematic effects. Mac project files and independent multi-sequence editing are unsupported."""
 }
 import tracks
 PAGES['Photos, music and overlays']="""Drag files into My media and then onto the timeline. Photos start at five seconds. Drag the right edge or open Tracks for duration and motion. Apply transitions between pictures.
@@ -279,7 +279,7 @@ Try Film noir or Vintage print. Vignette darkens the edges. Grain adds moving te
 
 Frame mask adds black bars inside the existing canvas. Wide masks hide the top and bottom of a landscape frame. Square and 4:3 hide the sides. Check important details near the edges. Titles, captions and separate layers stay above the main picture mask. B-roll gets its own look before its border and motion. Right-click unlocked B-roll and choose Looks, or select it in the list.
 
-Save preset writes a reusable JSON file. Load preset reads it on another clip or project. Reset look removes these effects and keeps ordinary Colour adjustments. Switching targets keeps your draft. Also apply to every main picture replaces all main looks when you click Apply looks. Save the project separately. Projects using looks need 0.18.0 or newer.
+Save preset writes a reusable JSON file. Load preset reads it on another clip or project. Reset look removes these effects and keeps ordinary Colour adjustments. Switching targets keeps individual drafts and clears the all-pictures checkbox. Also apply to every main picture replaces all main looks when you click Apply looks. Save the project separately. Projects using looks need 0.18.0 or newer.
 
 Connected agent example
 Inspect my timeline. Propose a warm look on the opening picture with gentle contrast and a 2.39:1 mask. Keep the captions readable. Show me the changes for approval.'''
@@ -423,10 +423,10 @@ class Guide:
                 copy.configure(text='Prompt copied')
             copy=ttk.Button(self.actions,text='Copy example prompt',command=copy_prompt)
             copy.pack(pady=6)
-        pictures={'Visual motion':'motion.png','Captions':'captions.png','Animated titles':'titles.png','Spoken word timing':'words.png','Tutorial pointers':'tutorial.png','B-roll cutaways':'broll.png','Narration Studio':'narration.png','Scene scripts':'scripts.png','Transitions':'transitions.png'}
+        pictures={'Cinematic looks':'looks.png','Visual motion':'motion.png','Captions':'captions.png','Animated titles':'titles.png','Spoken word timing':'words.png','Tutorial pointers':'tutorial.png','B-roll cutaways':'broll.png','Narration Studio':'narration.png','Scene scripts':'scripts.png','Transitions':'transitions.png'}
         if title in pictures:
             self.frames=[tk.PhotoImage(file=str(MEDIA/pictures[title]))]
-            if title in ('Animated titles','Captions','Visual motion'):self.frames[0]=self.frames[0].subsample(2)
+            if title in ('Cinematic looks','Animated titles','Captions','Visual motion'):self.frames[0]=self.frames[0].subsample(2)
             b.image_create('end',image=self.frames[0])
         if title in (NAMES[1],NAMES[3]):
             if title==NAMES[1]:
