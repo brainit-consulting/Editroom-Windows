@@ -1,4 +1,5 @@
 """Local media shelf. Only explicit timeline placements enter the project or MCP."""
+from storage import settings_root
 import tracks
 import configparser, json, os, queue, subprocess, threading
 from pathlib import Path
@@ -33,7 +34,7 @@ class Shelf:
     def __init__(self,root,status):
         self.root=root
         self.status=status
-        self.file=Path(os.environ.get('EDITROOM_MEDIA_HOME',Path(os.environ['LOCALAPPDATA'])/'Editroom'))/'media.json'
+        self.file=Path(os.environ.get('EDITROOM_MEDIA_HOME',settings_root()))/'media.json'
         try:data=json.loads(self.file.read_text(encoding='utf8'))
         except (OSError,ValueError):data={}
         self.paths=[Path(p) for p in data.get('files',[])]

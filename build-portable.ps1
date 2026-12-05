@@ -7,9 +7,9 @@ New-Item -ItemType Directory -Force -Path $Output | Out-Null
 if ($LASTEXITCODE) { throw "Version generation failed" }
 & $Python -m PyInstaller --collect-all pyaudiowpatch --collect-all tkinterdnd2 --copy-metadata tkinterdnd2 --version-file "$Output\version.txt" --add-data "$PSScriptRoot\word_worker.py;." --add-data "$PSScriptRoot\kokoro_worker.py;." --add-data "$PSScriptRoot\windows_voice.ps1;." --add-data "$PSScriptRoot\VERSION;." --add-data "$PSScriptRoot\guide;guide" --icon "$PSScriptRoot\ReelChisel.ico" --windowed --onedir --name ReelChisel --distpath $Output --workpath "$Output\work" --specpath $Output "$PSScriptRoot\desktop.py"
 if ($LASTEXITCODE) { throw "Packaging failed" }
-& $Python -m PyInstaller --console --onedir --name EditroomAgent --copy-metadata mcp --hidden-import uvicorn.logging --version-file "$Output\version.txt" --distpath "$Output\adapter" --workpath "$Output\work" --specpath $Output "$PSScriptRoot\agent_server.py"
+& $Python -m PyInstaller --console --onedir --name ReelChiselAgent --copy-metadata mcp --hidden-import uvicorn.logging --version-file "$Output\version.txt" --distpath "$Output\adapter" --workpath "$Output\work" --specpath $Output "$PSScriptRoot\agent_server.py"
 if ($LASTEXITCODE) { throw "MCP packaging failed" }
-Copy-Item "$Output\adapter\EditroomAgent" "$Output\ReelChisel\agent" -Recurse
+Copy-Item "$Output\adapter\ReelChiselAgent" "$Output\ReelChisel\agent" -Recurse
 Copy-Item "$PSScriptRoot\LICENSE" ,"$PSScriptRoot\README.md" "$Output\ReelChisel"
 $check = Start-Process "$Output\ReelChisel\ReelChisel.exe" -ArgumentList "--check" -WindowStyle Hidden -Wait -PassThru
 if ($check.ExitCode) { throw "Packaged Tk and media check failed" }
@@ -21,7 +21,7 @@ $guide = Start-Process "$Output\ReelChisel\ReelChisel.exe" -ArgumentList "--chec
 if ($guide.ExitCode) { throw "Packaged offline guide check failed" }
 $speech = Start-Process "$Output\ReelChisel\ReelChisel.exe" -ArgumentList "--check-narration" -WindowStyle Hidden -Wait -PassThru
 if ($speech.ExitCode) { throw "Packaged narration check failed" }
-& $Python "$PSScriptRoot\agent_smoke.py"  "$Output\ReelChisel\agent\EditroomAgent.exe"
+& $Python "$PSScriptRoot\agent_smoke.py"  "$Output\ReelChisel\agent\ReelChiselAgent.exe"
 if ($LASTEXITCODE) { throw "Packaged agent integration check failed" }
 Write-Output "Verified $Output\ReelChisel\ReelChisel.exe"
 $archive = Join-Path $Output "ReelChisel-Windows.zip"

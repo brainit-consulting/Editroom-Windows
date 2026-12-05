@@ -28,6 +28,7 @@ DisableProgramGroupPage=yes
 Name: desktopicon; Description: "Create a desktop shortcut"
 [Files]
 Source: "{#Payload}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "tmp*\*"
+Source: "{#Payload}\agent\ReelChiselAgent.exe"; DestDir: "{app}\agent"; DestName: "EditroomAgent.exe"; Check: FileExists(ExpandConstant('{app}\agent\EditroomAgent.exe')); Flags: ignoreversion
 [InstallDelete]
 Type: files; Name: "{userprograms}\Editroom.lnk"
 Type: files; Name: "{userdesktop}\Editroom.lnk"

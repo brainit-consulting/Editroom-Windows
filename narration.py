@@ -1,4 +1,5 @@
 """Local narration clips, speech generation and sequence mixing."""
+from storage import settings_root
 import json,math,os,queue,subprocess as sp,sys,tempfile,threading,uuid
 from pathlib import Path
 import tkinter as tk
@@ -6,11 +7,11 @@ from tkinter import ttk,filedialog as fd,messagebox as mb
 
 launch_lock=threading.Lock()
 BASE=Path(__file__).resolve().parent
-CONFIG=Path(os.environ['LOCALAPPDATA'])/'Editroom'/'speech.json'
+CONFIG=settings_root()/'speech.json'
 PS=['powershell.exe','-NoProfile','-NonInteractive','-File',str(BASE/'windows_voice.ps1')]
 
 def config():
-    defaults=dict(whisper_python='',python='',packages='',folder=str(Path.home()/'Music'/'Editroom Narration'))
+    defaults=dict(whisper_python='',python='',packages='',folder=str(Path.home()/'Music'/'ReelChisel Narration'))
     if CONFIG.exists():defaults.update(json.loads(CONFIG.read_text(encoding='utf-8-sig')))
     return defaults
 

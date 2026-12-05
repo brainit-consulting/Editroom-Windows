@@ -1,3 +1,4 @@
+from storage import settings_root
 import looks
 import motion_keys as mk
 import controls,media_shelf,action_icons
@@ -144,7 +145,7 @@ def write_project(destination,rows):
             temporary.unlink(missing_ok=True)
 
 def main(recovery_dir=None):
-    recovery_dir=Path(recovery_dir or Path(os.environ['LOCALAPPDATA'])/'Editroom'/'Recovery')
+    recovery_dir=Path(recovery_dir or settings_root()/'Recovery')
     recovery=None
     def snapshot_path():
         return recovery_dir/('Sequence-'+uuid.uuid4().hex+'.json')

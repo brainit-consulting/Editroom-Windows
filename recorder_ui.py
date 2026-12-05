@@ -42,7 +42,7 @@ def open_recorder(shelf):
     quit_keys=threading.Event()
     prefs=shelf.file.with_name('recording.json')
     try:folder=json.loads(prefs.read_text(encoding='utf8'))['folder']
-    except (OSError,ValueError,KeyError):folder=str(Path.home()/'Videos'/'Editroom')
+    except (OSError,ValueError,KeyError):folder=str(Path.home()/'Videos'/'ReelChisel')
     target=tk.StringVar();dest=tk.StringVar(value=folder)
     cursor,system,mic,append=[tk.BooleanVar(value=v) for v in (True,False,False,False)]
     fps=tk.IntVar(value=30);quality=tk.StringVar(value='High')

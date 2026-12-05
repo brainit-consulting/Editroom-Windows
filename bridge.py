@@ -1,11 +1,12 @@
 """Local, opt-in request queue shared by the editor and MCP adapter."""
+from storage import settings_root
 import json, os, sqlite3, time, uuid
 from pathlib import Path
 from contextlib import contextmanager
 
 @contextmanager
 def db():
-    folder=Path(os.environ.get('EDITROOM_BRIDGE_DIR') or Path(os.environ['LOCALAPPDATA'])/'Editroom')
+    folder=Path(os.environ.get('EDITROOM_BRIDGE_DIR') or settings_root())
     folder.mkdir(parents=True,exist_ok=True)
     con=sqlite3.connect(folder/'agent.sqlite',timeout=2)
     try:

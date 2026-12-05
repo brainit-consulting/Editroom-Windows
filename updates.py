@@ -1,4 +1,5 @@
 """Opt-in GitHub release checks. Only open the official release page on request."""
+from storage import settings_root
 import json,os,queue,re,threading,time,urllib.request,webbrowser
 from pathlib import Path
 import tkinter as tk
@@ -16,7 +17,7 @@ def newest(items,current,preview):
 class Checker:
     def __init__(self,root,current,status):
         self.root,self.current,self.status=root,current,status
-        self.path=Path(os.environ['LOCALAPPDATA'])/'Editroom'/'updates.json'
+        self.path=settings_root()/'updates.json'
         try:self.options=json.loads(self.path.read_text())
         except (OSError,ValueError):self.options={}
         self.window=None;self.queue=queue.Queue();self.busy=False

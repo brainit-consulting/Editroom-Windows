@@ -109,7 +109,7 @@ Output is widescreen H.264 with stereo AAC. Other shapes are padded to fit. Sett
 
 Save as writes a JSON project. Open project restores your cuts and clears undo history. Export MP4 makes a playable movie. Keep both the project and its source files.
 
-Recover opens local snapshots. Sort by Date modified, open the desired snapshot and use Save as. Snapshots contain paths and applied edits. Unapplied fields and media are excluded. Snapshots remain after closing or discarding changes under %LOCALAPPDATA%\\Editroom\\Recovery.
+Recover opens local snapshots. Sort by Date modified, open the desired snapshot and use Save as. Snapshots contain paths and applied edits. Unapplied fields and media are excluded. Snapshots remain after closing or discarding changes in the local recovery folder.
 
 If footage moved, locate the correct replacement when prompted. ReelChisel reconnects all cuts sharing that path. Check the result and save a new copy.""",
 'Keyboard and mouse': """Quick reference
@@ -137,7 +137,7 @@ Missing tools? Install FFmpeg with ffmpeg, ffprobe and ffplay on PATH, then reop
 
 Open Agents in the toolbar. Use your existing signed-in Codex, Claude Desktop or Claude Code account. ReelChisel does not charge for model calls or request API keys. Your provider’s plan, limits and permissions still apply.
 
-1. Install the client. Codex and Claude Code registration require their command-line tools on PATH. For Claude Desktop, registration adds an editroom entry to its Windows configuration and backs up an existing file. Choose Register for your client and confirm. Restart the client and open a new conversation.
+1. Install the client. Codex and Claude Code registration require their command-line tools on PATH. For Claude Desktop, registration adds a reelchisel entry to its Windows configuration and backs up an existing file. Choose Register for your client and confirm. Restart the client and open a new conversation.
 
 2. Import footage and apply any pending fields. Choose Enable session access. Only enable this on a trusted computer. Local programs can now request clip names, times, volume, colour and fade settings. Your assistant may send these details to its provider. Timeline inspection excludes media and full paths. The optional sample_frames tool sends reduced source pictures only after approval. Visible content may reach your provider.
 
@@ -169,11 +169,9 @@ Choose a duration. Preview this cut renders a short sample with source sound and
 Transitions hold boundary frames briefly and blend around the cut. They preserve the sequence length and original audio timing. Very short clips limit the effect duration. Existing clip fades still apply. Remove them in Fades if the image dims unexpectedly. Moving a clip moves its outgoing effect. A final clip has no visible outgoing transition.""",
 'About ReelChisel': f"""ReelChisel for Windows {VERSION}
 
-ReelChisel was formerly distributed as Editroom for Windows. Existing projects open directly. The settings folder and MCP adapter keep their original names for compatibility. Visit https://reelchisel.brainit.site for downloads.
+A Windows video editor by BrainIT Consulting. Visit https://reelchisel.brainit.site for downloads and tutorials.
 
-An independent Windows editor inspired by Robbie Tilton’s Editroom. The original MIT notice is included with the application.
-
-This version edits one main sequence with B-roll, image overlays, narration, music and effects. Playback opens separately. Use Titles for animated text, Captions for subtitles, Motion for keyframes and Looks for cinematic effects. Mac project files and independent multi-sequence editing are unsupported."""
+This version edits one main sequence with B-roll, image overlays, narration, music and effects. Playback opens separately. Use Titles for animated text, Captions for subtitles, Motion for keyframes and Looks for cinematic effects. Each project has one main sequence."""
 }
 import tracks
 PAGES['Photos, music and overlays']="""Drag files into My media and then onto the timeline. Photos start at five seconds. Drag the right edge or open Tracks for duration and motion. Apply transitions between pictures.

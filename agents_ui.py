@@ -97,7 +97,7 @@ def approve(root,edits):
 
 def command():
     if getattr(sys,'frozen',False):
-        return [str(Path(sys.executable).parent/'agent'/'EditroomAgent.exe')]
+        return [str(Path(sys.executable).parent/'agent'/'ReelChiselAgent.exe')]
     return [str(Path(sys.executable).with_name('python.exe')),str(Path(__file__).with_name('agent_server.py'))]
 
 def register(client):
@@ -108,10 +108,10 @@ def register(client):
         data=json.loads(path.read_text(encoding='utf-8-sig')) if path.exists() else {}
         servers=data.setdefault('mcpServers',{})
         entry=dict(command=cmd[0],args=cmd[1:])
-        if servers.get('editroom')==entry:return
-        if 'editroom' in servers:raise ValueError('Existing editroom entry differs. Review it in Claude Desktop settings.')
+        if servers.get('reelchisel')==entry:return
+        if 'reelchisel' in servers:raise ValueError('Existing reelchisel entry differs. Review it in Claude Desktop settings.')
         if path.exists():shutil.copy2(path,path.with_suffix('.json.'+str(time.time_ns())+'.bak'))
-        servers['editroom']=entry
+        servers['reelchisel']=entry
         temp=path.with_suffix('.tmp-'+str(time.time_ns()))
         temp.write_text(json.dumps(data,indent=2),encoding='utf-8')
         temp.replace(path)
@@ -121,7 +121,7 @@ def register(client):
     if not exe:raise ValueError('Install the '+name+' CLI and restart ReelChisel.')
     args=[exe,'mcp','add']
     if name=='claude':args+=['--scope','user']
-    result=subprocess.run(args+['editroom','--',*cmd],capture_output=True,text=True,timeout=30,creationflags=subprocess.CREATE_NO_WINDOW)
+    result=subprocess.run(args+['reelchisel','--',*cmd],capture_output=True,text=True,timeout=30,creationflags=subprocess.CREATE_NO_WINDOW)
     if result.returncode:raise ValueError(result.stderr or 'Registration failed. Check existing MCP settings.')
 
 class Agents:
