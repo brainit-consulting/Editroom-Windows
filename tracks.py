@@ -10,6 +10,7 @@ AUDIO={'.wav','.mp3','.m4a','.aac','.flac','.ogg','.opus','.wma','.aif','.aiff'}
 MOTION=('Still','Zoom in','Zoom out','Pan left','Pan right')
 VISUAL=('B-roll','Overlay')
 SOUNDS=('Music','Effects')
+import looks
 import motion_keys as mk
 import tutorial, titles, captions
 KINDS=VISUAL+SOUNDS+(tutorial.KIND,titles.KIND,captions.KIND)
@@ -88,6 +89,7 @@ def make(path,kind,at,**opts):
         mk.check(opts)
         for field in ('transforms','curve'):
             if field in opts:item[field]=opts.pop(field)
+    if kind=='B-roll' and 'look' in opts:item=looks.apply(item,opts.pop('look'))
     if set(opts)-set(item):raise ValueError('Unsupported layer settings')
     item.update(opts)
     for key,bounds in dict(limits,duration=(.001,86400)).items():item[key]=number(item[key],*bounds,key)
@@ -170,11 +172,12 @@ def composite(source,overlays,size,first,instant=False,fps="30"):
         if moving and not instant and c['kind']=='Overlay':
             args+=['-loop','1','-framerate',str(fps),'-t',str(c['duration'])]
             prefix=f'setpts=PTS-STARTPTS+{at}/TB,'
-        if moving and not instant and c['kind']=='B-roll':prefix+=f'fps={fps},'
+        if (moving or c.get('look',{}).get('shake')) and not instant and c['kind']=='B-roll':prefix+=f'fps={fps},'
         args+=['-i',c['path']]
         frame=c.get('border','Off')
         framed=c['kind']=='B-roll' and (frame=='On' or (frame=='Auto' and c['width']<100))
-        filters.append(f'[{first+i}:{stream}]{prefix}{scale},setsar=1,format=rgba[scaled{i}]')
+        effect=looks.filters(c,fps,c.get('elapsed',0) if instant else None)
+        filters.append(f'[{first+i}:{stream}]{prefix}{scale},setsar=1{effect},format=rgba[scaled{i}]')
         if framed:filters.extend(border_graph(i,c))
         label='framed' if framed else 'scaled'
         filters.append(f'[{label}{i}]colorchannelmixer=aa={alpha}[logo{i}]')
@@ -465,6 +468,8 @@ class Bands:
                 m.add_checkbutton(label='Duck during narration',variable=self.switch(m,'duck'),command=lambda:self.toggle('duck'),
                                   state='disabled' if self.active.get('locked') else 'normal')
             m.add_separator()
+        if self.active['kind']=='B-roll' and hasattr(self,'look'):
+            m.add_command(label='Looks…',state='disabled' if self.active.get('locked') else 'normal',command=lambda:self.look(i))
         if self.active['kind'] in VISUAL and hasattr(self,'motion'):
             m.add_command(label='Motion…',state='disabled' if self.active.get('locked') else 'normal',command=lambda:self.motion(i))
         m.add_command(label='Layer settings…',command=lambda:self.edit(i))

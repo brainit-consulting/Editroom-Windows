@@ -1,3 +1,4 @@
+import looks
 import motion_keys as mk
 import controls,media_shelf,action_icons
 import scenes,transitions,tracks,updates
@@ -108,7 +109,7 @@ def render(rows,out,size="1920:1080",fps='30',quality='High',voices=(),layers=()
             if not c['audio']:
                 args+=['-f','lavfi','-i','anullsrc']
             run(args+['-map','0:v:0','-map','0:a:0' if c['audio'] else '1:a:0','-t',duration,
-                '-vf',grade_filter(c)+f',scale={size}:force_original_aspect_ratio=decrease:force_divisible_by=2:out_range=tv:out_color_matrix=bt709,pad={size}:(ow-iw)/2:(oh-ih)/2,setsar=1{motion},format=yuv420p,setparams=range=limited:colorspace=bt709:color_primaries=bt709:color_trc=bt709,tpad=stop_mode=clone:stop_duration={duration if still and not motion else 1},fps={fps}'+mk.picture(c,size,fps)+fades(c),
+                '-vf',grade_filter(c)+f',scale={size}:force_original_aspect_ratio=decrease:force_divisible_by=2:out_range=tv:out_color_matrix=bt709,pad={size}:(ow-iw)/2:(oh-ih)/2,setsar=1{motion},format=yuv420p,setparams=range=limited:colorspace=bt709:color_primaries=bt709:color_trc=bt709,tpad=stop_mode=clone:stop_duration={duration if still and not motion else 1},fps={fps}'+mk.picture(c,size,fps)+looks.filters(c,fps)+fades(c),
                 '-af','volume='+str(c['volume'])+',apad'+fades(c,True),'-ar','48000','-ac','2','-c:a','pcm_s16le','-c:v','libx264','-preset','veryfast','-crf',str(QUALITY[quality]),'-pix_fmt','yuv420p',str(folder/f'{i}.mov')])
         (folder/'list.txt').write_text(''.join(f'file {i}.mov\n' for i in range(len(rows))))
         picture=transitions.video(run,folder,rows,counts,fps,QUALITY[quality])
@@ -159,7 +160,7 @@ def main(recovery_dir=None):
 
     root=t.Tk()
     controls.install(root)
-    root.title('Editroom '+helpguide.VERSION+'   /   Windows preview')
+    root.title('Editroom '+helpguide.VERSION+'   /   Windows')
     root.geometry('1320x750')
     root.configure(bg='#192028')
     root.option_add('*Font','{Segoe UI} 11')
@@ -169,6 +170,7 @@ def main(recovery_dir=None):
     def state():
         return deepcopy([rows,voices,layers])
     def document():
+        if any(c.get("look") for c in rows+layers):return dict(format=13,clips=rows,narration=voices,layers=layers)
         if any("transforms" in c for c in rows+layers):return dict(format=12,clips=rows,narration=voices,layers=layers)
         if layers or any(tracks.image(c["path"]) for c in rows):return dict(format=11 if any(v["kind"]==captions.KIND for v in layers) else 10 if any(v["kind"]==titles.KIND for v in layers) else 9 if any(c.get(k) for c in layers for k in tracks.MIX_FLAGS) else 8 if any(v.get("binding") for v in layers) else 7 if any(v['kind']==tutorial.KIND for v in layers) else 6 if any(v["kind"]=="B-roll" for v in layers) else 4,clips=rows,narration=voices,layers=layers)
         advanced=any(v.get('anchor') for v in voices) or any(c.get('transition') for c in rows)
@@ -229,6 +231,7 @@ def main(recovery_dir=None):
             vf=grade+f',scale={size}:force_original_aspect_ratio=decrease:force_divisible_by=2,pad={size}:(ow-iw)/2:(oh-ih)/2,setsar=1'
             if still:vf+=tracks.motion(c,size,'30',1,(position-c['start'])/(c['end']-c['start']))
             vf+=mk.picture(c,size,30,100*(position-c["start"])/(c["end"]-c["start"]))
+            vf+=looks.filters(c,30,position-c["start"])
             extra,graph,video=tracks.composite('[base]',tracks.visuals(active),size,1,True)
             more,video=titles.graph(video,active,folder,instant=True)
             graph.extend(more)
@@ -640,7 +643,7 @@ def main(recovery_dir=None):
                 extra=[]
                 audio=[]
                 if isinstance(data,dict):
-                    if data.get('format') not in (2,3,4,5,6,7,8,9,10,11,12):raise ValueError('Unsupported project version')
+                    if data.get('format') not in (2,3,4,5,6,7,8,9,10,11,12,13):raise ValueError('Unsupported project version')
                     extra=data.get('layers',[])
                     audio=data['narration']
                     data=data['clips']
@@ -655,6 +658,7 @@ def main(recovery_dir=None):
                 sources={}
                 for c in data:
                     if c.get("transition"):transitions.spec(**c["transition"])
+                    looks.validate(c.get("look",{}))
                     mk.check(c)
                     grade_filter(c)
                     fades(c)
@@ -923,11 +927,11 @@ def main(recovery_dir=None):
     t.Checkbutton(clock,text="Snap layers",variable=bands.snap,bg="#192028",fg="white",selectcolor="#168486").pack(side="left",anchor="n")
     clock.pack_propagate(False)
 
-    def edit_motion(layer=None):
+    def edit_motion(layer=None,cinema=False):
         if not rows:raise ValueError('Add a picture or video first.')
         targets=[(f'Picture {i+1} · {Path(c["path"]).name}',c,start,length) for i,c,start,length in scenes.layout(rows)]
         targets.extend((f'{c["kind"]} {i+1} · {Path(c["path"]).name}',c,c['at'],c['duration'])
-                       for i,c in enumerate(layers) if c['kind'] in tracks.VISUAL and not c.get('locked'))
+                       for i,c in enumerate(layers) if c['kind'] in tracks.VISUAL and not c.get('locked') and (not cinema or c['kind']=='B-roll'))
         def geometry(c):
             if 'kind' not in c:return 50,50,512,288
             width=512*c['width']/100
@@ -941,6 +945,9 @@ def main(recovery_dir=None):
             result={}
             for i,data in drafts.items():
                 original=targets[i][1]
+                if cinema:
+                    result[id(original)]=looks.apply(original,data)
+                    continue
                 result[id(original)]=dict({k:v for k,v in original.items() if k not in ('transforms','curve')},**data)
             return result
         def frame(drafts,i,t):
@@ -959,8 +966,11 @@ def main(recovery_dir=None):
             layers[:]=[edits.get(id(c),c) for c in layers]
             refresh(selected())
         initial=selected() if layer is None else next(i for i,v in enumerate(targets) if v[1] is layers[layer])
+        if cinema:return looks.dialog(root,targets,initial,frame,commit,helpguide.PAGES["Cinematic looks"])
         mk.dialog(root,targets,initial,geometry,frame,commit,helpguide.PAGES['Visual motion'])
     bands.motion=edit_motion
+    bands.look=lambda i:edit_motion(i,True)
+    button(tools,"Looks",lambda:edit_motion(cinema=True))
     button(tools,'Motion',edit_motion)
     button(tools,'Titles',edit_title)
     button(tools,'Captions',edit_captions)

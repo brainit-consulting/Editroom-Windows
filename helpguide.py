@@ -169,7 +169,7 @@ Choose a duration. Preview this cut renders a short sample with source sound and
 Transitions hold boundary frames briefly and blend around the cut. They preserve the sequence length and original audio timing. Very short clips limit the effect duration. Existing clip fades still apply. Remove them in Fades if the image dims unexpectedly. Moving a clip moves its outgoing effect. A final clip has no visible outgoing transition.""",
 'About Editroom': f"""Editroom for Windows {VERSION}
 
-An independent Windows preview inspired by Robbie Tilton’s Editroom. The original MIT notice is included with the application.
+An independent Windows editor inspired by Robbie Tilton’s Editroom. The original MIT notice is included with the application.
 
 This version edits one main sequence with B-roll, image overlays, narration, music and effects. Playback opens separately. Mac project files, independent multi-sequence editing and native text titles are unsupported."""
 }
@@ -184,7 +184,7 @@ PAGES['Agent movie example']=tracks.PROMPT+"""
 Copy this prompt into your connected assistant. Enable session access in Agents. Ask it to use choose_media and select your pictures, footage and music in Editroom. Filenames, settings, scripts and approved sample frames may reach your assistant provider.
 
 Review the arrangement and check duration after transitions. Review scene scripts, generate speech in Narration Studio and listen before exporting. Adjust music in Tracks."""
-PAGES['Updates']="""Choose Check for updates above. Optional startup checks contact GitHub. Include previews for early releases. Save before running the installer from the release page."""
+PAGES['Updates']="""Choose Check for updates above. Optional startup checks contact GitHub. New installations check stable releases by default. Enable Include early previews for prereleases. Existing saved preferences are kept. Save before running the installer from the release page."""
 PAGES['B-roll cutaways'] = '''Show another video while the main story and its sound continue.
 
 1. Add your main clip first. Import a second video into My media. Click the main timeline where the cutaway should begin. Select the second video in My media and choose Add B-roll. Dragging directly to the main timeline still inserts a regular clip. You can also choose Tracks → Add B-roll.
@@ -273,8 +273,19 @@ Copy motion, then save. The copy lasts until you exit Editroom. Choose another t
 
 Agent example
 Inspect my timeline. Propose a smooth push-in on picture 1 from 100 to 125 percent. Move the B-roll from a lower-right inset to the centre and fade it out at the end. Let me review the keys.'''
+PAGES['Cinematic looks']='''Practice with the two clips from Help. Select a picture and choose Looks. Pick Golden hour, then adjust Temperature, Contrast or Saturation. Move the time slider to inspect another moment. Toggle Bypass selected look for comparison. Bypass only affects this preview.
+
+Try Film noir or Vintage print. Vignette darkens the edges. Grain adds moving texture. Shake adds camera movement and crops slightly to hide the edges. Speed changes how rapidly it moves. Use Play sequence after applying to judge shake, grain and transitions. Individual preview grain samples may differ.
+
+Frame mask adds black bars inside the existing canvas. Wide masks hide the top and bottom of a landscape frame. Square and 4:3 hide the sides. Check important details near the edges. Titles, captions and separate layers stay above the main picture mask. B-roll gets its own look before its border and motion. Right-click unlocked B-roll and choose Looks, or select it in the list.
+
+Save preset writes a reusable JSON file. Load preset reads it on another clip or project. Reset look removes these effects and keeps ordinary Colour adjustments. Switching targets keeps your draft. Also apply to every main picture replaces all main looks when you click Apply looks. Save the project separately. Projects using looks need 0.18.0 or newer.
+
+Connected agent example
+Inspect my timeline. Propose a warm look on the opening picture with gentle contrast and a 2.39:1 mask. Keep the captions readable. Show me the changes for approval.'''
 NAMES=list(PAGES)
 TIPS={
+    'Looks':(NAMES.index('Cinematic looks'),'Style pictures and B-roll with colour, grain, camera shake and frame masks.'),
     'Motion':(NAMES.index('Visual motion'),'Move, resize, rotate and fade pictures, B-roll or overlays with keyframes.'),
     'Captions':(NAMES.index('Captions'),'Transcribe speech, edit timed text or exchange SRT subtitles.'),
     'Titles':(NAMES.index('Animated titles'),'Create editable headings, lower thirds and rolling credits with keyframes.'),
