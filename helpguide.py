@@ -21,9 +21,9 @@ PAGES = {
 5. Choose Save as and name the project. Then choose Export settings, select 1280:720 and 30 fps, and click Done. Choose Export MP4 and enter a new filename. An exercise started in an empty editor lasts about 7.5 seconds.
 
 Keep this guide open beside the editor. Select Editing the timeline to watch a cut being made.""",
-'Find your way around': """Read the numbered picture below
+'Find your way around': """Use the workspace picture below as a reference.
 
-1. My media holds your library and OBS recordings. Project, agent and export controls are above the preview. Scripts, Narration, Colour, Fades and Transitions are on its right.
+1. My media holds your library and OBS recordings. Project, agent and export controls are above the preview. The editing tools, including Looks, Motion and Captions, are on its right.
 2. The monitor shows the source frame at the selected position.
 3. Each row represents one piece of video. Select a row to edit it.
 4. The timeline shows pieces in playback order. Wider pieces last longer. Thumbnails identify the source file. Use the monitor to inspect the actual cut.
@@ -33,7 +33,7 @@ Keep this guide open beside the editor. Select Editing the timeline to watch a c
 The folder opens a project and the disk saves a copy. Curved arrows undo and redo. The triangle plays one clip. Scissors split, stacked pages duplicate, the bin removes a timeline clip and arrows move it earlier or later. The time display above the timeline shows the playhead position and total duration. Narrow clips shorten or hide labels. Overlapping voiceovers share a purple span showing the count when space permits. Open Narration to edit individual takes.""",
 'Importing media': """Bring footage into the sequence
 
-Drop files from Explorer onto My media or choose Import media. The local library remembers file paths across projects. Remove from library only forgets a shortcut. Select a thumbnail to see its full path. Filter by filename.
+Drag video, images or audio from Explorer into the outlined Drop media here area at the top of My media. It brightens and says Release to import. You can also click anywhere in the area or Tab to it and press Enter or Space to browse. If native dropping is unavailable, use the same area to browse. Importing here adds library items. Drag a thumbnail onto the separate timeline area to start editing. The local library remembers file paths across projects. Remove from library only forgets a shortcut. Select a thumbnail to see its full path. Filter by filename.
 
 Make a rough cut
 Add recordings to your timeline. Choose Rough cut… under My media. Highlights keeps time around F8 markers and combines overlapping ranges. Remove quiet pauses analyses original audio, ignoring timeline volume. It keeps clips without audio and leaves a short margin at quiet boundaries. Highlights minus pauses combines both. Music and background noise can hide pauses. Quiet action can be worth keeping.
@@ -65,7 +65,7 @@ Choose OBS recordings to browse the active OBS profile, newest first. If detecti
 
 Drag from either list to the lower timeline. The green line marks the nearest cut. Drop on the clip list to insert there, or double-click or choose Add to timeline to append. Explorer files can also go straight onto the timeline. Undo reverses a batch. Use Add B-roll for cutaway video. Use Tracks for photos, overlays, music and effects. Agents can inspect timeline metadata and request additional files through your picker. Use Scripts and Narration after arranging your footage.
 
-For the original direct import shortcut, choose Import video and select one or more files. New clips appear at the end. Try MP4, MOV, MKV or WebM. Actual support depends on the codecs your FFmpeg installation can decode. For photos and audio use Import media in My media. Silent clips are supported.
+For the original direct import shortcut, choose Import video and select one or more files. New clips appear at the end. Try MP4, MOV, MKV or WebM. Actual support depends on the codecs your FFmpeg installation can decode. For photos and audio use the outlined area in My media. Silent clips are supported.
 
 Try the optional City drive practice video below. Save the silent 30-second MP4 from GitHub. Drag it into My media and onto an empty timeline. Set In to 14, Out to 30 and Split at source second to 22. Choose Split. Select the first clip, apply a cross dissolve in Transitions, then use Scripts to narrate both clips. Play sequence to check your edit.
 
@@ -293,7 +293,7 @@ TIPS={
     'Add B-roll':(NAMES.index('B-roll cutaways'),'Show the selected video over the main picture at the playhead. Its sound starts muted.'),
     'Tracks':(NAMES.index('Photos, music and overlays'),'Adjust layers, volume, fades, mute, solo and locks.'),
     'Add image overlay':(NAMES.index('Photos, music and overlays'),'Place a picture over the sequence.'),
-'Scripts':(13,'Write or review timed lines across clips.'),'Transitions':(14,'Choose an effect after this clip.'),'Narration':(12,'Generate speech, import audio and place recordings on the purple track.'),'Agents':(11,'Connect your assistant and control session access.'),'Rough cut…':(2,'Review highlight and quiet-pause suggestions. Save a separate project or apply with Undo.'),'Record…':(2,'Capture a game window or display. Preview first and check audio. F10 stops.'),'Import media':(2,'Browse OBS or drag files here, then drag to the timeline.'),'Import video':(2,'Append one or more videos.'),'Colour':(5,'Adjust brightness, contrast and saturation.'),
+'Scripts':(13,'Write or review timed lines across clips.'),'Transitions':(14,'Choose an effect after this clip.'),'Narration':(12,'Generate speech, import audio and place recordings on the purple track.'),'Agents':(11,'Connect your assistant and control session access.'),'Rough cut…':(2,'Review highlight and quiet-pause suggestions. Save a separate project or apply with Undo.'),'Record…':(2,'Capture a game window or display. Preview first and check audio. F10 stops.'),'Import media':(2,'Drop video, images or audio here, or click to browse. Then drag from My media to the timeline.'),'Import video':(2,'Append one or more videos.'),'Colour':(5,'Adjust brightness, contrast and saturation.'),
 'Fades':(6,'Fade picture and sound together.'),'Recover':(8,'Find an automatic recovery snapshot.'),
 'Open project':(8,'Open a saved JSON sequence.'),'Save as':(8,'Save applied edits as an editable project.'),
 'Render preview':(4,'Render the full sequence using export settings.'),'Export MP4':(7,'Write a new playable movie.'),
@@ -430,7 +430,7 @@ class Guide:
             b.image_create('end',image=self.frames[0])
         if title in (NAMES[1],NAMES[3]):
             if title==NAMES[1]:
-                self.frames=[tk.PhotoImage(file=str(MEDIA/'map.png'))]
+                self.frames=[tk.PhotoImage(file=str(MEDIA/'workspace.png')).subsample(2)]
             else:
                 with tempfile.TemporaryDirectory() as folder:
                     subprocess.run(['ffmpeg','-v','error','-i',str(MEDIA/'cut.mp4'),

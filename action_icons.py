@@ -17,13 +17,14 @@ for cy in (6,18):
     paths['Split'].append([v for i in range(17) for v in
         (6+3.2*math.cos(i*math.pi/8),cy+3.2*math.sin(i*math.pi/8))])
 
-def stamp(image,name,state):
+def stamp(image,name,state,dark=False):
     size=min(image.width()-12,image.height()-13)
     shift=2 if state=='pressed' else 0
     left=(image.width()-4-size)//2+shift
     top=(image.height()-5-size)//2+shift
     ink=(93,112,114) if state=='disabled' else (17,43,52)
-    if name=='Remove' and state=='hover':ink=(176,40,48)
+    if dark:ink=(120,139,158) if state=='disabled' else (221,237,248)
+    if name=='Remove' and state=='hover':ink=(255,144,144) if dark else (176,40,48)
     coverage={}
     for line in paths[name]:
         points=[(x*size/24,y*size/24) for x,y in zip(line[::2],line[1::2])]

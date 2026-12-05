@@ -202,7 +202,7 @@ def main(recovery_dir=None):
     tools=t.Frame(root,bg='#171923')
     tools.pack(in_=stage,side='right',fill='y')
     t.Label(tools,text='Editing tools',bg='#171923',fg='white').pack(pady=4)
-    monitor=t.Label(root,bg='#101820',fg='white',text='Select a clip to inspect its frames')
+    monitor=t.Label(root,bg='#101820',fg='white',text='Add a clip to the timeline to preview it')
     monitor.pack(in_=stage,fill='both',expand=True)
     frames=queue.Queue()
     pending=[None]
@@ -212,7 +212,7 @@ def main(recovery_dir=None):
         generation[0]+=1
         pending[0]=None
         if not rows or not box.curselection():
-            monitor.configure(image='',text='Select a clip to inspect its frames')
+            monitor.configure(image='',text='Add a clip to the timeline to preview it')
             return
         c=rows[box.curselection()[0]]
         try:
@@ -334,7 +334,10 @@ def main(recovery_dir=None):
         total=sum(c['end']-c['start'] for c in rows)
         x=0
         shelf.sequence=[Path(c['path']) for c in rows]
-        if not rows:timeline.create_text(20,34,anchor='w',fill='#bcd1e6',text='＋   Drop video here to start your timeline')
+        if not rows:
+            width=timeline.winfo_width()
+            timeline.create_rectangle(5,5,width-6,63,outline='#53758b',dash=(6,4),fill='#15232f')
+            timeline.create_text(width/2,34,fill='#c4dce9',font=('Segoe UI Semibold',11),text='＋   Drag video or images here to start your timeline')
         for i,c in enumerate(rows):
             w=span()*(c['end']-c['start'])/total
             timeline.create_rectangle(x,5,x+w,62,fill='#168486' if i in box.curselection() else '#395575')
@@ -550,7 +553,7 @@ def main(recovery_dir=None):
         t.Label(fields,text=label,bg='#192028',fg='white').pack(side='left')
         v=t.StringVar()
         values.append(v)
-        t.Entry(fields,textvariable=v,width=10).pack(side='left',padx=4)
+        t.Entry(fields,textvariable=v,width=10,bg='#233041',fg='white',insertbackground='white',relief='flat',highlightthickness=1,highlightbackground='#435367',highlightcolor='#55e4cd').pack(side='left',padx=4)
     values[3].trace_add('write',lambda *_:(request_frame(),cursor()))
     bottom=bar()
     message=t.Label(root,textvariable=status,bg='#192028',fg='#86dfda',anchor='w',height=1)
@@ -784,12 +787,15 @@ def main(recovery_dir=None):
     def button(f,label,fn):
         control=t.Button(f,text=label,command=fn,bg='#ddedea',relief='flat')
         control.action_icon=label in action_icons.paths
+        if f is tools:control.tool_tile=True
         if f is tools:control.pack(fill='x',padx=8,pady=2)
         else:control.pack(side='left',padx=4)
         guide.hint(control,label)
     guide=helpguide.Guide(root,practice)
     for w in (*shelf.panel.winfo_children(),*shelf.options.winfo_children(),*shelf.tabs.winfo_children()):
         if isinstance(w,(t.Button,t.Entry)):guide.hint(w,'Add B-roll' if w is shelf.broll else 'Add image overlay' if w is shelf.overlay else 'Record…' if isinstance(w,t.Button) and w.cget('text')=='Record…' else 'Import media')
+    guide.hint(shelf.importer,'Import media')
+    guide.hint(shelf.record,'Record…')
     guide.hint(shelf.tree,'Import media')
     guide.hint(box,'Clips')
     guide.hint(timeline,'Timeline')
