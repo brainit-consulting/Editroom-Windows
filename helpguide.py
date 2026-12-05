@@ -255,8 +255,19 @@ Store changes before moving the slider. Release it to see the interpolated posit
 
 Save title stores your current edits too. Sampling alone adds no key. Double-click its pink band to edit. Drag to move, trim either edge to retime the animation or right-click to split, duplicate or remove. Gold diamonds mark interior keys. Titles appear above pictures and below tutorial pointers. Only time inside the movie exports. Scrub for individual frames and use Play sequence to check transitions and motion. Save the project to keep text editable. Title projects require 0.15.0 or later.'''
 PAGES['Bring your own agent']+='\n\nConnected agents can read title text and animation settings. Try asking “Use arrange_media to propose a three-second Title saying Morning light. Fade in over the first 20 percent, hold and fade out. Show me the timing before I approve.” Review the edits, then double-click the pink band to refine them.'
+PAGES['Captions']='''Practice with a video on the timeline. Open Captions, choose Add caption, type a short line and set its start and end in movie seconds. Click Preview. Click the picture to place the words. Try highlighting and sample different times. Apply the style to all cues if desired. Save captions, then save the project. Double-click a teal band to revise it.
+
+For speech, choose a source and Generate. This adds cues. Local English recognition uses the same optional offline model as spoken pointer timing. Timed narration can reuse its words. Check names and timing. Finish picture edits first because cues use movie time. Changing word count or importing plain text gives evenly spaced highlights. Resizing stretches word timing.
+
+Import SRT appends UTF-8 subtitles. Export SRT saves text and cue times only. The movie includes visible styled captions. Check the rendered preview for overlaps and line breaks.
+
+Optional connected agent prompt
+Inspect my captions. Suggest spelling and punctuation fixes, preserve word counts and times, and propose white text with gold word highlighting. Let me review before applying.
+
+A connected agent can read project text and may send it to its provider. Leave access off for local editing.'''
 NAMES=list(PAGES)
 TIPS={
+    'Captions':(NAMES.index('Captions'),'Transcribe speech, edit timed text or exchange SRT subtitles.'),
     'Titles':(NAMES.index('Animated titles'),'Create editable headings, lower thirds and rolling credits with keyframes.'),
     'Tutorial':(NAMES.index('Tutorial pointers'),'Animate a pointer and align its click to a spoken word.'),
     'Add B-roll':(NAMES.index('B-roll cutaways'),'Show the selected video over the main picture at the playhead. Its sound starts muted.'),
