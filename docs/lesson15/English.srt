@@ -1,0 +1,289 @@
+1
+00:00:00,575 --> 00:00:03,488
+Watch the small replay grow into the
+next shot.
+
+2
+00:00:03,488 --> 00:00:05,475
+Then notice the warmer light.
+
+3
+00:00:05,475 --> 00:00:09,125
+We will make both changes using motion
+keys and cinematic looks
+
+4
+00:00:09,125 --> 00:00:11,540
+in Editroom for Windows.
+
+5
+00:00:12,175 --> 00:00:15,925
+Open MotionStart.json from the
+practice download.
+
+6
+00:00:15,925 --> 00:00:19,150
+You can start here even if you skipped
+lesson fourteen.
+
+7
+00:00:19,150 --> 00:00:21,538
+The titles and captions are finished.
+
+8
+00:00:21,538 --> 00:00:25,940
+A cyan framed replay starts just after
+nine seconds.
+
+9
+00:00:26,575 --> 00:00:28,950
+Find the B-roll band and right click
+it.
+
+10
+00:00:28,950 --> 00:00:30,150
+Choose Motion.
+
+11
+00:00:30,150 --> 00:00:32,150
+Check the target at the top left.
+
+12
+00:00:32,150 --> 00:00:35,800
+If it says Picture, you would animate
+the main shot instead.
+
+13
+00:00:35,800 --> 00:00:38,273
+Choose the B-roll entry.
+
+14
+00:00:38,908 --> 00:00:41,896
+Choose Inset to full frame and apply
+the preset.
+
+15
+00:00:41,896 --> 00:00:44,758
+This replaces the motion keys on this
+layer.
+
+16
+00:00:44,758 --> 00:00:47,633
+The first two keys hold the small
+picture still.
+
+17
+00:00:47,633 --> 00:00:50,573
+The final key fills the screen.
+
+18
+00:00:51,208 --> 00:00:52,346
+Choose Smooth.
+
+19
+00:00:52,346 --> 00:00:54,808
+Move the slider past the second key.
+
+20
+00:00:54,808 --> 00:00:58,358
+The picture speeds up, then slows down
+as it arrives.
+
+21
+00:00:58,358 --> 00:01:01,333
+The percentages describe time inside
+this layer.
+
+22
+00:01:01,333 --> 00:01:04,373
+They are not seconds on the movie
+timeline.
+
+23
+00:01:04,983 --> 00:01:08,683
+For a custom move, drag the centre to
+reposition the picture.
+
+24
+00:01:08,683 --> 00:01:10,308
+The square changes size.
+
+25
+00:01:10,308 --> 00:01:12,071
+The gold circle rotates it.
+
+26
+00:01:12,071 --> 00:01:13,658
+Dragging stores a key.
+
+27
+00:01:13,658 --> 00:01:16,771
+If you type values instead, click
+Store key.
+
+28
+00:01:16,771 --> 00:01:20,373
+For our example keep the preset and
+save motion.
+
+29
+00:01:21,008 --> 00:01:22,983
+Here is another use for motion.
+
+30
+00:01:22,983 --> 00:01:26,646
+On the first picture choose Cinematic
+push in and apply it.
+
+31
+00:01:26,646 --> 00:01:30,258
+Copy motion lets you paste those keys
+on another picture.
+
+32
+00:01:30,258 --> 00:01:31,546
+Save motion.
+
+33
+00:01:31,546 --> 00:01:35,373
+The gold diamonds show the timing on
+the timeline.
+
+34
+00:01:36,033 --> 00:01:38,583
+Select a main picture and open Looks.
+
+35
+00:01:38,583 --> 00:01:40,071
+Choose Golden hour.
+
+36
+00:01:40,071 --> 00:01:42,533
+Toggle Bypass to compare the original.
+
+37
+00:01:42,533 --> 00:01:44,833
+Watch the car paint and the pavement.
+
+38
+00:01:44,833 --> 00:01:48,308
+If the reds are too strong, bring
+saturation closer to one
+
+39
+00:01:48,308 --> 00:01:49,840
+hundred.
+
+40
+00:01:50,450 --> 00:01:54,225
+For this exercise use the original
+Golden hour preset.
+
+41
+00:01:54,225 --> 00:01:57,388
+Check the option to apply it to every
+main picture.
+
+42
+00:01:57,388 --> 00:02:00,275
+Save preset if you want to reuse the
+settings in another
+
+43
+00:02:00,275 --> 00:02:01,312
+project.
+
+44
+00:02:01,312 --> 00:02:03,373
+Click Apply looks.
+
+45
+00:02:03,983 --> 00:02:06,021
+The replay is a separate layer.
+
+46
+00:02:06,021 --> 00:02:09,458
+Right click its band, choose Looks,
+and try Cool night.
+
+47
+00:02:09,458 --> 00:02:11,571
+Leave the all pictures box off.
+
+48
+00:02:11,571 --> 00:02:12,783
+Apply the look.
+
+49
+00:02:12,783 --> 00:02:16,607
+The cooler colour tells us we are
+seeing a different moment.
+
+50
+00:02:17,242 --> 00:02:19,442
+Try Wide cinema on a copy.
+
+51
+00:02:19,442 --> 00:02:23,104
+Its black bars can hide details near
+the edges, including game
+
+52
+00:02:23,104 --> 00:02:24,229
+information.
+
+53
+00:02:24,229 --> 00:02:27,729
+Reset the look or cancel to keep the
+previous version.
+
+54
+00:02:27,729 --> 00:02:31,707
+Use Play sequence to judge movement
+across the cut.
+
+55
+00:02:32,367 --> 00:02:35,342
+Save your project and export an MP4.
+
+56
+00:02:35,342 --> 00:02:38,592
+If you have a connected agent, try the
+optional prompt in the
+
+57
+00:02:38,592 --> 00:02:40,729
+course to propose another look.
+
+58
+00:02:40,729 --> 00:02:43,042
+Review the changes before applying.
+
+59
+00:02:43,042 --> 00:02:44,792
+Here is our finished drive.
+
+60
+00:02:44,792 --> 00:02:47,640
+Which version tells the story better?
+
+61
+00:02:48,770 --> 00:02:50,550
+One last run through the city.
+
+62
+00:02:50,550 --> 00:02:52,680
+The red car is right where I left
+it.
+
+63
+00:02:52,730 --> 00:02:54,040
+One turn, then another.
+
+64
+00:02:54,350 --> 00:02:56,380
+By sunset, I will be miles away.
+
+65
+00:02:56,700 --> 00:03:03,400
+[Music]

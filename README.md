@@ -18,6 +18,14 @@ Install FFmpeg with ffmpeg, ffprobe and ffplay on PATH. The Windows installer is
 
 ![Cinematic looks](guide/looks.png)
 
+## Practice with City Drive
+
+[Lesson 14 · Animate titles and sync captions to speech](https://youtu.be/tLW0AMskGig) · [Skool exercise](https://www.skool.com/codedungeon-1002/classroom/ca80e4b3?md=34a8ed3740774b698a3db0533ea61844)
+
+[Lesson 15 · Expand a B-roll replay and add cinematic looks](https://youtu.be/odSf4cczmfU) · [Skool exercise](https://www.skool.com/codedungeon-1002/classroom/ca80e4b3?md=980760f4aff64ad49f08f3850f9f95cd)
+
+[Download both exercises](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.18.0/City-Drive-14-15.zip). Extract the ZIP together. Open Start.json for lesson 14 or MotionStart.json for lesson 15. Compare your edits with Words.json and Finish.json.
+
 ## Earlier releases
 
 ## 0.17.0
