@@ -1,6 +1,6 @@
 # Contributing to Editroom for Windows
 
-Start with [Issues](https://github.com/brainit-consulting/Editroom-Windows/issues) for reproducible bugs and specific changes. Use [Discussions](https://github.com/brainit-consulting/Editroom-Windows/discussions) for questions and early ideas. Please keep Windows support here. Check existing reports before opening another.
+Start with [Issues](https://github.com/brainit-consulting/reelchisel/issues) for reproducible bugs and specific changes. Use [Discussions](https://github.com/brainit-consulting/reelchisel/discussions) for questions and early ideas. Please keep Windows support here. Check existing reports before opening another.
 
 ## Make a change
 

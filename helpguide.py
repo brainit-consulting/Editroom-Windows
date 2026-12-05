@@ -415,7 +415,7 @@ class Guide:
             ttk.Button(self.actions,text='Add practice clips to timeline',command=self.practice).pack(pady=8)
         if title==NAMES[2]:
             import webbrowser
-            ttk.Button(self.actions,text='Open City drive practice video on GitHub (9 MB)',command=lambda:webbrowser.open('https://raw.githubusercontent.com/brainit-consulting/Editroom-Windows/main/examples/City-drive.mp4')).pack(pady=6)
+            ttk.Button(self.actions,text='Open City drive practice video on GitHub (9 MB)',command=lambda:webbrowser.open('https://raw.githubusercontent.com/brainit-consulting/reelchisel/main/examples/City-drive.mp4')).pack(pady=6)
         if title=='Agent movie example':
             def copy_prompt():
                 b.clipboard_clear()

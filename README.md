@@ -1,10 +1,15 @@
-# Editroom for Windows 11
+# ReelChisel for Windows
+
+[Visit ReelChisel](https://reelchisel.brainit.site) · [Report a bug](https://github.com/brainit-consulting/reelchisel/issues)
+
+ReelChisel is BrainIT’s independent Windows video editor. The current 0.18.1 installer, app and earlier lessons still display the former Windows project name, Editroom. Existing downloads and projects remain unchanged.
+
 
 ## 0.18.1
 
 Guide screenshots now use their original resolution when space permits. Click an image or choose Enlarge screenshot for 100%, 200% or 300% zoom. Drag to pan and press Escape to close.
 
-[Download Editroom Setup 0.18.1](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.18.1/Editroom-Setup-0.18.1.exe). This installer is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.18.1.exe.sha256) before running it.
+[Download Editroom Setup 0.18.1](https://github.com/brainit-consulting/reelchisel/releases/download/v0.18.1/Editroom-Setup-0.18.1.exe). This installer is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.18.1.exe.sha256) before running it.
 
 **Editroom for Windows 11 · Stable release**
 
@@ -26,7 +31,7 @@ Install FFmpeg with ffmpeg, ffprobe and ffplay on PATH. The Windows installer is
 
 [Lesson 15 · Expand a B-roll replay and add cinematic looks](https://youtu.be/odSf4cczmfU) · [Skool exercise](https://www.skool.com/codedungeon-1002/classroom/ca80e4b3?md=980760f4aff64ad49f08f3850f9f95cd)
 
-[Download both exercises](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.18.0/City-Drive-14-15.zip). Extract the ZIP together. Open Start.json for lesson 14 or MotionStart.json for lesson 15. Compare your edits with Words.json and Finish.json.
+[Download both exercises](https://github.com/brainit-consulting/reelchisel/releases/download/v0.18.0/City-Drive-14-15.zip). Extract the ZIP together. Open Start.json for lesson 14 or MotionStart.json for lesson 15. Compare your edits with Words.json and Finish.json.
 
 ## Earlier releases
 
@@ -81,7 +86,7 @@ Mix the City Drive soundtrack directly on the timeline.
 * Solo affects sequence playback and export, including the main soundtrack and narration. Clear every Solo for the full mix. Mute takes precedence.
 * Projects saved with active mute, solo or lock switches require 0.14.0 or later. Keep a separate copy for older editors.
 
-[Download the City Drive practice project](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.14.0/City-Drive-Mix.zip). Extract the whole folder. Open Start.json and compare your work with Mix.json.
+[Download the City Drive practice project](https://github.com/brainit-consulting/reelchisel/releases/download/v0.14.0/City-Drive-Mix.zip). Extract the whole folder. Open Start.json and compare your work with Mix.json.
 
 This is an unsigned Windows preview. Feedback, issues and pull requests are welcome.
 
@@ -89,7 +94,7 @@ This is an unsigned Windows preview. Feedback, issues and pull requests are welc
 
 ## 0.13.0
 
-[Watch Lesson 12](https://youtu.be/-oYBmyJZ-pw) · [Free Skool exercise](https://www.skool.com/codedungeon-1002/classroom/ca80e4b3?md=a92a88a1762849cf91d6d4f992d393e8) · [Last Turn practice files](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.12.0/Last-Turn.zip)
+[Watch Lesson 12](https://youtu.be/-oYBmyJZ-pw) · [Free Skool exercise](https://www.skool.com/codedungeon-1002/classroom/ca80e4b3?md=a92a88a1762849cf91d6d4f992d393e8) · [Last Turn practice files](https://github.com/brainit-consulting/reelchisel/releases/download/v0.12.0/Last-Turn.zip)
 
 Zoom into a cut with **+**, pan with the scrollbar and choose **Fit** to see the whole movie. Click the seconds ruler to position the gold playhead.
 
@@ -115,7 +120,7 @@ In My media → Record, turn on **Also save Editable.json** before recording. St
 
 Unsigned Windows 11 preview. Physical webcam latency and long-session drift still need device testing.
 
-[Download the Last Turn practice ZIP](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.12.0/Last-Turn.zip)
+[Download the Last Turn practice ZIP](https://github.com/brainit-consulting/reelchisel/releases/download/v0.12.0/Last-Turn.zip)
 
 ## 0.11.0
 
@@ -127,7 +132,7 @@ Record gameplay with a cyan-framed webcam inset. In **My media → Record…**, 
 
 ## 0.10.0
 
-[Watch Lesson 9](https://youtu.be/Qy0OSU76Ktg) · [Free Skool exercise](https://www.skool.com/codedungeon-1002/classroom/ca80e4b3?md=ead3ea018fe84c12bc31088a0deee655) · [Download the practice project](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.10.0/City-Drive-Rough-Cuts.zip)
+[Watch Lesson 9](https://youtu.be/Qy0OSU76Ktg) · [Free Skool exercise](https://www.skool.com/codedungeon-1002/classroom/ca80e4b3?md=ead3ea018fe84c12bc31088a0deee655) · [Download the practice project](https://github.com/brainit-consulting/reelchisel/releases/download/v0.10.0/City-Drive-Rough-Cuts.zip)
 
 Make a rough cut
 Add recordings to your timeline. Choose Rough cut… under My media. Highlights keeps time around F8 markers and combines overlapping ranges. Remove quiet pauses analyses original audio, ignoring timeline volume. It keeps clips without audio and leaves a short margin at quiet boundaries. Highlights minus pauses combines both. Music and background noise can hide pauses. Quiet action can be worth keeping.
@@ -154,7 +159,7 @@ Start with Record or F9 in the recorder. F9 pauses and resumes. F8 marks a highl
 
 [Record gameplay with OBS](https://youtu.be/yH5RQavGwnI) · [Free Skool lesson 07](https://www.skool.com/codedungeon-1002/classroom/ca80e4b3?md=6006b30ca8bb47d7afd3e7b156002839) · [Written exercise](docs/obs-gameplay.md)
 
-[Watch the MCP word timing tutorial](https://youtu.be/8dnoQ5OHFlw) · [Follow free Skool lesson 06](https://www.skool.com/codedungeon-1002/classroom/ca80e4b3?md=5d5bd1e6469c4072b7ba0d1f4027bd4e) · [Download the City Drive exercise](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.8.0/City-Drive-Word-Sync.zip)
+[Watch the MCP word timing tutorial](https://youtu.be/8dnoQ5OHFlw) · [Follow free Skool lesson 06](https://www.skool.com/codedungeon-1002/classroom/ca80e4b3?md=5d5bd1e6469c4072b7ba0d1f4027bd4e) · [Download the City Drive exercise](https://github.com/brainit-consulting/reelchisel/releases/download/v0.8.0/City-Drive-Word-Sync.zip)
 
 Extract the ZIP and open `Start.json`. The narrator says “car” twice, once beside the parked car and again on the road. Ask your connected assistant to place a pointer for each mention. Compare `Linked.json`, `Adjusted.json`, `Moved.json` and `Manual.json` to see what follows the narration after you edit it.
 
@@ -168,7 +173,7 @@ Try asking your connected agent “Place a pointer over the scissors when the se
 
 ## 0.7.0
 
-[Watch the City Drive pointer tutorial](https://youtu.be/YNtdbPQyCAE) · [Follow the free Skool lesson](https://www.skool.com/codedungeon-1002/classroom/ca80e4b3?md=747ac0257a4e44929a5fc7159c37d7d8) · [Download the editable practice project](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.7.0/Practice-070.zip)
+[Watch the City Drive pointer tutorial](https://youtu.be/YNtdbPQyCAE) · [Follow the free Skool lesson](https://www.skool.com/codedungeon-1002/classroom/ca80e4b3?md=747ac0257a4e44929a5fc7159c37d7d8) · [Download the editable practice project](https://github.com/brainit-consulting/reelchisel/releases/download/v0.7.0/Practice-070.zip)
 
 Extract the ZIP, open `Tutorial.json` and save a working copy. Double-click a Tutorial bar to see how the arrow reaches the scissors or highlights the car during the replay.
 
@@ -206,7 +211,7 @@ An independent Windows implementation inspired by [Robbie Tilton's Editroom](htt
 
 ## Join the project
 
-Editroom is a work in progress. [Tell us what you tried](https://github.com/brainit-consulting/Editroom-Windows/discussions), [report a Windows issue](https://github.com/brainit-consulting/Editroom-Windows/issues/new/choose) or [send a pull request](CONTRIBUTING.md). Maintainers review and merge contributions manually.
+Editroom is a work in progress. [Tell us what you tried](https://github.com/brainit-consulting/reelchisel/discussions), [report a Windows issue](https://github.com/brainit-consulting/reelchisel/issues/new/choose) or [send a pull request](CONTRIBUTING.md). Maintainers review and merge contributions manually.
 
 [Roadmap](ROADMAP.md) · [Release history](CHANGELOG.md) · [Community guidelines](CODE_OF_CONDUCT.md)
 
@@ -234,7 +239,7 @@ Drag footage onto the timeline at the green insertion marker, double-click to ap
 
 Follow the [0.5.0 exercise](examples/city-050) with the transparent title, original music and exact mix settings. Compare the [original 0.4.0 walkthrough](https://youtu.be/KpTLTrivFHI) to see how the editor has changed. Both tutorials have English captions.
 
-[Download the practice recording](https://raw.githubusercontent.com/brainit-consulting/Editroom-Windows/main/examples/City-drive.mp4) and save it locally. This silent 30-second, 720p sample comes from Emile du Toit’s own Unity game. It is provided for learning and practising edits in Editroom. The software license does not cover the footage.
+[Download the practice recording](https://raw.githubusercontent.com/brainit-consulting/reelchisel/main/examples/City-drive.mp4) and save it locally. This silent 30-second, 720p sample comes from Emile du Toit’s own Unity game. It is provided for learning and practising edits in Editroom. The software license does not cover the footage.
 
 1. Drop the downloaded MP4 into My media and drag its thumbnail onto an empty timeline.
 2. Enter 14 for In, 30 for Out and 22 for Split at source second. Choose Split.

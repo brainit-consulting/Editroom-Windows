@@ -4,7 +4,7 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import ttk
 
-REPO='brainit-consulting/Editroom-Windows'
+REPO='brainit-consulting/reelchisel'
 def version(value):
     if not re.fullmatch(r'v?\d+\.\d+\.\d+',value):return ()
     return tuple(map(int,value.lstrip('v').split('.')))
