@@ -2,7 +2,7 @@
 
 The current preview is described in the [release history](CHANGELOG.md).
 
-The [backlog](backlog.md) tracks follow-up testing for the optional update notifications introduced in 0.5.0. The 0.13 timeline supports shared zoom, snapping and independent layer cuts. Version 0.14 adds timed layer mixing, waveform alignment, mute, solo and lock. Version 0.15 adds editable titles with position, scale and opacity keyframes. Version 0.16 adds local transcription, editable captions and SRT exchange. Possible next steps include extending keyframes to other visual layers and broader Windows compatibility testing. These are proposals without promised dates. Suggest priorities in Discussions or file a concrete issue.
+The [backlog](backlog.md) tracks follow-up testing for the optional update notifications introduced in 0.5.0. The 0.13 timeline supports shared zoom, snapping and independent layer cuts. Version 0.14 adds timed layer mixing, waveform alignment, mute, solo and lock. Version 0.15 adds editable titles with position, scale and opacity keyframes. Version 0.16 adds local transcription, editable captions and SRT exchange. Version 0.17 adds visual motion keys, easing and preview handles. Possible next steps include cinematic effects, audio tools and broader Windows compatibility testing. These are proposals without promised dates. Suggest priorities in Discussions or file a concrete issue.
 
 ## Personal narration research
 

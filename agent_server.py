@@ -9,7 +9,9 @@ import bridge
 server=FastMCP('Editroom',host='127.0.0.1',port=8765,stateless_http=True,json_response=True)
 
 class Edit(BaseModel):
-    action:Literal['trim','split','move','duplicate','remove','volume','colour','fades','transition','photo']
+    transforms:list[list[float]]|None=Field(None,max_length=64,description='Ordered [time %, centre X %, centre Y %, relative scale %, clockwise degrees, opacity %]. First time 0, last 100. Picture, Overlay or B-roll only.')
+    curve:Literal['Linear','Ease in','Ease out','Smooth']|None=None
+    action:Literal['animate','trim','split','move','duplicate','remove','volume','colour','fades','transition','photo']
     clip:int=Field(ge=1,description='One-based position after all previous operations')
     start:float|None=None
     end:float|None=None
@@ -32,7 +34,7 @@ def inspect_timeline()->dict:
 
 @server.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=True,openWorldHint=False))
 def edit_timeline(revision:str,edits:list[Edit])->dict:
-    """Propose up to 40 sequential edits to the inspected revision. User must approve in Editroom. One undo reverses the batch. Times are source seconds. Trim shortens within existing bounds. Move uses a one-based destination."""
+    """Propose up to 40 sequential edits to the inspected revision. User must approve in Editroom. One undo reverses the batch. Use animate with transforms and optional curve for picture motion. Empty transforms remove animation. Key times are percentages. Trim and split times are source seconds. Trim shortens within existing bounds. Move uses a one-based destination."""
     return bridge.request('edit',revision=revision,edits=[e.model_dump(exclude_none=True) for e in edits])
 
 @server.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,openWorldHint=False))
@@ -66,6 +68,8 @@ def propose_scene_scripts(revision:str,lines:list[Line])->dict:
 class Placement(BaseModel):
     kind:Literal['Picture','B-roll','Overlay','Music','Effects','Tutorial','Title','Caption']
     text:str|None=Field(None,max_length=2000)
+    transforms:list[list[float]]|None=Field(None,max_length=64,description='Ordered [time %, centre X %, centre Y %, relative scale %, clockwise degrees, opacity %]. First time 0, last 100. Picture, Overlay or B-roll only.')
+    curve:Literal['Linear','Ease in','Ease out','Smooth']|None=None
     keys:list[list[float]]|None=Field(None,max_length=100)
     font:Literal['Segoe UI','Arial','Georgia','Impact','Consolas']|None=None
     colour:str|None=None
@@ -120,7 +124,7 @@ def choose_media()->dict:
 
 @server.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=True,openWorldHint=False))
 def arrange_media(revision:str,items:list[Placement])->dict:
-    """Propose up to 40 placements for one approval and undo. Use choose_media asset IDs. Picture appends a video (trim, duration) or photo (duration, motion Still/Zoom in/Zoom out/Pan left/Pan right). Use edit_timeline for ordering and transitions. Other kinds use at in movie seconds (defaults to zero for new layers). B-roll places video over the main sequence without moving it. Use trim, duration, framing, width/x/y percentages, opacity and gain (default muted). Auto frames B-roll below 100 percent width in cyan. Set border On or Off, border_color #RRGGBB, thickness and radius as percentages of the shorter side. Image overlays stay above it. Overlay takes image, duration, width/x/y percentages and opacity 0–1. Music and Effects take audio, trim, duration, gain, fade_in/out seconds and duck during narration. Caption needs no asset. Supply text, at and duration in seconds, optional font, size, colour, accent, panel, highlight and centre x/y percentages. Preserve word count when correcting by layer number to keep timing. Otherwise provide marks (ordered start fractions in [0,1) per word) or expect evenly spaced highlights. Title needs no asset. Supply text, at and duration in seconds and keys as ordered [time percent, X percent, Y percent, scale percent, opacity percent] arrays from 0 through 100 time, e.g. [[0,50,50,90,0],[20,50,50,100,100],[100,50,50,100,100]]. Optional size at 1080p, font, colour #RRGGBB, anchor Left/Centre/Right and dark panel boolean. Tutorial needs no asset. For automatic timing use narration (one-based take), phrase, occurrence (one-based for repeats), nudge (signed seconds) and follow (default true) instead of at. The ripple lands on the first word. Inspect timed_words count first. If zero call narration_words to prepare timing. Explicit at detaches an existing link. Reinspect after edits. Set at and duration in seconds, target x/y and start_x/start_y in percent from top left, travel and click_at in seconds from cue start, width/height in percent, zoom 1–3, dim 0–80, size 40–250, tint #RRGGBB, pointer/ripple/highlight switches and label up to 36 characters. Supply layer number to adjust an existing layer in place. Inspect again before proposing scripts."""
+    """Propose up to 40 placements for one approval and undo. Use choose_media asset IDs. For Picture, B-roll or Overlay supply transforms and optional curve. Empty transforms remove existing layer motion. Scale and opacity multiply layer settings. Centres replace static positioning. Picture appends a video (trim, duration) or photo (duration, motion Still/Zoom in/Zoom out/Pan left/Pan right). Use edit_timeline for ordering and transitions. Other kinds use at in movie seconds (defaults to zero for new layers). B-roll places video over the main sequence without moving it. Use trim, duration, framing, width/x/y percentages, opacity and gain (default muted). Auto frames B-roll below 100 percent width in cyan. Set border On or Off, border_color #RRGGBB, thickness and radius as percentages of the shorter side. Image overlays stay above it. Overlay takes image, duration, width/x/y percentages and opacity 0–1. Music and Effects take audio, trim, duration, gain, fade_in/out seconds and duck during narration. Caption needs no asset. Supply text, at and duration in seconds, optional font, size, colour, accent, panel, highlight and centre x/y percentages. Preserve word count when correcting by layer number to keep timing. Otherwise provide marks (ordered start fractions in [0,1) per word) or expect evenly spaced highlights. Title needs no asset. Supply text, at and duration in seconds and keys as ordered [time percent, X percent, Y percent, scale percent, opacity percent] arrays from 0 through 100 time, e.g. [[0,50,50,90,0],[20,50,50,100,100],[100,50,50,100,100]]. Optional size at 1080p, font, colour #RRGGBB, anchor Left/Centre/Right and dark panel boolean. Tutorial needs no asset. For automatic timing use narration (one-based take), phrase, occurrence (one-based for repeats), nudge (signed seconds) and follow (default true) instead of at. The ripple lands on the first word. Inspect timed_words count first. If zero call narration_words to prepare timing. Explicit at detaches an existing link. Reinspect after edits. Set at and duration in seconds, target x/y and start_x/start_y in percent from top left, travel and click_at in seconds from cue start, width/height in percent, zoom 1–3, dim 0–80, size 40–250, tint #RRGGBB, pointer/ripple/highlight switches and label up to 36 characters. Supply layer number to adjust an existing layer in place. Inspect again before proposing scripts."""
     return bridge.request('arrange',revision=revision,items=[x.model_dump(exclude_none=True) for x in items])
 
 @server.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,openWorldHint=False))
@@ -135,7 +139,7 @@ def propose_rough_cut(revision:str,mode:Literal['markers','sound','both']='marke
 
 @server.tool(annotations=ToolAnnotations(readOnlyHint=True,openWorldHint=False))
 def clip_transcript(revision:str,clip:int,share:bool=False)->dict:
-    """Get availability of locally prepared source words for one timeline clip. Explicit share requests require a separate user approval. Times are source seconds."""
+    """Get availability of locally prepared source words for one timeline clip. Explicit share requests require a separate user approval. Use animate with transforms and optional curve for picture motion. Empty transforms remove animation. Key times are percentages. Trim and split times are source seconds."""
     return bridge.request('clip_transcript',revision=revision,clip=clip,share=share)
 
 if __name__=='__main__':

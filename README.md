@@ -1,5 +1,17 @@
 # Editroom for Windows 11 (early preview)
 
+## 0.17.0
+
+Choose **Motion** to animate video, photos, B-roll and image overlays. Drag the centre, square or gold circle on the preview to position, resize or rotate. Adjust opacity, choose easing and copy motion between clips. Gold timeline diamonds mark the keys.
+
+Try **Cinematic push-in** on the first practice clip. Sample the middle, drag the centre, save and choose **Play sequence**. The offline **Visual motion** guide includes a worked example and a connected-agent prompt. Agent proposals require review.
+
+Motion uses relative clip time. Trimming stretches the animation to fit. Splitting keeps the cut pose and restarts easing on each side. A layer's existing width and opacity still apply. Check the rendered sequence for framing and transitions. Title animation stays in Titles.
+
+Projects with visual motion require 0.17.0 or newer. Keep a separate copy for older editors. This Windows preview installer is unsigned. Verify its SHA-256 before installing.
+
+![Visual motion controls](guide/motion.png)
+
 ## 0.16.0
 
 Create editable captions in **Captions**. Type a line, import UTF-8 SRT, reuse timed narration or generate English captions from a recording. Choose individual sources or a batch. Review the text, adjust cue edges and fine-tune word starts. Place text on the picture and highlight each spoken word.
@@ -21,7 +33,7 @@ Create editable titles without preparing a separate image. Click the timeline ru
 * Save the title and use **Play sequence** to check the animation. Double-click the pink band to edit it. Resize to retime the keys or split to edit the pieces separately.
 * Connected agents can propose titles through arrange_media. Inspect the text and timing before approving. Agent access remains opt-in.
 
-Keyframes currently apply to titles. Text does not wrap to the frame automatically. Add line breaks and check the first and last positions of long credits. Projects containing titles need 0.15.0 or newer. Keep a separate copy for earlier editors.
+Text does not wrap to the frame automatically. Add line breaks and check the first and last positions of long credits. Projects containing titles need 0.15.0 or newer. Keep a separate copy for earlier editors.
 
 This is an unsigned Windows preview. Feedback, issues and pull requests are welcome.
 
@@ -170,7 +182,7 @@ Editroom is a work in progress. [Tell us what you tried](https://github.com/brai
 
 ## Install on Windows 11 x64
 
-[Download Editroom Setup 0.16.0](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.16.0/Editroom-Setup-0.16.0.exe). This independent preview is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.16.0.exe.sha256) before running it.
+[Download Editroom Setup 0.17.0](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.17.0/Editroom-Setup-0.17.0.exe). This independent preview is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.17.0.exe.sha256) before running it.
 
 Recording requires the gfxcapture filter. Install FFmpeg with ffmpeg, ffprobe and ffplay on PATH first. Setup checks for all three. Python is included. Run Setup, then open Editroom from Start or the optional desktop shortcut. Remove it through Settings > Apps > Installed apps.
 

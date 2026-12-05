@@ -10,6 +10,7 @@ AUDIO={'.wav','.mp3','.m4a','.aac','.flac','.ogg','.opus','.wma','.aif','.aiff'}
 MOTION=('Still','Zoom in','Zoom out','Pan left','Pan right')
 VISUAL=('B-roll','Overlay')
 SOUNDS=('Music','Effects')
+import motion_keys as mk
 import tutorial, titles, captions
 KINDS=VISUAL+SOUNDS+(tutorial.KIND,titles.KIND,captions.KIND)
 FRAMING=('Fill 16:9','Original shape')
@@ -83,6 +84,10 @@ def make(path,kind,at,**opts):
             value=opts.pop(flag,False)
             if type(value) is not bool:raise ValueError(flag+' must be on or off')
             if value:item[flag]=True
+    if kind in VISUAL:
+        mk.check(opts)
+        for field in ('transforms','curve'):
+            if field in opts:item[field]=opts.pop(field)
     if set(opts)-set(item):raise ValueError('Unsupported layer settings')
     item.update(opts)
     for key,bounds in dict(limits,duration=(.001,86400)).items():item[key]=number(item[key],*bounds,key)
@@ -137,7 +142,7 @@ def border_graph(i,c):
         f'[lined{i}][mask{i}]alphamerge[framed{i}]'
     ]
 
-def composite(source,overlays,size,first,instant=False):
+def composite(source,overlays,size,first,instant=False,fps="30"):
     args=[];filters=[]
     width,height=map(int,size.split(':'))
     for i,c in enumerate(overlays):
@@ -161,6 +166,11 @@ def composite(source,overlays,size,first,instant=False):
             if c['framing']==FRAMING[0]:
                 h=max(2,round(w*height/width))
                 scale=f'scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h}'
+        moving='transforms' in c
+        if moving and not instant and c['kind']=='Overlay':
+            args+=['-loop','1','-framerate',str(fps),'-t',str(c['duration'])]
+            prefix=f'setpts=PTS-STARTPTS+{at}/TB,'
+        if moving and not instant and c['kind']=='B-roll':prefix+=f'fps={fps},'
         args+=['-i',c['path']]
         frame=c.get('border','Off')
         framed=c['kind']=='B-roll' and (frame=='On' or (frame=='Auto' and c['width']<100))
@@ -168,6 +178,14 @@ def composite(source,overlays,size,first,instant=False):
         if framed:filters.extend(border_graph(i,c))
         label='framed' if framed else 'scaled'
         filters.append(f'[{label}{i}]colorchannelmixer=aa={alpha}[logo{i}]')
+        if moving:
+            sample=100*c.get('elapsed',0)/c['duration'] if instant else None
+            effect=mk.transform(c,size,fps,c['duration'],sample,f'move{i}')
+            filters.append(f'[logo{i}]'+effect+f'[moving{i}]')
+            enable='' if instant else f":enable='gte(t,{at})*lt(t,{end})'"
+            filters.append(f'{source}[moving{i}]overlay=eof_action=repeat{enable}[paint{i}]')
+            source=f'[paint{i}]'
+            continue
         enable='' if instant else f":enable='gte(t,{at})*lt(t,{end})'"
         filters.append(f'{source}[logo{i}]overlay=x=(W-w)*{x}:y=(H-h)*{y}:eof_action=repeat{enable}[paint{i}]')
         source=f'[paint{i}]'
@@ -392,6 +410,7 @@ class Bands:
                             cy=y+9 if kind in SOUNDS else y+16
                             w.create_rectangle(left+4,cy-8,left+10+face.measure(caption),cy+8,fill='#142436',outline='',tags=tag)
                             w.create_text(left+6,cy,anchor='w',text=caption,fill='#ffcb60' if flags else 'white',tags=tag)
+                    mk.diamonds(w,c,x,self.scale*c['duration'],y+30,tag)
                     if kind==titles.KIND:
                         for key in c['keys'][1:-1]:
                             px=x+self.scale*c['duration']*key[0]/100
@@ -446,6 +465,8 @@ class Bands:
                 m.add_checkbutton(label='Duck during narration',variable=self.switch(m,'duck'),command=lambda:self.toggle('duck'),
                                   state='disabled' if self.active.get('locked') else 'normal')
             m.add_separator()
+        if self.active['kind'] in VISUAL and hasattr(self,'motion'):
+            m.add_command(label='Motion…',state='disabled' if self.active.get('locked') else 'normal',command=lambda:self.motion(i))
         m.add_command(label='Layer settings…',command=lambda:self.edit(i))
         m.add_command(label='Split at playhead',state='disabled' if self.active['kind'] in (tutorial.KIND,captions.KIND) else 'normal',command=lambda:self.action('split'))
         m.add_command(label='Duplicate after layer',command=lambda:self.action('copy'))
@@ -595,5 +616,6 @@ def divide(c,at):
     if offset<c.get('fade_in',0) or c['duration']-offset<c.get('fade_out',0):
         raise ValueError('Move the split outside the fade or shorten the fade first.')
     a,b=adjust(c,'right',at),adjust(c,'left',at)
+    mk.split(c,a,b,offset/c['duration'])
     if c['kind'] in SOUNDS:a['fade_out']=b['fade_in']=0.
     return [a,b]
