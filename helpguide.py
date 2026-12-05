@@ -257,7 +257,7 @@ Save title stores your current edits too. Sampling alone adds no key. Double-cli
 PAGES['Bring your own agent']+='\n\nConnected agents can read title text and animation settings. Try asking “Use arrange_media to propose a three-second Title saying Morning light. Fade in over the first 20 percent, hold and fade out. Show me the timing before I approve.” Review the edits, then double-click the pink band to refine them.'
 PAGES['Captions']='''Practice with a video on the timeline. Open Captions, choose Add caption, type a short line and set its start and end in movie seconds. Click Preview. Click the picture to place the words. Try highlighting and sample different times. Apply the style to all cues if desired. Save captions, then save the project. Double-click a teal band to revise it.
 
-For speech, choose a source and Generate. This adds cues. Local English recognition uses the same optional offline model as spoken pointer timing. Timed narration can reuse its words. Check names and timing. Finish picture edits first because cues use movie time. Changing word count or importing plain text gives evenly spaced highlights. Resizing stretches word timing.
+For speech, choose a source and Generate. This appends cues. With several sources you can choose all picture clips with audio or all narration takes. A failed batch adds nothing. Try individual sources to isolate silent clips. See Spoken word timing for the one-time Faster Whisper installation and model download. No paid key is needed. Local English recognition uses the same optional offline model as spoken pointer timing. Timed narration can reuse its words. Check names and timing. Finish picture edits first because cues use movie time. Changing word count or importing plain text gives evenly spaced highlights. Resizing stretches word timing. Turn on Highlight current word. Edit word starts accepts one time per word in seconds from the cue start. For three words try 0 0.4 0.9 in a two-second cue. Clear the field to restore even spacing. Preview isolates the selected caption. Check simultaneous cues in Play sequence.
 
 Import SRT appends UTF-8 subtitles. Export SRT saves text and cue times only. The movie includes visible styled captions. Check the rendered preview for overlaps and line breaks.
 
@@ -403,10 +403,10 @@ class Guide:
                 copy.configure(text='Prompt copied')
             copy=ttk.Button(self.actions,text='Copy example prompt',command=copy_prompt)
             copy.pack(pady=6)
-        pictures={'Animated titles':'titles.png','Spoken word timing':'words.png','Tutorial pointers':'tutorial.png','B-roll cutaways':'broll.png','Narration Studio':'narration.png','Scene scripts':'scripts.png','Transitions':'transitions.png'}
+        pictures={'Captions':'captions.png','Animated titles':'titles.png','Spoken word timing':'words.png','Tutorial pointers':'tutorial.png','B-roll cutaways':'broll.png','Narration Studio':'narration.png','Scene scripts':'scripts.png','Transitions':'transitions.png'}
         if title in pictures:
             self.frames=[tk.PhotoImage(file=str(MEDIA/pictures[title]))]
-            if title=='Animated titles':self.frames[0]=self.frames[0].subsample(2)
+            if title in ('Animated titles','Captions'):self.frames[0]=self.frames[0].subsample(2)
             b.image_create('end',image=self.frames[0])
         if title in (NAMES[1],NAMES[3]):
             if title==NAMES[1]:

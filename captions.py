@@ -2,7 +2,7 @@
 import re, math, textwrap, tempfile, threading, queue
 from pathlib import Path
 import tkinter as tk
-from tkinter import ttk, filedialog, messagebox, colorchooser
+from tkinter import simpledialog, ttk, filedialog, messagebox, colorchooser
 import titles, word_timing, narration
 from tutorial import stamp
 
@@ -141,6 +141,9 @@ def dialog(root,rows,voices,layers,position,selected,initial,commit,frame,help_t
     for i,c in enumerate(layers):
         if c['kind'] in tracks.SOUNDS+('B-roll',):
             sources[f'{c["kind"]} {i+1} · {Path(c["path"]).name}']=(c['path'],c['trim'],c['duration'],c['at'],None)
+    for prefix,label in [('Clip ','All picture clips with audio'),('Narration ','All narration takes')]:
+        batch=[v for k,v in sources.items() if k.startswith(prefix)]
+        if len(batch)>1:sources[label]=batch
     left=ttk.Frame(w,padding=10);left.grid(row=0,column=0,sticky='n')
     right=ttk.Frame(w,padding=10);right.grid(row=0,column=1,sticky='n')
     note=tk.StringVar(w)
@@ -205,8 +208,9 @@ def dialog(root,rows,voices,layers,position,selected,initial,commit,frame,help_t
     canvas.bind('<Button-1>',place)
     slider.bind('<ButtonRelease-1>',preview);slider.bind('<KeyRelease>',preview)
     def show(i):
-        box.delete(0,'end');text.delete('1.0','end');canvas.delete('all')
+        text.configure(state='normal');box.delete(0,'end');text.delete('1.0','end');canvas.delete('all')
         if not draft:
+            text.configure(state='disabled')
             note.set('Choose a speech source, import an SRT or add a caption at the playhead.')
             return
         for c in draft:box.insert('end',f"{c['at']:.2f}–{c['at']+c['duration']:.2f}   {' '.join(c['text'].split())}")
@@ -227,6 +231,19 @@ def dialog(root,rows,voices,layers,position,selected,initial,commit,frame,help_t
     def add():
         start=min(position,max(0,at-.1))
         append([make(start,max(.1,min(2,at-start)),'New caption')])
+    def timing():
+        if not draft or not store():return
+        c=draft[index[0]]
+        words=c['text'].split()
+        marks=c['marks'] or [i/len(words) for i in range(len(words))]
+        value=simpledialog.askstring('Word starts','Enter one start per word, in seconds from the caption start. Separate with spaces. Clear for even spacing.',
+            initialvalue=' '.join(str(round(m*c['duration'],7)) for m in marks),parent=w)
+        if value is None:return
+        try:
+            marks=[float(v)/c['duration'] for v in value.split()] or None
+            draft[index[0]]=revise(c,marks=marks)
+            show(index[0])
+        except ValueError as exc:note.set(str(exc))
     def remove():
         if draft:draft.pop(index[0]);show(index[0])
     def style():
@@ -250,30 +267,52 @@ def dialog(root,rows,voices,layers,position,selected,initial,commit,frame,help_t
         busy[0]=False
         result=results.get()
         if isinstance(result,Exception):note.set('Check the audio and offline model in Narration → Voice setup. '+str(result)[:180])
-        else:append(result)
+        else:
+            if not store():
+                messagebox.showwarning('Generated captions','Fix the current cue. Generated captions will be appended when it is valid.',parent=w)
+                results.put(result)
+                busy[0]=True
+                def retry():
+                    if store():poll()
+                    else:w.after(500,retry)
+                w.after(500,retry)
+            else:append(result)
     def generate():
         if busy[0] or not store():return
         if source.get() not in sources:note.set('Choose a source with speech first.');return
         target=sources[source.get()]
         busy[0]=True;note.set('Preparing captions locally. Keep this window open.')
         def work():
-            try:results.put(transcribe(target))
+            try:
+                batch=target if isinstance(target,list) else [target]
+                results.put([cue for item in batch for cue in transcribe(item)])
             except Exception as exc:results.put(exc)
         threading.Thread(target=work,daemon=True).start();w.after(150,poll)
     def save():
         if busy[0]:note.set('Wait for transcription or cancel to discard this draft.');return
-        if store():commit(draft,index[0]);w.destroy()
+        if not store():return
+        ordered=sorted(draft,key=lambda c:c['at'])
+        if any(a['at']+a['duration']>b['at']+.000001 for a,b in zip(ordered,ordered[1:])):
+            if not messagebox.askyesno('Overlapping captions','Some captions appear together. Check their positions in the movie preview. Save anyway?',parent=w):return
+        commit(draft,index[0]);w.destroy()
     for label,fn in [('Generate',generate),('Import SRT',load),('Export SRT',export)]:
         button(actions,label,fn).pack(side='left')
     row=ttk.Frame(left);row.pack(pady=6)
     for label,fn in [('Add caption',add),('Remove',remove),('Preview',preview)]:
         button(row,label,fn).pack(side='left')
+    button(left,'Edit word starts',timing).pack()
     button(left,'Apply this style to all captions',style).pack()
     ttk.Label(left,textvariable=note,wraplength=355).pack(pady=8)
     bottom=ttk.Frame(w,padding=6);bottom.grid(row=1,columnspan=2,sticky='ew')
     def help_(*_):messagebox.showinfo('Captions',help_text,parent=w)
     button(bottom,'Help (F1)',help_).pack(side='left')
     button(bottom,'Save captions',save).pack(side='right')
-    button(bottom,'Cancel',w.destroy).pack(side='right')
+    def cancel():
+        try:
+            changed=not store() or draft!=[c for c in layers if c['kind']==KIND]
+        except ValueError:changed=True
+        if not (busy[0] or changed) or messagebox.askyesno('Discard captions?','Discard this draft? Any pending transcription result will also be discarded.',parent=w):w.destroy()
+    w.protocol('WM_DELETE_WINDOW',cancel)
+    button(bottom,'Cancel',cancel).pack(side='right')
     w.bind('<F1>',help_)
     show(index[0])

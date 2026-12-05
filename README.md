@@ -1,5 +1,17 @@
 # Editroom for Windows 11 (early preview)
 
+## 0.16.0
+
+Create editable captions in **Captions**. Type a line, import UTF-8 SRT, reuse timed narration or generate English captions from a recording. Choose individual sources or a batch. Review the text, adjust cue edges and fine-tune word starts. Place text on the picture and highlight each spoken word.
+
+Recognition runs locally after a one-time Faster Whisper and small.en download. See **Help → Spoken word timing** for setup. No paid key is required. Optional connected agents can review project text and propose corrections and styling for approval.
+
+Check spelling, line breaks and timing after picture edits. Untimed words use even spacing. Movie exports include visible captions. Export SRT separately for plain text and cue times. Projects with captions require 0.16.0 or later. Keep a separate copy for older editors.
+
+This Windows preview installer is unsigned. Verify the SHA-256 before installation.
+
+![Caption editor](guide/captions.png)
+
 ## 0.15.0
 
 Create editable titles without preparing a separate image. Click the timeline ruler, choose **Titles**, type your text and apply a preset. Start with Opening zoom, Lower third, Still heading or Rolling credits.
@@ -158,7 +170,7 @@ Editroom is a work in progress. [Tell us what you tried](https://github.com/brai
 
 ## Install on Windows 11 x64
 
-[Download Editroom Setup 0.15.0](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.15.0/Editroom-Setup-0.15.0.exe). This independent preview is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.15.0.exe.sha256) before running it.
+[Download Editroom Setup 0.16.0](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.16.0/Editroom-Setup-0.16.0.exe). This independent preview is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.16.0.exe.sha256) before running it.
 
 Recording requires the gfxcapture filter. Install FFmpeg with ffmpeg, ffprobe and ffplay on PATH first. Setup checks for all three. Python is included. Run Setup, then open Editroom from Start or the optional desktop shortcut. Remove it through Settings > Apps > Installed apps.
 

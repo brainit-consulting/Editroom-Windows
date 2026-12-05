@@ -447,7 +447,7 @@ class Bands:
                                   state='disabled' if self.active.get('locked') else 'normal')
             m.add_separator()
         m.add_command(label='Layer settings…',command=lambda:self.edit(i))
-        m.add_command(label='Split at playhead',state='disabled' if self.active['kind']==tutorial.KIND else 'normal',command=lambda:self.action('split'))
+        m.add_command(label='Split at playhead',state='disabled' if self.active['kind'] in (tutorial.KIND,captions.KIND) else 'normal',command=lambda:self.action('split'))
         m.add_command(label='Duplicate after layer',command=lambda:self.action('copy'))
         m.add_command(label='Remove layer',command=lambda:self.action('remove'))
         m.add_separator()
