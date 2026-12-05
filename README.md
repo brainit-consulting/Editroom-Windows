@@ -1,8 +1,10 @@
 # Editroom for Windows 11
 
-## 0.18.0
+## 0.18.1
 
-[Download Editroom Setup 0.18.0](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.18.0/Editroom-Setup-0.18.0.exe). This installer is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.18.0.exe.sha256) before running it.
+Guide screenshots now use their original resolution when space permits. Click an image or choose Enlarge screenshot for 100%, 200% or 300% zoom. Drag to pan and press Escape to close.
+
+[Download Editroom Setup 0.18.1](https://github.com/brainit-consulting/Editroom-Windows/releases/download/v0.18.1/Editroom-Setup-0.18.1.exe). This installer is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.18.1.exe.sha256) before running it.
 
 **Editroom for Windows 11 · Stable release**
 

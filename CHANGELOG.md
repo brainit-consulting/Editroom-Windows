@@ -1,3 +1,7 @@
+# Editroom for Windows 0.18.1
+
+Guide screenshots now use their original resolution when space permits. Click an image or choose Enlarge screenshot for 100%, 200% or 300% zoom. Drag to pan and press Escape to close.
+
 # Editroom for Windows 0.18.0
 
 **Editroom for Windows 11 · Stable release**

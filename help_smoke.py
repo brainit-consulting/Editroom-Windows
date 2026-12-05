@@ -45,6 +45,15 @@ def exercise(root):
                 clear.assert_called_once()
                 append.assert_called_once_with(h.tracks.PROMPT)
         if i in (1,3) or title in ("Cinematic looks","Visual motion","Captions","Narration Studio","Scene scripts","Transitions","B-roll cutaways"):assert body.image_names()
+        if body.image_names() and i!=3:
+            click('Enlarge screenshot')
+            canvas=next(x for x in descendants(w) if x.winfo_class()=='Canvas' and hasattr(x,'photo'))
+            original=canvas.photo.width()
+            if title=='Cinematic looks':assert original==866
+            for n in (2,3,1):
+                click(str(n*100)+'%')
+                assert canvas.photo.width()==original*n
+            canvas.winfo_toplevel().destroy()
         if i==3:
             click('Play split demonstration')
             click('Pause demonstration')
