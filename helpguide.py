@@ -424,19 +424,71 @@ class Guide:
             copy=ttk.Button(self.actions,text='Copy example prompt',command=copy_prompt)
             copy.pack(pady=6)
         pictures={'Cinematic looks':'looks.png','Visual motion':'motion.png','Captions':'captions.png','Animated titles':'titles.png','Spoken word timing':'words.png','Tutorial pointers':'tutorial.png','B-roll cutaways':'broll.png','Narration Studio':'narration.png','Scene scripts':'scripts.png','Transitions':'transitions.png'}
+        pictures[NAMES[1]]='workspace.png'
+        b.unbind('<Configure>')
+        b.unbind('<Button-1>')
         if title in pictures:
-            self.frames=[tk.PhotoImage(file=str(MEDIA/pictures[title]))]
-            if title in ('Cinematic looks','Animated titles','Captions','Visual motion'):self.frames[0]=self.frames[0].subsample(2)
-            b.image_create('end',image=self.frames[0])
-        if title in (NAMES[1],NAMES[3]):
-            if title==NAMES[1]:
-                self.frames=[tk.PhotoImage(file=str(MEDIA/'workspace.png')).subsample(2)]
-            else:
-                with tempfile.TemporaryDirectory() as folder:
-                    subprocess.run(['ffmpeg','-v','error','-i',str(MEDIA/'cut.mp4'),
-                                    '-frames:v','60',str(Path(folder)/'%03d.ppm')],
-                                   check=True,creationflags=subprocess.CREATE_NO_WINDOW)
-                    self.frames=[tk.PhotoImage(file=str(p)) for p in sorted(Path(folder).glob('*.ppm'))]
+            from PIL import Image, ImageTk
+            with Image.open(MEDIA/pictures[title]) as source:
+                original=source.convert('RGB')
+            b.insert('end','Click the screenshot or choose Enlarge to inspect small controls. Scroll or drag to move around. Escape closes the viewer.\n')
+            anchor=b.index('end-1c')
+            width=0
+            def fit(event=None):
+                nonlocal width
+                target=min(original.width,max(1,b.winfo_width()-48))
+                if target==width:return
+                width=target
+                size=(width,max(1,round(original.height*width/original.width)))
+                photo=ImageTk.PhotoImage(original if width==original.width else original.resize(size,Image.Resampling.LANCZOS),master=b)
+                if self.frames:b.image_configure(self.image,image=photo)
+                else:self.image=b.image_create('end',image=photo)
+                self.frames=[photo]
+            def enlarge():
+                win=tk.Toplevel(b)
+                win.title(title+' — screenshot')
+                win.geometry('%dx%d'%(min(original.width+32,int(win.winfo_screenwidth()*.85)),min(original.height+86,int(win.winfo_screenheight()*.8))))
+                bar=ttk.Frame(win)
+                bar.pack(fill='x')
+                area=ttk.Frame(win)
+                area.pack(fill='both',expand=True)
+                c=tk.Canvas(area,cursor='hand2',highlightthickness=0)
+                for axis,side,fill in [('x','bottom','x'),('y','right','y')]:
+                    scroll=ttk.Scrollbar(area,orient='horizontal' if axis=='x' else 'vertical',command=getattr(c,axis+'view'))
+                    scroll.pack(side=side,fill=fill)
+                    c.configure(**{axis+'scrollcommand':scroll.set})
+                c.pack(fill='both',expand=True)
+                item=c.create_image(0,0,anchor='nw')
+                def zoom(n):
+                    size=(original.width*n,original.height*n)
+                    c.photo=ImageTk.PhotoImage(original if n==1 else original.resize(size,Image.Resampling.LANCZOS),master=c)
+                    c.itemconfigure(item,image=c.photo)
+                    c.configure(scrollregion=c.bbox(item))
+                for n in (1,2,3):
+                    ttk.Button(bar,text=str(n*100)+'%',command=lambda n=n:zoom(n)).pack(side='left')
+                ttk.Button(bar,text='Close',command=win.destroy).pack(side='right')
+                win.bind('<Escape>',lambda e:win.destroy())
+                c.bind('<Button-1>',lambda e:c.scan_mark(e.x,e.y))
+                c.bind('<B1-Motion>',lambda e:c.scan_dragto(e.x,e.y,gain=1))
+                c.bind('<MouseWheel>',lambda e:c.yview_scroll(-int(e.delta/120),'units'))
+                c.bind('<Shift-MouseWheel>',lambda e:c.xview_scroll(-int(e.delta/120),'units'))
+                zoom(1)
+                c.focus_set()
+            fit()
+            b.bind('<Configure>',fit)
+            def inspect(event):
+                box=b.bbox(anchor)
+                if box and b.index(f'@{event.x},{event.y}')==anchor and box[0]<=event.x<box[0]+width:
+                    enlarge()
+                    return 'break'
+            b.bind('<Button-1>',inspect)
+            ttk.Button(self.actions,text='Enlarge screenshot',command=enlarge).pack(pady=5)
+        if title==NAMES[3]:
+            with tempfile.TemporaryDirectory() as folder:
+                subprocess.run(['ffmpeg','-v','error','-i',str(MEDIA/'cut.mp4'),
+                                '-frames:v','60',str(Path(folder)/'%03d.ppm')],
+                               check=True,creationflags=subprocess.CREATE_NO_WINDOW)
+                self.frames=[tk.PhotoImage(file=str(p)) for p in sorted(Path(folder).glob('*.ppm'))]
             self.image=b.image_create('end',image=self.frames[0])
             if len(self.frames)>1:
                 self.frame=0
