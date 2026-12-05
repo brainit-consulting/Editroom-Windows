@@ -28,10 +28,10 @@ class Checker:
 
     def show(self,result=None):
         if self.window and self.window.winfo_exists():self.window.destroy()
-        self.window=w=tk.Toplevel(self.root);w.title('Editroom updates')
+        self.window=w=tk.Toplevel(self.root);w.title('ReelChisel updates')
         f=ttk.Frame(w,padding=18);f.pack(fill='both',expand=True)
         ttk.Label(f,text='Installed version '+self.current,font=('Segoe UI',14,'bold')).pack(anchor='w')
-        for key,label,default in [('auto','Check GitHub when Editroom starts',False),('preview','Include early previews',False)]:
+        for key,label,default in [('auto','Check GitHub when ReelChisel starts',False),('preview','Include early previews',False)]:
             v=tk.BooleanVar(w,value=self.options.get(key,default))
             ttk.Checkbutton(f,text=label,variable=v,command=lambda k=key,x=v:self.save(**{k:x.get()})).pack(anchor='w')
         ttk.Button(f,text='Check for updates',command=self.check).pack(anchor='w',pady=8)

@@ -44,22 +44,22 @@ def install(root):
     root.button_images=cache
     style=ttk.Style(root)
     tiles=images(32,32)
-    style.element_create('Editroom.surface','image',tiles['normal'],
+    style.element_create('ReelChisel.surface','image',tiles['normal'],
         ('disabled',tiles['disabled']),('pressed',tiles['pressed']),('focus',tiles['focus']),
         ('active',tiles['hover']),border=(9,9,13,14),sticky='nsew')
-    style.layout('Editroom.TButton',[('Editroom.surface',dict(sticky='nsew',children=[
+    style.layout('ReelChisel.TButton',[('ReelChisel.surface',dict(sticky='nsew',children=[
         ('Button.padding',dict(sticky='nsew',children=[('Button.label',dict(sticky='nsew'))]))]))])
-    style.configure('Editroom.TButton',padding=(10,6,14,10),foreground='#10282b',anchor='center',font=('Segoe UI',10))
-    style.map('Editroom.TButton',foreground=[('disabled','#536563')],padding=[('pressed',(12,8,12,8))])
+    style.configure('ReelChisel.TButton',padding=(10,6,14,10),foreground='#10282b',anchor='center',font=('Segoe UI',10))
+    style.map('ReelChisel.TButton',foreground=[('disabled','#536563')],padding=[('pressed',(12,8,12,8))])
 
-    style.configure('Editroom.TButton',padding=(4,0,6,1),background='#f0f0f0')
-    style.map('Editroom.TButton',padding=[('pressed',(6,2,4,0))])
+    style.configure('ReelChisel.TButton',padding=(4,0,6,1),background='#f0f0f0')
+    style.map('ReelChisel.TButton',padding=[('pressed',(6,2,4,0))])
     def mapped(event):
         w=event.widget
         if isinstance(w,ttk.Button):
             try:bg=w.master.cget('background')
             except tk.TclError:bg='#f0f0f0'
-            name='Panel'+str(abs(hash(str(bg))))+'.Editroom.TButton'
+            name='Panel'+str(abs(hash(str(bg))))+'.ReelChisel.TButton'
             style.configure(name,background=bg)
             w.configure(style=name,cursor='hand2')
             return

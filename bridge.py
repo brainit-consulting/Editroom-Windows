@@ -33,7 +33,7 @@ def request(action,**params):
     deadline=time.time()+90
     with db() as c:
         row=c.execute('SELECT token FROM owner WHERE seen>?',(time.time()-5,)).fetchone()
-        if not row:raise ValueError('Open Editroom and enable access under Agents.')
+        if not row:raise ValueError('Open ReelChisel and enable access under Agents.')
         c.execute('INSERT INTO jobs VALUES (?,?,?,?,NULL)',(key,row[0],deadline,json.dumps([action,params])))
     while time.time()<deadline:
         time.sleep(.15)

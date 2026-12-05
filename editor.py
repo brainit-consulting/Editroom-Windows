@@ -160,7 +160,8 @@ def main(recovery_dir=None):
 
     root=t.Tk()
     controls.install(root)
-    root.title('Editroom '+helpguide.VERSION+'   /   Windows')
+    root.iconphoto(True,t.PhotoImage(file=str(helpguide.MEDIA/'brand.png')))
+    root.title('ReelChisel '+helpguide.VERSION+'   /   Windows')
     root.geometry('1320x750')
     root.configure(bg='#192028')
     root.option_add('*Font','{Segoe UI} 11')
@@ -186,7 +187,7 @@ def main(recovery_dir=None):
     root.bind('<Destroy>',cleanup,add='+')
     status=t.StringVar(value='Drag to scrub. Shift-drag to reorder clips. Click Apply after changing trim or volume.')
     def error(kind,e,tb):
-        mb.showerror('Editroom',getattr(e,'output',str(e)),parent=root.grab_current() or root)
+        mb.showerror('ReelChisel',getattr(e,'output',str(e)),parent=root.grab_current() or root)
     root.report_callback_exception=error
     def bar():
         f=t.Frame(root,bg='#192028')
@@ -724,7 +725,7 @@ def main(recovery_dir=None):
     def launch_sequence(path,offset):
         if player[0] and player[0].poll() is None:
             player[0].terminate()
-        player[0]=sp.Popen(['ffplay','-autoexit','-ss',str(offset),'-window_title','Editroom sequence',path],
+        player[0]=sp.Popen(['ffplay','-autoexit','-ss',str(offset),'-window_title','ReelChisel sequence',path],
                            creationflags=sp.CREATE_NO_WINDOW)
         status.set('Playing sequence in a separate window. Space pauses. Esc closes.')
     def sequence():
@@ -757,7 +758,7 @@ def main(recovery_dir=None):
         if not p:return
         if Path(p).exists() or Path(p).suffix.lower()!='.mp4':raise ValueError('Choose a new MP4 filename')
         snapshot,spoken,extra=state()
-        status.set('Rendering applied edits. Keep Editroom open.')
+        status.set('Rendering applied edits. Keep ReelChisel open.')
         size=resolution.get()
         rate=fps.get()
         preset=quality.get()
@@ -809,7 +810,7 @@ def main(recovery_dir=None):
     def close():
         if getattr(root,'recorder',None) and root.recorder.winfo_exists():
             root.recorder.lift()
-            mb.showinfo('Recorder','Close the recorder before leaving Editroom.')
+            mb.showinfo('Recorder','Close the recorder before leaving ReelChisel.')
             return
         if root.grab_current():
             root.grab_current().lift()
@@ -818,7 +819,7 @@ def main(recovery_dir=None):
             studio.window.lift()
             return
         if exports or building[0]:
-            mb.showinfo('Render in progress','Wait for the current render to finish before closing Editroom.')
+            mb.showinfo('Render in progress','Wait for the current render to finish before closing ReelChisel.')
             return
         if can_leave():root.destroy()
     root.protocol('WM_DELETE_WINDOW',close)

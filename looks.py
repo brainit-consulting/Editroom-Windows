@@ -134,7 +134,7 @@ def dialog(root,targets,initial,frame,commit,guide):
     ttk.Checkbutton(right,text='Also apply to every main picture on save',variable=all_pictures,command=preview).pack(anchor='w')
     def file(save):
         choose=filedialog.asksaveasfilename if save else filedialog.askopenfilename
-        path=choose(parent=w,filetypes=[('Editroom look','*.json')],defaultextension='.json')
+        path=choose(parent=w,filetypes=[('ReelChisel look','*.json')],defaultextension='.json')
         if not path:return
         try:
             if save:
@@ -142,7 +142,7 @@ def dialog(root,targets,initial,frame,commit,guide):
                 note.set('Saved preset to '+path)
             else:
                 data=json.loads(Path(path).read_text(encoding='utf-8-sig'))
-                if not isinstance(data,dict) or data.get('editroom_look')!=1:raise ValueError('Choose an Editroom look preset.')
+                if not isinstance(data,dict) or data.get('editroom_look')!=1:raise ValueError('Choose an ReelChisel look preset.')
                 load(data.get('settings'))
         except (OSError,ValueError) as exc:note.set(str(exc))
     def close():

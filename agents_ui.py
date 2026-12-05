@@ -118,7 +118,7 @@ def register(client):
         return
     name='codex' if client=='Codex' else 'claude'
     exe=shutil.which(name)
-    if not exe:raise ValueError('Install the '+name+' CLI and restart Editroom.')
+    if not exe:raise ValueError('Install the '+name+' CLI and restart ReelChisel.')
     args=[exe,'mcp','add']
     if name=='claude':args+=['--scope','user']
     result=subprocess.run(args+['editroom','--',*cmd],capture_output=True,text=True,timeout=30,creationflags=subprocess.CREATE_NO_WINDOW)
@@ -336,10 +336,10 @@ class Agents:
         w.title('Bring your own agent')
         w.transient(self.root)
         tk.Label(w,textvariable=self.label,font=('Segoe UI',16,'bold')).pack(pady=10)
-        tk.Label(w,justify='left',wraplength=530,text='Use your own signed-in client. Register once, restart the client, then enable access each editing session. Clients can read clip names and settings, including linked phrases, while enabled. Sharing source frames or a full timed transcript requires separate approval for each request. Review each proposed batch here. No account password or API key belongs in Editroom.').pack(padx=18)
+        tk.Label(w,justify='left',wraplength=530,text='Use your own signed-in client. Register once, restart the client, then enable access each editing session. Clients can read clip names and settings, including linked phrases, while enabled. Sharing source frames or a full timed transcript requires separate approval for each request. Review each proposed batch here. No account password or API key belongs in ReelChisel.').pack(padx=18)
         for name in ('Codex','Claude Desktop','Claude Code'):
             def connect(client=name):
-                if mb.askyesno('Register Editroom?',f'Add Editroom to your {client} user settings?',parent=w):
+                if mb.askyesno('Register ReelChisel?',f'Add ReelChisel to your {client} user settings?',parent=w):
                     register(client)
                     mb.showinfo('Registered','Restart '+client+' and enable session access.',parent=w)
             tk.Button(w,text='Register with '+name,command=connect).pack(fill='x',padx=20,pady=2)

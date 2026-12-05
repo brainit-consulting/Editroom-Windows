@@ -42,11 +42,11 @@ Choose seconds before and after each marker. Limit sets an approximate maximum d
 
 Save new project writes a separate straight-cut sequence. Open it from the folder button. Apply to timeline replaces the sequence with one undo step. Existing narration or layers require a separate project. Neither option carries across transitions, fades, narration or layers. Add those after reviewing your cuts.
 
-For speech, select a source and choose Transcribe clip. This uses the same optional offline English Faster Whisper setup as spoken word timing. It analyses the original file locally. Only words inside the current trim are available for sharing. Save words writes a new text file with source seconds. Otherwise transcripts stay in memory until you close Editroom. Sharing words with an assistant requires approval.
+For speech, select a source and choose Transcribe clip. This uses the same optional offline English Faster Whisper setup as spoken word timing. It analyses the original file locally. Only words inside the current trim are available for sharing. Save words writes a new text file with source seconds. Otherwise transcripts stay in memory until you close ReelChisel. Sharing words with an assistant requires approval.
 
 Try asking your connected agent, “Use my highlights to suggest a 60-second rough cut. Keep five seconds before and three after each marker. Open the review and wait for me.” The propose_rough_cut tool opens review. inspect_timeline includes source highlights. clip_transcript reports availability and requests permission before sharing words. Reconnect your agent after upgrading to refresh its tool list.
 
-Record in Editroom
+Record in ReelChisel
 Choose Record… in My media. Open the game in a window first. Refresh, select its window and choose Preview for a still picture. The preview updates during recording. The display option includes other visible apps. Both audio sources start off. System audio includes notifications. Microphone uses the default input. Check the meters during a short test and play it back.
 
 Webcam starts Off. Find cameras lists devices without filming. Select one, a corner and a maximum Width % (20, 25 or 33). Preview briefly opens the camera. Check the cyan inset clears the game map. The inset is fixed in Recording.mp4. For later changes, enable Also save Editable.json before recording. Choose Off for a clean screen recording. If unavailable, close other camera apps and check Windows camera access for desktop apps.
@@ -57,11 +57,11 @@ For commentary, enable both audio boxes, wear headphones and try System % 25 and
 
 Choose 30 or 60 frames per second and a quality level. Higher quality uses more disk space. Folder… remembers your destination. Record starts a three-second countdown. F10 cancels it. While the recorder is open, F9 starts with the recorder focused, then pauses or resumes. F8 saves a highlight time in seconds in markers.json alongside the recording. When you add Recording.mp4 to the timeline, cyan triangles show highlights inside the retained part of each clip. A highlight beyond the recorded frames is moved to the end of its segment when you pause or stop. Keep markers.json beside the MP4 for future imports. Markers do not appear in your export. F10 finishes. Use the buttons if another app owns a shortcut. Keep the source open and the same size throughout.
 
-Stop adds Recording.mp4 to My media. Select Add to timeline before recording to insert it too. Each take has its own folder. Keep it with your project. Numbered folders retain original video.mkv and selected audio WAV files. After an interruption, open Record… → Recover… and choose the take folder. Editroom checks and joins consecutive completed part.mkv files starting at folder 1. It adds a new copy to My media and leaves originals intact. Recovery stops at the first missing part. Check later folders manually for playable video.mkv and separate WAV audio. An interrupted final segment may be incomplete.
+Stop adds Recording.mp4 to My media. Select Add to timeline before recording to insert it too. Each take has its own folder. Keep it with your project. Numbered folders retain original video.mkv and selected audio WAV files. After an interruption, open Record… → Recover… and choose the take folder. ReelChisel checks and joins consecutive completed part.mkv files starting at folder 1. It adds a new copy to My media and leaves originals intact. Recovery stops at the first missing part. Check later folders manually for playable video.mkv and separate WAV audio. An interrupted final segment may be incomplete.
 
 To record a game in OBS Studio, create a scene and add Game Capture for the game window. Try Window Capture if the preview stays black. Check Settings → Output for the recording folder. Desktop audio can include other apps. Mute unwanted sources and play back a ten-second test. Stop recording before importing. Keep the original file when saving your project.
 
-Choose OBS recordings to browse the active OBS profile, newest first. If detection fails, check the Videos fallback. Folder… remembers another location for Editroom. Auto resumes detection. Refresh after finishing a recording. Only files directly in the folder appear. Keep in library saves selected shortcuts.
+Choose OBS recordings to browse the active OBS profile, newest first. If detection fails, check the Videos fallback. Folder… remembers another location for ReelChisel. Auto resumes detection. Refresh after finishing a recording. Only files directly in the folder appear. Keep in library saves selected shortcuts.
 
 Drag from either list to the lower timeline. The green line marks the nearest cut. Drop on the clip list to insert there, or double-click or choose Add to timeline to append. Explorer files can also go straight onto the timeline. Undo reverses a batch. Use Add B-roll for cutaway video. Use Tracks for photos, overlays, music and effects. Agents can inspect timeline metadata and request additional files through your picker. Use Scripts and Narration after arranging your footage.
 
@@ -85,7 +85,7 @@ Click the timeline to set the starting position. The gold marker shows the edit 
 
 Play clip starts one source piece with its colour and volume. Play sequence prepares a 720p copy including cuts and fades. The first run takes time. Later seeks reuse the copy until edits change. Space pauses in the player. Esc closes it.
 
-Render preview uses your chosen export settings and opens the result in the default player. Wait for rendering to finish before closing Editroom.""",
+Render preview uses your chosen export settings and opens the result in the default player. Wait for rendering to finish before closing ReelChisel.""",
 'Colour adjustments': """Make one change at a time
 
 Select a clip and choose Colour. Brightness lightens or darkens the image. Contrast increases or reduces separation between light and dark areas. Saturation controls colour intensity. Set it to zero for black and white.
@@ -111,7 +111,7 @@ Save as writes a JSON project. Open project restores your cuts and clears undo h
 
 Recover opens local snapshots. Sort by Date modified, open the desired snapshot and use Save as. Snapshots contain paths and applied edits. Unapplied fields and media are excluded. Snapshots remain after closing or discarding changes under %LOCALAPPDATA%\\Editroom\\Recovery.
 
-If footage moved, locate the correct replacement when prompted. Editroom reconnects all cuts sharing that path. Check the result and save a new copy.""",
+If footage moved, locate the correct replacement when prompted. ReelChisel reconnects all cuts sharing that path. Check the result and save a new copy.""",
 'Keyboard and mouse': """Quick reference
 
 F1 opens help for the focused control. Right-click a main editor control for its topic. Hover for a short hint.
@@ -132,20 +132,20 @@ Missing edits? Apply trim and volume changes before switching clips. Start Play 
 
 Export failed? Choose a new MP4 name in a writable folder. Check free space and source paths. Close playback before clearing old preview files.
 
-Missing tools? Install FFmpeg with ffmpeg, ffprobe and ffplay on PATH, then reopen Editroom. The guide works offline.""",
+Missing tools? Install FFmpeg with ffmpeg, ffprobe and ffplay on PATH, then reopen ReelChisel. The guide works offline.""",
  'Bring your own agent': """Connect your own assistant
 
-Open Agents in the toolbar. Use your existing signed-in Codex, Claude Desktop or Claude Code account. Editroom does not charge for model calls or request API keys. Your provider’s plan, limits and permissions still apply.
+Open Agents in the toolbar. Use your existing signed-in Codex, Claude Desktop or Claude Code account. ReelChisel does not charge for model calls or request API keys. Your provider’s plan, limits and permissions still apply.
 
 1. Install the client. Codex and Claude Code registration require their command-line tools on PATH. For Claude Desktop, registration adds an editroom entry to its Windows configuration and backs up an existing file. Choose Register for your client and confirm. Restart the client and open a new conversation.
 
 2. Import footage and apply any pending fields. Choose Enable session access. Only enable this on a trusted computer. Local programs can now request clip names, times, volume, colour and fade settings. Your assistant may send these details to its provider. Timeline inspection excludes media and full paths. The optional sample_frames tool sends reduced source pictures only after approval. Visible content may reach your provider.
 
-3. Try asking “Use Editroom to inspect my timeline. Split the first clip at its midpoint and fade out the last clip over half a second.” The assistant can trim, split, move, duplicate, remove, adjust volume, grade, fade and propose transitions. With permission it can sample pictures and draft scene scripts. It cannot hear footage or export for you. Review the numbered proposal in Editroom within 90 seconds. Positions change after each operation. Decline or Apply edits. Undo reverses the whole batch.
+3. Try asking “Use ReelChisel to inspect my timeline. Split the first clip at its midpoint and fade out the last clip over half a second.” The assistant can trim, split, move, duplicate, remove, adjust volume, grade, fade and propose transitions. With permission it can sample pictures and draft scene scripts. It cannot hear footage or export for you. Review the numbered proposal in ReelChisel within 90 seconds. Positions change after each operation. Decline or Apply edits. Undo reverses the whole batch.
 
 Ask your agent to propose narration at a sequence time. Review the draft in Studio. Choose Generate and add, or generate and listen before placing it. Close Studio before the next tool call. Inspection includes timing and mix levels but excludes saved scripts.
 
-4. Save your project yourself. Disable access when finished. Closing Editroom ends access. Registration stays in your client settings until removed there. Only one editor can own the connection.
+4. Save your project yourself. Disable access when finished. Closing ReelChisel ends access. Registration stays in your client settings until removed there. Only one editor can own the connection.
 
 ChatGPT subscribers can use Codex with an eligible ChatGPT login. ChatGPT web requires a supported remote connection. The optional HTTP button starts a local-only MCP endpoint at http://127.0.0.1:8765/mcp for a separately configured private connector such as OpenAI Secure MCP Tunnel. Check your workspace permissions. Never expose this unauthenticated endpoint publicly. No tunnel is installed automatically.
 
@@ -155,7 +155,7 @@ If tools are missing, restart the client, verify the registered executable and e
 
 Import footage and split it at meaningful scene changes. Choose Scripts. Each row shows its time range and an approximate word budget. Type only where speech helps. Start (s) here is relative to the beginning of that clip. Set it to the moment the viewer should hear the line.
 
-Pick one voice, speed and background level for the batch. Choose Generate and fit. Editroom measures the actual recordings, leaves a small ending margin and can try up to 12% faster speech. If a line still runs long, shorten it and retry. Successful takes are reused while the window remains open. Existing narration is protected. Clear conflicting lines before retrying. No partial batch is applied.
+Pick one voice, speed and background level for the batch. Choose Generate and fit. ReelChisel measures the actual recordings, leaves a small ending margin and can try up to 12% faster speech. If a line still runs long, shorten it and retry. Successful takes are reused while the window remains open. Existing narration is protected. Clear conflicting lines before retrying. No partial batch is applied.
 
 Afterward, open Narration to change one take, voice, timing or mix. Linked speech follows its clip when reordered. Fixed speech stays at its movie time. If a trim, split or removal leaves a linked take without space, resolve it in Narration before exporting. Undo reverses a whole batch.
 
@@ -167,7 +167,9 @@ Select the outgoing clip, then choose Transitions. Start with a short Cross diss
 Choose a duration. Preview this cut renders a short sample with source sound and no narration. Choose Apply transition to keep the effect. The optional every-cut box replaces all existing picture transitions in one undoable step. Choose Cut (instant) to remove an effect. The clip list names the outgoing effect. Choose Play sequence to review it.
 
 Transitions hold boundary frames briefly and blend around the cut. They preserve the sequence length and original audio timing. Very short clips limit the effect duration. Existing clip fades still apply. Remove them in Fades if the image dims unexpectedly. Moving a clip moves its outgoing effect. A final clip has no visible outgoing transition.""",
-'About Editroom': f"""Editroom for Windows {VERSION}
+'About ReelChisel': f"""ReelChisel for Windows {VERSION}
+
+ReelChisel was formerly distributed as Editroom for Windows. Existing projects open directly. The settings folder and MCP adapter keep their original names for compatibility. Visit https://reelchisel.brainit.site for downloads.
 
 An independent Windows editor inspired by Robbie Tilton’s Editroom. The original MIT notice is included with the application.
 
@@ -181,7 +183,7 @@ Select a transparent PNG and choose Add image overlay for a logo. Set placement 
 Preview the sequence to hear the mix. Pictures determine export length. Trim longer music before setting its fade. Save a separate copy for older editors."""
 PAGES['Agent movie example']=tracks.PROMPT+"""
 
-Copy this prompt into your connected assistant. Enable session access in Agents. Ask it to use choose_media and select your pictures, footage and music in Editroom. Filenames, settings, scripts and approved sample frames may reach your assistant provider.
+Copy this prompt into your connected assistant. Enable session access in Agents. Ask it to use choose_media and select your pictures, footage and music in ReelChisel. Filenames, settings, scripts and approved sample frames may reach your assistant provider.
 
 Review the arrangement and check duration after transitions. Review scene scripts, generate speech in Narration Studio and listen before exporting. Adjust music in Tracks."""
 PAGES['Updates']="""Choose Check for updates above. Optional startup checks contact GitHub. New installations check stable releases by default. Enable Include early previews for prereleases. Existing saved preferences are kept. Save before running the installer from the release page."""
@@ -210,7 +212,7 @@ Add your screen recording or a photo. Move the playhead near the instruction and
 
 For a click at movie second 5, start at 4 seconds, travel for 0.6 seconds and set the click to 1 second into the cue. Leave time for the ripple. With narration, choose the line and enter the word offset you hear. Align click sets a fixed time. For automatic timing choose Word timing instead. Select a word or type a phrase, choose the occurrence and press Align to word. The click lands on the first word. Use the 50 ms buttons for small changes. Type −0.15 to lead speech by 150 milliseconds or +0.15 to follow it. Save cue and play the sequence to check by ear.
 
-Follow keeps your adjustment when the take moves or is replaced using Update selected. If the word disappears, reconnect it or choose Manual timing. Dragging or resizing the bar, changing Movie start or changing Click after start switches to manual timing. Near the beginning Editroom shortens the approach to fit.
+Follow keeps your adjustment when the take moves or is replaced using Update selected. If the word disappears, reconnect it or choose Manual timing. Dragging or resizing the bar, changing Movie start or changing Click after start switches to manual timing. Near the beginning ReelChisel shortens the approach to fit.
 
 New Kokoro takes include timing automatically. For recordings, Windows voices and older projects choose Analyse audio locally. Save the cue and project to keep the estimated English transcript. See Spoken word timing for setup and an agent prompt.
 
@@ -227,7 +229,7 @@ Replace the coordinates and phrase for your recording. The agent can request sam
 
 Optional English recording analysis
 
-Install faster-whisper in a local Python environment with python -m pip install faster-whisper. While online, run python -c "from faster_whisper import WhisperModel; WhisperModel('small.en', device='cpu', compute_type='int8')" once in that environment to cache the model. In Narration → Voice setup select that Python executable, or leave blank for system Python. Analysis runs offline on CPU. No API key is required. Recognition can miss words or punctuation. Select the recognised wording, adjust by ear or use manual timing. Reanalyse after replacing audio outside Editroom.
+Install faster-whisper in a local Python environment with python -m pip install faster-whisper. While online, run python -c "from faster_whisper import WhisperModel; WhisperModel('small.en', device='cpu', compute_type='int8')" once in that environment to cache the model. In Narration → Voice setup select that Python executable, or leave blank for system Python. Analysis runs offline on CPU. No API key is required. Recognition can miss words or punctuation. Select the recognised wording, adjust by ear or use manual timing. Reanalyse after replacing audio outside ReelChisel.
 
 Linked projects use format 8. Save a copy before editing older projects."""
 PAGES['Narration Studio']+='\n\nNew Kokoro takes include word times. See Spoken word timing to align tutorial pointers or analyse recordings.'
@@ -269,7 +271,7 @@ PAGES['Visual motion']='''Add the practice clips from Help. Select the first pic
 
 Choose a picture, B-roll or image overlay in the target list. You can also right-click an unlocked visual band and choose Motion. Unlock locked B-roll before editing. The yellow circle rotates, the cyan square resizes and the plus moves. The outline follows your drag and the picture updates on release. Drag the centre to move, the corner to resize or the round handle to rotate. Dragging stores a key at the sampled time. For precise changes type values and choose Store key before sampling another time. Select a key to revise it. Changing Time and storing adds a new key. Delete the old interior key if you meant to move it. Keep the first and last keys. Time is a percentage of this clip. X and Y locate its centre in the movie. Positive angles turn clockwise. Scale and opacity multiply the underlying layer settings. Motion replaces static layer positioning. Inset to full frame compensates for the starting width and may crop the edges. For best detail start with full-width B-roll and Fill 16:9. Increase the base width if expansion exceeds 500%. Set its border to On if wanted. Use Still on photos to avoid combining two zooms.
 
-Copy motion, then save. The copy lasts until you exit Editroom. Choose another target and paste. Timing adapts to the new length. Remove motion restores ordinary placement. Save the project separately. Use a new filename for compatibility with earlier versions. Check cuts after splitting because easing restarts on each side. Play sequence includes the effects. Source playback shows the original.
+Copy motion, then save. The copy lasts until you exit ReelChisel. Choose another target and paste. Timing adapts to the new length. Remove motion restores ordinary placement. Save the project separately. Use a new filename for compatibility with earlier versions. Check cuts after splitting because easing restarts on each side. Play sequence includes the effects. Source playback shows the original.
 
 Agent example
 Inspect my timeline. Propose a smooth push-in on picture 1 from 100 to 125 percent. Move the B-roll from a lower-right inset to the centre and fade it out at the end. Let me review the keys.'''
@@ -356,7 +358,7 @@ class Guide:
 
     def build(self):
         w=self.win=tk.Toplevel(self.root)
-        w.title('Editroom '+VERSION+'   /   Offline help')
+        w.title('ReelChisel '+VERSION+'   /   Offline help')
         w.geometry(f'{min(1060,w.winfo_screenwidth()-60)}x{min(740,w.winfo_screenheight()-100)}')
         w.configure(bg='#162633')
         w.bind('<Destroy>',lambda e:self.stop() if e.widget is w else None)
@@ -365,7 +367,7 @@ class Guide:
         if hasattr(self,'updates'):
             ttk.Button(header,text='Check for updates',command=self.updates.show).pack(side='right',padx=4)
         header.pack(fill='x',padx=14,pady=12)
-        tk.Label(header,text='EDITROOM   /   '+VERSION+'     •     Offline guide',bg='#162633',fg='#98e4d3',font=('Segoe UI',14,'bold')).pack(side='left')
+        tk.Label(header,text='REELCHISEL   /   '+VERSION+'     •     Offline guide',bg='#162633',fg='#98e4d3',font=('Segoe UI',14,'bold')).pack(side='left')
         for label,delta in [('A+',1),('A−',-1)]:
             ttk.Button(header,text=label,width=5,command=lambda d=delta:self.zoom(d)).pack(side='right')
         side=tk.Frame(w,bg='#162633')

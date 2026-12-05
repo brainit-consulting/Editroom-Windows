@@ -6,7 +6,7 @@ from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations,ImageContent
 import bridge
 
-server=FastMCP('Editroom',host='127.0.0.1',port=8765,stateless_http=True,json_response=True)
+server=FastMCP('ReelChisel',host='127.0.0.1',port=8765,stateless_http=True,json_response=True)
 
 class Edit(BaseModel):
     look:dict|None=Field(None,description='Replace cinematic settings for Picture or B-roll. Empty object clears. Whole numbers temperature -100..100, contrast 25..200 and saturation 0..200 (both neutral 100), vignette/grain/shake 0..100, speed 1..10. Optional aspect Original, 2.39:1, 2.00:1, 1.85:1, 4:3 or 1:1.')
@@ -35,7 +35,7 @@ def inspect_timeline()->dict:
 
 @server.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=True,openWorldHint=False))
 def edit_timeline(revision:str,edits:list[Edit])->dict:
-    """Propose up to 40 sequential edits to the inspected revision. User must approve in Editroom. One undo reverses the batch. Use action look with a look object for cinematic effects. Use animate with transforms and optional curve for picture motion. Empty transforms remove animation. Key times are percentages. Trim and split times are source seconds. Trim shortens within existing bounds. Move uses a one-based destination."""
+    """Propose up to 40 sequential edits to the inspected revision. User must approve in ReelChisel. One undo reverses the batch. Use action look with a look object for cinematic effects. Use animate with transforms and optional curve for picture motion. Empty transforms remove animation. Key times are percentages. Trim and split times are source seconds. Trim shortens within existing bounds. Move uses a one-based destination."""
     return bridge.request('edit',revision=revision,edits=[e.model_dump(exclude_none=True) for e in edits])
 
 @server.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,openWorldHint=False))
@@ -121,7 +121,7 @@ class Placement(BaseModel):
 
 @server.tool(annotations=ToolAnnotations(readOnlyHint=True,openWorldHint=False))
 def choose_media()->dict:
-    """Ask the user to pick files in Editroom. Returns session asset IDs, names, types and durations only. Photos default to five seconds. Do not request arbitrary paths."""
+    """Ask the user to pick files in ReelChisel. Returns session asset IDs, names, types and durations only. Photos default to five seconds. Do not request arbitrary paths."""
     return bridge.request('choose_media')
 
 @server.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=True,openWorldHint=False))

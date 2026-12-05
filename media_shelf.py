@@ -120,7 +120,7 @@ class Shelf:
         tmp.replace(self.file)
 
     def choose(self):
-        path=fd.askdirectory(title='Recording folder for Editroom',initialdir=str(self.base) if self.base.is_dir() else None)
+        path=fd.askdirectory(title='Recording folder for ReelChisel',initialdir=str(self.base) if self.base.is_dir() else None)
         if path:self.folder(path)
 
     def folder(self,path):

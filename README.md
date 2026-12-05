@@ -2,16 +2,11 @@
 
 [Visit ReelChisel](https://reelchisel.brainit.site) · [Report a bug](https://github.com/brainit-consulting/reelchisel/issues)
 
-ReelChisel is BrainIT’s independent Windows video editor. The current 0.18.1 installer, app and earlier lessons still display the former Windows project name, Editroom. Existing downloads and projects remain unchanged.
+## ReelChisel 0.19.0
 
+[Download for Windows 11](https://github.com/brainit-consulting/reelchisel/releases/download/v0.19.0/ReelChisel-Setup-0.19.0.exe) · [SHA-256 checksum](installers/ReelChisel-Setup-0.19.0.exe.sha256)
 
-## 0.18.1
-
-Guide screenshots now use their original resolution when space permits. Click an image or choose Enlarge screenshot for 100%, 200% or 300% zoom. Drag to pan and press Escape to close.
-
-[Download Editroom Setup 0.18.1](https://github.com/brainit-consulting/reelchisel/releases/download/v0.18.1/Editroom-Setup-0.18.1.exe). This installer is unsigned. Windows may show an unknown publisher warning. Check the [SHA-256 checksum](installers/Editroom-Setup-0.18.1.exe.sha256) before running it.
-
-**Editroom for Windows 11 · Stable release**
+The unsigned installer upgrades the former Windows app in place. Close it first. Existing project formats, recovery data, settings and MCP adapter paths remain compatible. The installation directory and some internal identifiers may retain the previous name.
 
 Drag video, images or audio into the outlined **Drop media here** area, or click it to browse. It stays visible above the library and lights up when files are ready to drop. Drag thumbnails onto the timeline to start editing. The refreshed dark toolbar highlights the main actions.
 
@@ -293,7 +288,7 @@ VERSION controls the title, guide, Windows executable metadata and installer ver
 
 ## Run from source
 
-Install Python 3.13 with Tk and an FFmpeg build including ffmpeg, ffprobe, ffplay and libx264. Put the executables on PATH. Download and extract this repository, install requirements-recording.txt into that Python environment, then double-click Launch Editroom.cmd.
+Install Python 3.13 with Tk and an FFmpeg build including ffmpeg, ffprobe, ffplay and libx264. Put the executables on PATH. Download and extract this repository, install requirements-recording.txt into that Python environment, then double-click Launch ReelChisel.cmd.
 
 1. Import one or more videos. Each row represents a clip in playback order.
 2. Click the timeline to choose a source position. Play clip opens that clip in a separate player. Space pauses and Esc closes it.

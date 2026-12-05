@@ -163,7 +163,7 @@ def dialog(root,rows,voices,refresh,help_text,proposal=None):
         poll()
     def copy_prompt():
         w.clipboard_clear()
-        w.clipboard_append("Use Editroom to inspect my timeline. Ask me to share representative frames near the beginning, middle and end of relevant clips. Match short, natural narration to visible actions. Leave existing narration and intentional pauses alone. Use propose_scene_scripts with clip-relative offsets, allowing about two words per available second. Tell me where you are uncertain.")
+        w.clipboard_append("Use ReelChisel to inspect my timeline. Ask me to share representative frames near the beginning, middle and end of relevant clips. Match short, natural narration to visible actions. Leave existing narration and intentional pauses alone. Use propose_scene_scripts with clip-relative offsets, allowing about two words per available second. Tell me where you are uncertain.")
         note.set('Prompt copied. Close this window, then paste it into your connected agent.')
     for label,fn in [('Generate and fit',build),('Copy agent prompt',copy_prompt),('Help (F1)',explain),('Cancel',close)]:
         ttk.Button(actions,text=label,command=fn).pack(side='left',padx=5)
