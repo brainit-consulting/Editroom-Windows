@@ -267,9 +267,9 @@ Inspect my captions. Suggest spelling and punctuation fixes, preserve word count
 A connected agent can read project text and may send it to its provider. Leave access off for local editing.'''
 PAGES['Visual motion']='''Add the practice clips from Help. Select the first picture and choose Motion. Pick Cinematic push-in, apply the preset and sample the middle with the slider. Choose Smooth for a gentle start and finish. Save motion and use Play sequence to see the result. Gold diamonds mark keys.
 
-Choose a picture, B-roll or image overlay in the target list. Drag the centre to move, the corner to resize or the round handle to rotate. Dragging stores a key at the sampled time. For precise changes type values and choose Store key before sampling another time. Select a key to revise it. Keep the first and last keys. Time is a percentage of this clip. X and Y locate its centre in the movie. Positive angles turn clockwise. Scale and opacity multiply the underlying layer settings. Motion replaces static layer positioning. Start with a full-width B-roll for the inset expansion preset. Set its border to On if wanted. Use Still on photos to avoid combining two zooms.
+Choose a picture, B-roll or image overlay in the target list. You can also right-click an unlocked visual band and choose Motion. Unlock locked B-roll before editing. The yellow circle rotates, the cyan square resizes and the plus moves. The outline follows your drag and the picture updates on release. Drag the centre to move, the corner to resize or the round handle to rotate. Dragging stores a key at the sampled time. For precise changes type values and choose Store key before sampling another time. Select a key to revise it. Changing Time and storing adds a new key. Delete the old interior key if you meant to move it. Keep the first and last keys. Time is a percentage of this clip. X and Y locate its centre in the movie. Positive angles turn clockwise. Scale and opacity multiply the underlying layer settings. Motion replaces static layer positioning. Inset to full frame compensates for the starting width and may crop the edges. For best detail start with full-width B-roll and Fill 16:9. Increase the base width if expansion exceeds 500%. Set its border to On if wanted. Use Still on photos to avoid combining two zooms.
 
-Copy motion, then save. Choose another target and paste. Timing adapts to the new length. Remove motion restores ordinary placement. Save the project separately. Use a new filename for compatibility with earlier versions. Check cuts after splitting because easing restarts on each side. Play sequence includes the effects. Source playback shows the original.
+Copy motion, then save. The copy lasts until you exit Editroom. Choose another target and paste. Timing adapts to the new length. Remove motion restores ordinary placement. Save the project separately. Use a new filename for compatibility with earlier versions. Check cuts after splitting because easing restarts on each side. Play sequence includes the effects. Source playback shows the original.
 
 Agent example
 Inspect my timeline. Propose a smooth push-in on picture 1 from 100 to 125 percent. Move the B-roll from a lower-right inset to the centre and fade it out at the end. Let me review the keys.'''
@@ -412,10 +412,10 @@ class Guide:
                 copy.configure(text='Prompt copied')
             copy=ttk.Button(self.actions,text='Copy example prompt',command=copy_prompt)
             copy.pack(pady=6)
-        pictures={'Captions':'captions.png','Animated titles':'titles.png','Spoken word timing':'words.png','Tutorial pointers':'tutorial.png','B-roll cutaways':'broll.png','Narration Studio':'narration.png','Scene scripts':'scripts.png','Transitions':'transitions.png'}
+        pictures={'Visual motion':'motion.png','Captions':'captions.png','Animated titles':'titles.png','Spoken word timing':'words.png','Tutorial pointers':'tutorial.png','B-roll cutaways':'broll.png','Narration Studio':'narration.png','Scene scripts':'scripts.png','Transitions':'transitions.png'}
         if title in pictures:
             self.frames=[tk.PhotoImage(file=str(MEDIA/pictures[title]))]
-            if title in ('Animated titles','Captions'):self.frames[0]=self.frames[0].subsample(2)
+            if title in ('Animated titles','Captions','Visual motion'):self.frames[0]=self.frames[0].subsample(2)
             b.image_create('end',image=self.frames[0])
         if title in (NAMES[1],NAMES[3]):
             if title==NAMES[1]:

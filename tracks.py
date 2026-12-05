@@ -410,7 +410,7 @@ class Bands:
                             cy=y+9 if kind in SOUNDS else y+16
                             w.create_rectangle(left+4,cy-8,left+10+face.measure(caption),cy+8,fill='#142436',outline='',tags=tag)
                             w.create_text(left+6,cy,anchor='w',text=caption,fill='#ffcb60' if flags else 'white',tags=tag)
-                    mk.diamonds(w,c,x,self.scale*c['duration'],y+25,tag)
+                    mk.diamonds(w,c,x,self.scale*c['duration'],y+30,tag)
                     if kind==titles.KIND:
                         for key in c['keys'][1:-1]:
                             px=x+self.scale*c['duration']*key[0]/100
@@ -465,6 +465,8 @@ class Bands:
                 m.add_checkbutton(label='Duck during narration',variable=self.switch(m,'duck'),command=lambda:self.toggle('duck'),
                                   state='disabled' if self.active.get('locked') else 'normal')
             m.add_separator()
+        if self.active['kind'] in VISUAL and hasattr(self,'motion'):
+            m.add_command(label='Motion…',state='disabled' if self.active.get('locked') else 'normal',command=lambda:self.motion(i))
         m.add_command(label='Layer settings…',command=lambda:self.edit(i))
         m.add_command(label='Split at playhead',state='disabled' if self.active['kind'] in (tutorial.KIND,captions.KIND) else 'normal',command=lambda:self.action('split'))
         m.add_command(label='Duplicate after layer',command=lambda:self.action('copy'))

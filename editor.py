@@ -923,6 +923,45 @@ def main(recovery_dir=None):
     t.Checkbutton(clock,text="Snap layers",variable=bands.snap,bg="#192028",fg="white",selectcolor="#168486").pack(side="left",anchor="n")
     clock.pack_propagate(False)
 
+    def edit_motion(layer=None):
+        if not rows:raise ValueError('Add a picture or video first.')
+        targets=[(f'Picture {i+1} · {Path(c["path"]).name}',c,start,length) for i,c,start,length in scenes.layout(rows)]
+        targets.extend((f'{c["kind"]} {i+1} · {Path(c["path"]).name}',c,c['at'],c['duration'])
+                       for i,c in enumerate(layers) if c['kind'] in tracks.VISUAL and not c.get('locked'))
+        def geometry(c):
+            if 'kind' not in c:return 50,50,512,288
+            width=512*c['width']/100
+            ratio=16/9
+            if c.get('framing')!=tracks.FRAMING[0]:
+                info=json.loads(run(['ffprobe','-v','error','-select_streams','v:0','-show_entries','stream=width,height','-of','json',c['path']]))['streams'][0]
+                ratio=info['width']/info['height']
+            width=min(width,288*ratio);height=width/ratio
+            return (50+(c['x']-50)*(1-width/512),50+(c['y']-50)*(1-height/288),width,height)
+        def changed(drafts):
+            result={}
+            for i,data in drafts.items():
+                original=targets[i][1]
+                result[id(original)]=dict({k:v for k,v in original.items() if k not in ('transforms','curve')},**data)
+            return result
+        def frame(drafts,i,t):
+            _,_,start,length=targets[i]
+            at=start+min(length*t/100,max(0,length-.001))
+            edits=changed(drafts)
+            active=[dict(edits.get(id(v),v),elapsed=at-v['at']) for v in layers if v['at']<=at<v['at']+v['duration']]
+            for _,c,begin,d in scenes.layout(rows):
+                if begin<=at<begin+d:
+                    c=edits.get(id(c),c)
+                    return frame_bytes(c,c['start']+at-begin,grade_filter(c),'512:288',active),at
+            raise ValueError('This time is outside the movie.')
+        def commit(drafts):
+            edits=changed(drafts)
+            rows[:]=[edits.get(id(c),c) for c in rows]
+            layers[:]=[edits.get(id(c),c) for c in layers]
+            refresh(selected())
+        initial=selected() if layer is None else next(i for i,v in enumerate(targets) if v[1] is layers[layer])
+        mk.dialog(root,targets,initial,geometry,frame,commit,helpguide.PAGES['Visual motion'])
+    bands.motion=edit_motion
+    button(tools,'Motion',edit_motion)
     button(tools,'Titles',edit_title)
     button(tools,'Captions',edit_captions)
     button(tools,'Tracks',edit_tracks)

@@ -25,7 +25,9 @@ def propose(rows,edits,voices=None):
         c=out[i]
         action=op['action']
         if action=='animate':
-            c.update(tracks.mk.validate(op.get('transforms'),op.get('curve','Linear')))
+            if op.get('transforms')==[]:
+                c.pop('transforms',None);c.pop('curve',None)
+            else:c.update(tracks.mk.validate(op.get('transforms'),op.get('curve','Linear')))
         elif action=='photo':
             if not tracks.image(c['path']):raise ValueError('Choose a photo clip')
             c.update(end=c['start']+op.get('seconds',c['end']-c['start']),motion=op.get('motion',c.get('motion','Still')))
@@ -252,6 +254,9 @@ class Agents:
                     timing={k:op.pop(k) for k in ('narration','phrase','occurrence','nudge','follow') if k in op}
                     if timing and kind!='Tutorial':raise ValueError('Word timing requires a Tutorial cue.')
                     if 'at' in op:base.pop('binding',None)
+                    if kind in tracks.VISUAL and op.get('transforms')==[]:
+                        for field in ('transforms','curve'):
+                            base.pop(field,None);op.pop(field,None)
                     c=tracks.captions.revise(base,**op) if n and kind=="Caption" else tracks.make(**dict(base,**op,path=path,kind=kind))
                     if timing:
                         index=timing.get('narration',0)
