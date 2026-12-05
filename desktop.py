@@ -14,7 +14,8 @@ def check():
         src = str(Path(directory) / 'input.mp4')
         out = str(Path(directory) / 'output.mp4')
         editor.run(['ffmpeg', '-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=d=1', src])
-        editor.render([editor.clip(src)], out, '1280:720')
+        cue=editor.captions.make(0,1,'Caption check',highlight=True,marks=[0,.5])
+        editor.render([editor.clip(src)], out, '1280:720',layers=[cue])
         if abs(editor.clip(out)['end'] - 1) > .05:
             raise RuntimeError('Unexpected export duration')
     root.destroy()
