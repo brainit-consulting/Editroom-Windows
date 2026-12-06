@@ -22,7 +22,7 @@ Install FFmpeg with ffmpeg, ffprobe and ffplay on PATH. The Windows installer is
 
 ## Learn ReelChisel
 
-[Three City Drive lessons, practice files and English subtitles](docs/city-drive/README.md)
+[City Drive lessons, practice files and English subtitles](docs/city-drive/README.md)
 
 [Watch the tutorial and get practice files](https://reelchisel.brainit.site/#learn)
 
