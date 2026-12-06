@@ -7,13 +7,13 @@ def surface(root,width,height,accent=False,state='normal'):
     image=tk.PhotoImage(master=root,width=width,height=height)
     pressed=state=='pressed'
     dx,dy=(2,2) if pressed else (0,0)
-    face=('#91dfcb' if accent else '#e2efec')
-    if state=='hover':face='#adf4df' if accent else '#f4fffc'
+    face=('#d6ff54' if accent else '#e2efec')
+    if state=='hover':face='#e6ff9b' if accent else '#f4fffc'
     if state=='disabled':face='#bac5c5'
-    if pressed:face='#87bfaf' if accent else '#b9d5ce'
+    if pressed:face='#b5db40' if accent else '#b9d5ce'
     if accent=='dark':
-        face={'normal':'#293749','hover':'#37506a','pressed':'#1b293b','disabled':'#202937','focus':'#30465a'}[state]
-    edge='#ffb648' if state=='focus' else '#465970' if accent=='dark' else '#698d87'
+        face={'normal':'#252a30','hover':'#384047','pressed':'#15181c','disabled':'#191c20','focus':'#30383d'}[state]
+    edge='#d6ff54' if state=='focus' else '#41484f' if accent=='dark' else '#698d87'
     def rect(x,y,w,h,r,color):
         for j in range(h):
             d=max(0,r-min(j+.5,h-j-.5))
@@ -21,9 +21,9 @@ def surface(root,width,height,accent=False,state='normal'):
             image.put(color,to=(x+inset,y+j,x+w-inset,y+j+1))
     w,h=width-4,height-5
     if accent=='dark':
-        rect(3,4,w,h,7,'#0a101a')
+        rect(3,4,w,h,7,'#090b0c')
         rect(dx,dy,w,h,7,edge)
-        rect(dx+1,dy+1,w-2,h-2,6,'#52647a' if not pressed else face)
+        rect(dx+1,dy+1,w-2,h-2,6,'#495057' if not pressed else face)
         rect(dx+1,dy+2,w-2,h-4,6,face)
         return image
     rect(4,5,w,h,6,'#0c141a')
@@ -80,6 +80,18 @@ def install(root):
         if w.cget('text') in ('Remove from library','Keep in library'):width=max(width,f.measure('Remove from library')+22)
         faces=images(width,max(35,f.metrics('linespace')+15),'dark' if dark else main or w.cget('background')=='#98e4d3')
         icon=w.cget('text') if getattr(w,'action_icon',False) else None
+        tile=w.cget('text') if getattr(w,'tool_tile',False) else None
+        if tile in action_icons.tiles:
+            height=max(37,f.metrics('linespace')+18)
+            width=f.measure('Transitions')+2*(height-4)
+            key=('tile',tile,width,height)
+            if key not in cache:
+                cache[key]={}
+                for state,base in images(width,height,'dark').items():
+                    face=base.copy()
+                    action_icons.stamp(face,tile,state,True)
+                    cache[key][state]=face
+            faces=cache[key]
         if icon:
             side=max(41,f.metrics('linespace')+19)
             key=(icon,side)
@@ -91,7 +103,7 @@ def install(root):
                     cache[key][state]=face
             faces=cache[key]
         w.configure(image=faces['normal'],compound='none' if icon else 'center',background=bg,activebackground=bg,
-                    foreground='#e6eff8' if dark else '#11272a',activeforeground='white' if dark else '#11272a',borderwidth=0,
+                    foreground='#f6f7f2' if dark else '#101214',activeforeground='white' if dark else '#101214',borderwidth=0,
                     highlightthickness=0,relief='flat',overrelief='flat',padx=0,pady=0,cursor='hand2')
         def paint(state):
             if w.winfo_exists():
