@@ -2,7 +2,8 @@ const el=s=>document.querySelector(s),v=el('video'),p=el('#play'),r=el('input'),
 const sound=el('#sound')
 sound.onclick=()=>{v.muted=!v.muted}
 v.addEventListener('volumechange',()=>{
- sound.textContent=v.muted?'Sound off':'Sound on'
+ sound.title=v.muted?'Unmute engine sound':'Mute engine sound'
+ sound.querySelector('span').textContent=v.muted?'Sound off':'Sound on'
  sound.setAttribute('aria-pressed',String(!v.muted))
 })
 v.addEventListener('loadedmetadata',()=>{r.max=v.duration})

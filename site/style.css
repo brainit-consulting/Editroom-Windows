@@ -10,3 +10,7 @@ h1,h2,h3{line-height:1.03;letter-spacing:-.05em}h1{font-size:clamp(55px,6.7vw,98
 #sound{min-width:6em}
 #sound[aria-pressed=true]{color:var(--lime)}
 @media(max-width:440px){.controls{gap:6px}.controls label{display:flex;align-items:center;gap:6px}.controls select{max-width:110px}}
+
+#sound{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:110px}
+#sound[aria-pressed=true] .cross,#sound[aria-pressed=false] .waves{display:none}
+@media(max-width:480px){#sound{min-width:40px}#sound span{display:none}}
