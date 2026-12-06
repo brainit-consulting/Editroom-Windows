@@ -1,4 +1,11 @@
-const el=s=>document.querySelector(s),v=el('video'),p=el('button'),r=el('input'),look=el('select')
+const el=s=>document.querySelector(s),v=el('video'),p=el('#play'),r=el('input'),look=el('select')
+const sound=el('#sound')
+sound.onclick=()=>{v.muted=!v.muted}
+v.addEventListener('volumechange',()=>{
+ sound.textContent=v.muted?'Sound off':'Sound on'
+ sound.setAttribute('aria-pressed',String(!v.muted))
+})
+v.addEventListener('loadedmetadata',()=>{r.max=v.duration})
 function seek(){v.currentTime=Number(r.value)}
 function sync(){
  r.value=v.currentTime
@@ -9,7 +16,7 @@ function sync(){
 r.oninput=seek
 p.onclick=async()=>{
  if(!v.paused)return v.pause()
- if(v.readyState===0)seek()
+ if(v.ended || v.currentTime>=v.duration-0.05)v.currentTime=0
  try{await v.play()}catch{el('figcaption span').textContent='Cannot play this sample'}
 }
 for(const event of ['play','pause','timeupdate','ended'])v.addEventListener(event,sync)
