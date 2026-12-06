@@ -1,686 +1,640 @@
 1
-00:00:00,550 --> 00:00:01,900
-A car pulls away.
+00:00:00,033 --> 00:00:01,833
+[Engine idling]
 
 2
-00:00:01,900 --> 00:00:04,638
-You hear the engine climb, then a voice
-comes in.
+00:00:02,000 --> 00:00:05,475
+Every city has its own rhythm.
 
 3
-00:00:04,638 --> 00:00:06,538
-Which sound should you notice first?
+00:00:05,633 --> 00:00:10,733
+[Engine rises as the car accelerates]
 
 4
-00:00:06,538 --> 00:00:09,775
-In this fourth ReelChisel lesson, we will
-make a short film
+00:00:11,000 --> 00:00:16,650
+Sometimes, all it takes is an open road,
+and somewhere to go.
 
 5
-00:00:09,775 --> 00:00:11,350
-called The Last Drive.
+00:00:16,833 --> 00:00:21,733
+[Engine returns between lines]
 
 6
-00:00:11,350 --> 00:00:14,512
-We will let the engine take the lead
-between sentences.
+00:00:22,000 --> 00:00:27,350
+And sometimes, the best part of the
+journey is knowing when to stop.
 
 7
-00:00:14,512 --> 00:00:17,488
-You can do this with the sound already in
-your video, without
+00:00:27,533 --> 00:00:31,833
+[Idle fades to silence]
 
 8
-00:00:17,488 --> 00:00:20,440
-separating it or adding music.
+00:00:32,550 --> 00:00:36,750
+The practice drive is a new cut of two
+recordings from my own Unity game.
 
 9
-00:00:21,100 --> 00:00:23,750
+00:00:36,750 --> 00:00:40,350
+I cut away before the unfinished edge of
+the city comes into view.
+
+10
+00:00:40,350 --> 00:00:43,688
+The second street was silent, so I carried
+the original game
+
+11
+00:00:43,688 --> 00:00:45,250
+sound across the cut.
+
+12
+00:00:45,250 --> 00:00:48,850
+I slowed the braking shot, held the last
+frame and blended back
+
+13
+00:00:48,850 --> 00:00:50,363
+to the recorded idle.
+
+14
+00:00:50,363 --> 00:00:52,588
+That stop is an editing choice.
+
+15
+00:00:52,588 --> 00:00:57,140
+All of that preparation is already in
+Drive.mp4.
+
+16
+00:00:57,800 --> 00:01:00,450
 First, listen to the middle sentence
 twice.
 
-10
-00:00:23,750 --> 00:00:25,288
+17
+00:01:00,450 --> 00:01:01,988
 I will stop talking.
 
-11
-00:00:25,288 --> 00:00:30,450
+18
+00:01:01,988 --> 00:01:07,150
 Both versions use exactly the same
 recording and exactly the same voice
 level.
 
-12
-00:00:30,450 --> 00:00:35,340
+19
+00:01:07,150 --> 00:01:12,040
 Listen to the word road, then notice what
 happens when the sentence ends.
 
-13
-00:00:35,400 --> 00:00:37,800
-[Engine]
-
-14
-00:00:37,800 --> 00:00:40,400
-Sometimes, all it takes is an open road,
-
-15
-00:00:40,400 --> 00:00:43,050
-and somewhere to go.
-
-16
-00:00:43,050 --> 00:00:45,340
-[Engine]
-
-17
-00:00:45,400 --> 00:00:47,800
-[Engine]
-
-18
-00:00:47,800 --> 00:00:50,400
-Sometimes, all it takes is an open road,
-
-19
-00:00:50,400 --> 00:00:53,050
-and somewhere to go.
-
 20
-00:00:53,050 --> 00:00:55,340
+00:01:12,100 --> 00:01:14,500
 [Engine]
 
 21
-00:00:55,950 --> 00:00:59,762
+00:01:14,500 --> 00:01:17,100
+Sometimes, all it takes is an open road,
+
+22
+00:01:17,100 --> 00:01:19,750
+and somewhere to go.
+
+23
+00:01:19,750 --> 00:01:22,040
+[Engine]
+
+24
+00:01:22,100 --> 00:01:24,500
+[Engine]
+
+25
+00:01:24,500 --> 00:01:27,100
+Sometimes, all it takes is an open road,
+
+26
+00:01:27,100 --> 00:01:29,750
+and somewhere to go.
+
+27
+00:01:29,750 --> 00:01:32,040
+[Engine]
+
+28
+00:01:32,650 --> 00:01:36,462
 The second time, the engine moved back
 while the voice stayed put.
 
-22
-00:00:59,762 --> 00:01:01,562
+29
+00:01:36,462 --> 00:01:38,262
 Then it came forward again.
 
-23
-00:01:01,562 --> 00:01:03,350
+30
+00:01:38,262 --> 00:01:40,050
 Editors call that ducking.
 
-24
-00:01:03,350 --> 00:01:06,500
+31
+00:01:40,050 --> 00:01:43,200
 The original level during speech field
 controls it.
 
-25
-00:01:06,500 --> 00:01:10,488
+32
+00:01:43,200 --> 00:01:47,188
 ReelChisel follows the time occupied by
 each narration take.
 
-26
-00:01:10,488 --> 00:01:14,673
+33
+00:01:47,188 --> 00:01:51,373
 That little detail matters when we decide
 where to break the script.
 
-27
-00:01:15,333 --> 00:01:18,971
+34
+00:01:52,033 --> 00:01:55,671
 Download the practice pack below and
 extract the whole folder.
 
-28
-00:01:18,971 --> 00:01:23,358
+35
+00:01:55,671 --> 00:02:00,058
 In ReelChisel, choose Open project and
 select Before.json.
 
-29
-00:01:23,358 --> 00:01:25,296
+36
+00:02:00,058 --> 00:02:01,996
 Save a working copy beside it.
 
-30
-00:01:25,296 --> 00:01:28,396
+37
+00:02:01,996 --> 00:02:05,096
 You already have the drive and three
 spoken lines.
 
-31
-00:01:28,396 --> 00:01:32,408
+38
+00:02:05,096 --> 00:02:09,108
 This route works offline even if you have
 never installed a voice.
 
-32
-00:01:32,408 --> 00:01:34,471
+39
+00:02:09,108 --> 00:02:11,171
 Finish is my reference mix.
 
-33
-00:01:34,471 --> 00:01:38,973
+40
+00:02:11,171 --> 00:02:15,673
 Start contains just the drive if you want
 to build the voices yourself.
 
-34
-00:01:39,583 --> 00:01:43,783
-The practice drive is a new cut of two
-recordings from my own Unity game.
-
-35
-00:01:43,783 --> 00:01:47,383
-I cut away before the unfinished edge of
-the city comes into view.
-
-36
-00:01:47,383 --> 00:01:50,721
-The second street was silent, so I carried
-the original game
-
-37
-00:01:50,721 --> 00:01:52,283
-sound across the cut.
-
-38
-00:01:52,283 --> 00:01:55,883
-I slowed the braking shot, held the last
-frame and blended back
-
-39
-00:01:55,883 --> 00:01:57,396
-to the recorded idle.
-
-40
-00:01:57,396 --> 00:01:59,621
-That stop is an editing choice.
-
 41
-00:01:59,621 --> 00:02:04,173
-All of that preparation is already in
-Drive.mp4.
-
-42
-00:02:04,808 --> 00:02:07,833
+00:02:16,308 --> 00:02:19,333
 Start with the loudest stretch of road
 where nobody speaks.
 
-43
-00:02:07,833 --> 00:02:09,483
+42
+00:02:19,333 --> 00:02:20,983
 Select the picture row.
 
-44
-00:02:09,483 --> 00:02:13,296
+43
+00:02:20,983 --> 00:02:24,796
 The volume field near the bottom sets the
 starting level for the whole clip.
 
-45
-00:02:13,296 --> 00:02:14,733
+44
+00:02:24,796 --> 00:02:26,233
 One means original.
 
-46
-00:02:14,733 --> 00:02:17,108
+45
+00:02:26,233 --> 00:02:28,608
 Our project uses zero point seven.
 
-47
-00:02:17,108 --> 00:02:19,296
+46
+00:02:28,608 --> 00:02:30,796
 If you change it, click Apply.
 
-48
-00:02:19,296 --> 00:02:21,871
+47
+00:02:30,796 --> 00:02:33,371
 Get the engine comfortable on its own
 first.
 
-49
-00:02:21,871 --> 00:02:25,108
+48
+00:02:33,371 --> 00:02:36,608
 Otherwise you might turn down the entire
 drive to fix a problem
 
-50
-00:02:25,108 --> 00:02:27,840
+49
+00:02:36,608 --> 00:02:39,340
 that lasts only one sentence.
 
-51
-00:02:28,450 --> 00:02:30,838
+50
+00:02:39,950 --> 00:02:42,338
 Return to your working copy of Before.
 
-52
-00:02:30,838 --> 00:02:32,650
+51
+00:02:42,338 --> 00:02:44,150
 Click Narration on the right.
 
-53
-00:02:32,650 --> 00:02:35,388
+52
+00:02:44,150 --> 00:02:46,888
 The three purple bands are separate takes.
 
-54
-00:02:35,388 --> 00:02:37,025
+53
+00:02:46,888 --> 00:02:48,525
 Look at the space between them.
 
-55
-00:02:37,025 --> 00:02:41,100
+54
+00:02:48,525 --> 00:02:52,600
 When the first sentence finishes, there is
 room for the acceleration.
 
-56
-00:02:41,100 --> 00:02:44,250
+55
+00:02:52,600 --> 00:02:55,750
 If we had generated a single long
 recording with silence in the
 
-57
-00:02:44,250 --> 00:02:48,740
+56
+00:02:55,750 --> 00:03:00,240
 middle, the engine would stay low through
 that silence too.
 
-58
-00:02:49,400 --> 00:02:51,362
+57
+00:03:00,900 --> 00:03:02,862
 Select the first row in the list.
 
-59
-00:02:51,362 --> 00:02:54,000
+58
+00:03:02,862 --> 00:03:05,500
 Start is two seconds from the beginning of
 the movie.
 
-60
-00:02:54,000 --> 00:02:55,400
+59
+00:03:05,500 --> 00:03:06,900
 Voice level is one.
 
-61
-00:02:55,400 --> 00:02:56,800
+60
+00:03:06,900 --> 00:03:08,300
 Leave that alone.
 
-62
-00:02:56,800 --> 00:02:59,800
+61
+00:03:08,300 --> 00:03:11,300
 The next box says Original level during
 speech.
 
-63
-00:02:59,800 --> 00:03:01,663
+62
+00:03:11,300 --> 00:03:13,163
 Right now it is one as well.
 
-64
-00:03:01,663 --> 00:03:03,688
+63
+00:03:13,163 --> 00:03:15,188
 That is why the engine stays up.
 
-65
-00:03:03,688 --> 00:03:05,850
+64
+00:03:15,188 --> 00:03:17,350
 These values are multipliers.
 
-66
-00:03:05,850 --> 00:03:09,188
+65
+00:03:17,350 --> 00:03:20,688
 For a quarter of the usual background
 level, enter zero point
 
-67
-00:03:09,188 --> 00:03:11,973
+66
+00:03:20,688 --> 00:03:23,473
 two five, not twenty five.
 
-68
-00:03:12,583 --> 00:03:17,021
+67
+00:03:24,083 --> 00:03:28,521
 For the opening, type zero point two three
 into the original level box.
 
-69
-00:03:17,021 --> 00:03:19,196
+68
+00:03:28,521 --> 00:03:30,696
 Keep the opening idle audible.
 
-70
-00:03:19,196 --> 00:03:21,396
+69
+00:03:30,696 --> 00:03:32,896
 Click Update selected at the bottom.
 
-71
-00:03:21,396 --> 00:03:24,196
+70
+00:03:32,896 --> 00:03:35,696
 That saves the change on this existing
 take.
 
-72
-00:03:24,196 --> 00:03:27,283
+71
+00:03:35,696 --> 00:03:38,783
 Add to track would create another
 placement and you could hear
 
-73
-00:03:27,283 --> 00:03:28,983
+72
+00:03:38,783 --> 00:03:40,483
 two copies at once.
 
-74
-00:03:28,983 --> 00:03:33,773
+73
+00:03:40,483 --> 00:03:45,273
 Select the row again and check that the
 value you entered comes back.
 
-75
-00:03:34,433 --> 00:03:37,571
+74
+00:03:45,933 --> 00:03:49,071
 Select the second row, starting at eleven
 seconds.
 
-76
-00:03:37,571 --> 00:03:39,308
+75
+00:03:49,071 --> 00:03:50,808
 Here the sound is busier.
 
-77
-00:03:39,308 --> 00:03:44,008
+76
+00:03:50,808 --> 00:03:55,508
 Set the original level to zero point one
 eight and click Update selected again.
 
-78
-00:03:44,008 --> 00:03:47,046
+77
+00:03:55,508 --> 00:03:58,546
 The picture volume is still zero point
 seven.
 
-79
-00:03:47,046 --> 00:03:50,196
+78
+00:03:58,546 --> 00:04:01,696
 During this line the two numbers multiply,
 leaving about
 
-80
-00:03:50,196 --> 00:03:52,683
+79
+00:04:01,696 --> 00:04:04,183
 thirteen percent of the source amplitude.
 
-81
-00:03:52,683 --> 00:03:57,340
+80
+00:04:04,183 --> 00:04:08,840
 When the take ends, the engine returns to
 the usual clip setting.
 
-82
-00:03:58,000 --> 00:03:59,525
+81
+00:04:09,500 --> 00:04:11,025
 Select the last take.
 
-83
-00:03:59,525 --> 00:04:02,450
+82
+00:04:11,025 --> 00:04:13,950
 It starts at twenty two seconds, as the
 car brakes.
 
-84
-00:04:02,450 --> 00:04:04,513
+83
+00:04:13,950 --> 00:04:16,013
 Use zero point two five here.
 
-85
-00:04:04,513 --> 00:04:06,150
+84
+00:04:16,013 --> 00:04:17,650
 Click Update selected.
 
-86
-00:04:06,150 --> 00:04:08,975
+85
+00:04:17,650 --> 00:04:20,475
 I want the word stop to land over the held
 picture, with a
 
-87
-00:04:08,975 --> 00:04:11,025
+86
+00:04:20,475 --> 00:04:22,525
 little idle left afterwards.
 
-88
-00:04:11,025 --> 00:04:13,738
+87
+00:04:22,525 --> 00:04:25,238
 Try moving the start half a second
 earlier.
 
-89
-00:04:13,738 --> 00:04:18,573
+88
+00:04:25,238 --> 00:04:30,073
 Render both versions and decide which
 ending feels more deliberate.
 
-90
-00:04:19,158 --> 00:04:22,596
+89
+00:04:30,658 --> 00:04:34,096
 If you want to recreate the narration,
 save your mix first.
 
-91
-00:04:22,596 --> 00:04:25,108
+90
+00:04:34,096 --> 00:04:36,608
 Open Start in a separate working copy.
 
-92
-00:04:25,108 --> 00:04:26,558
+91
+00:04:36,608 --> 00:04:38,058
 Choose Narration.
 
-93
-00:04:26,558 --> 00:04:29,508
+92
+00:04:38,058 --> 00:04:41,008
 Voice setup lets you configure local
 speech.
 
-94
-00:04:29,508 --> 00:04:33,633
+93
+00:04:41,008 --> 00:04:45,133
 I used the Heart voice in Kokoro at a
 speed of zero point nine one.
 
-95
-00:04:33,633 --> 00:04:36,958
+94
+00:04:45,133 --> 00:04:48,458
 You can also use Import audio for a
 recording of your own.
 
-96
-00:04:36,958 --> 00:04:40,773
+95
+00:04:48,458 --> 00:04:52,273
 You do not need a paid voice service for
 this exercise.
 
-97
-00:04:41,408 --> 00:04:43,858
+96
+00:04:52,908 --> 00:04:55,358
 Type, Every city has its own rhythm.
 
-98
-00:04:43,858 --> 00:04:45,283
+97
+00:04:55,358 --> 00:04:56,783
 Set Start to two.
 
-99
-00:04:45,283 --> 00:04:47,358
+98
+00:04:56,783 --> 00:04:58,858
 Choose Generate, then Listen.
 
-100
-00:04:47,358 --> 00:04:50,496
+99
+00:04:58,858 --> 00:05:01,996
 When you like the reading, set the
 background value and choose
 
-101
-00:04:50,496 --> 00:04:52,471
+100
+00:05:01,996 --> 00:05:03,971
 Add to track for this new take.
 
-102
-00:04:52,471 --> 00:04:55,408
+101
+00:05:03,971 --> 00:05:06,908
 Repeat with the other two lines in the
 practice notes.
 
-103
-00:04:55,408 --> 00:04:57,383
+102
+00:05:06,908 --> 00:05:08,883
 Your timing may differ from mine.
 
-104
-00:04:57,383 --> 00:05:01,240
+103
+00:05:08,883 --> 00:05:12,740
 Check the end of each band before placing
 the next one.
 
-105
-00:05:01,875 --> 00:05:03,588
+104
+00:05:13,375 --> 00:05:15,088
 Look at the finished timeline.
 
-106
-00:05:03,588 --> 00:05:07,412
+105
+00:05:15,088 --> 00:05:18,912
 Try saying the three sentences out loud
 while you watch the drive.
 
-107
-00:05:07,412 --> 00:05:09,238
+106
+00:05:18,912 --> 00:05:20,738
 Where do you naturally take a breath?
 
-108
-00:05:09,238 --> 00:05:12,888
+107
+00:05:20,738 --> 00:05:24,388
 A tiny pause inside a thought belongs
 inside the take.
 
-109
-00:05:12,888 --> 00:05:16,288
+108
+00:05:24,388 --> 00:05:27,788
 A gap where the car should take over
 belongs between takes.
 
-110
-00:05:16,288 --> 00:05:21,873
+109
+00:05:27,788 --> 00:05:33,373
 The same trick works for waves on a beach,
 a cheering crowd or a busy kitchen.
 
-111
-00:05:22,508 --> 00:05:25,158
+110
+00:05:34,008 --> 00:05:36,658
 Back in your mix, close Narration with
 Done.
 
-112
-00:05:25,158 --> 00:05:28,246
+111
+00:05:36,658 --> 00:05:39,746
 Select Drive in the picture list and
 choose Fades.
 
-113
-00:05:28,246 --> 00:05:30,771
+112
+00:05:39,746 --> 00:05:42,271
 This controls the edges of the picture
 clip.
 
-114
-00:05:30,771 --> 00:05:32,483
+113
+00:05:42,271 --> 00:05:43,983
 Ducking handles the middle.
 
-115
-00:05:32,483 --> 00:05:35,733
+114
+00:05:43,983 --> 00:05:47,233
 We have one prepared picture clip, so both
 ends are here.
 
-116
-00:05:35,733 --> 00:05:38,958
+115
+00:05:47,233 --> 00:05:50,458
 With multiple clips, put the opening fade
 on the first and the
 
-117
-00:05:38,958 --> 00:05:41,473
+116
+00:05:50,458 --> 00:05:52,973
 closing fade on the last.
 
-118
-00:05:42,108 --> 00:05:46,133
+117
+00:05:53,608 --> 00:05:57,633
 Enter one point two seconds for fade in
 and two seconds for fade out.
 
-119
-00:05:46,133 --> 00:05:47,721
+118
+00:05:57,633 --> 00:05:59,221
 Choose Apply fades.
 
-120
-00:05:47,721 --> 00:05:50,333
+119
+00:05:59,221 --> 00:06:01,833
 Picture and source sound now come in
 together.
 
-121
-00:05:50,333 --> 00:05:52,646
+120
+00:06:01,833 --> 00:06:04,146
 The last two seconds ease to black.
 
-122
-00:05:52,646 --> 00:05:56,221
+121
+00:06:04,146 --> 00:06:07,721
 A narration take is a separate layer, so
 check that your final
 
-123
-00:05:56,221 --> 00:05:58,396
+122
+00:06:07,721 --> 00:06:09,896
 sentence finishes before the fade.
 
-124
-00:05:58,396 --> 00:06:02,207
+123
+00:06:09,896 --> 00:06:13,707
 Otherwise a voice could still be speaking
 over black.
 
-125
-00:06:02,817 --> 00:06:06,654
+124
+00:06:14,317 --> 00:06:18,154
 For the optional title, move to one second
 and choose Titles.
 
-126
-00:06:06,654 --> 00:06:08,142
+125
+00:06:18,154 --> 00:06:19,642
 Enter The Last Drive.
 
-127
-00:06:08,142 --> 00:06:10,267
+126
+00:06:19,642 --> 00:06:21,767
 Set the duration to three seconds.
 
-128
-00:06:10,267 --> 00:06:14,267
+127
+00:06:21,767 --> 00:06:25,767
 I used the opening zoom preset and kept
 the lettering short.
 
-129
-00:06:14,267 --> 00:06:17,579
+128
+00:06:25,767 --> 00:06:29,079
 The title is also in Finish if you want to
 inspect it.
 
-130
-00:06:17,579 --> 00:06:22,440
+129
+00:06:29,079 --> 00:06:33,940
 Keep the ending clear so the engine fading
 away gets the last word.
 
-131
-00:06:23,100 --> 00:06:24,375
+130
+00:06:34,600 --> 00:06:35,875
 Save your project.
 
-132
-00:06:24,375 --> 00:06:28,113
+131
+00:06:35,875 --> 00:06:39,613
 Choose Render preview to judge the
 combined sound and fades.
 
-133
-00:06:28,113 --> 00:06:31,875
+132
+00:06:39,613 --> 00:06:43,375
 Listen from just before eleven seconds
 until after eighteen.
 
-134
-00:06:31,875 --> 00:06:34,225
+133
+00:06:43,375 --> 00:06:45,725
 Can you follow the sentence without
 straining?
 
-135
-00:06:34,225 --> 00:06:36,100
+134
+00:06:45,725 --> 00:06:47,600
 Does the car come back naturally?
 
-136
-00:06:36,100 --> 00:06:40,000
+135
+00:06:47,600 --> 00:06:51,500
 If the words disappear, lower the original
 level on that take.
 
-137
-00:06:40,000 --> 00:06:43,725
+136
+00:06:51,500 --> 00:06:55,225
 If the street seems to go completely
 silent, bring it up a little.
 
-138
-00:06:43,725 --> 00:06:46,807
+137
+00:06:55,225 --> 00:06:58,307
 Change one value and listen again.
 
-139
-00:06:47,417 --> 00:06:50,554
+138
+00:06:58,917 --> 00:07:02,054
 When you are happy, choose Export MP4.
 
-140
-00:06:50,554 --> 00:06:54,542
+139
+00:07:02,054 --> 00:07:06,042
 Play the exported file on small speakers
 as well as headphones.
 
-141
-00:06:54,542 --> 00:06:59,004
+140
+00:07:06,042 --> 00:07:10,504
 For practice, make a second mix with a
 longer stretch of engine alone.
 
-142
-00:06:59,004 --> 00:07:02,654
+141
+00:07:10,504 --> 00:07:14,067
 Share which version you prefer in the free
 course linked below.
-
-143
-00:07:02,654 --> 00:07:05,767
-Here is the complete thirty two second
-film, with just the
-
-144
-00:07:05,767 --> 00:07:09,907
-original game engine and three lines of
-narration.
-
-145
-00:07:10,000 --> 00:07:11,800
-[Engine idling]
-
-146
-00:07:11,967 --> 00:07:15,442
-Every city has its own rhythm.
-
-147
-00:07:15,600 --> 00:07:20,700
-[Engine rises as the car accelerates]
-
-148
-00:07:20,967 --> 00:07:26,617
-Sometimes, all it takes is an open road,
-and somewhere to go.
-
-149
-00:07:26,800 --> 00:07:31,700
-[Engine returns between lines]
-
-150
-00:07:31,967 --> 00:07:37,317
-And sometimes, the best part of the
-journey is knowing when to stop.
-
-151
-00:07:37,500 --> 00:07:41,800
-[Idle fades to silence]
 
