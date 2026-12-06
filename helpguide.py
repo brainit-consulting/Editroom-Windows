@@ -230,6 +230,15 @@ Optional English recording analysis
 Install faster-whisper in a local Python environment with python -m pip install faster-whisper. While online, run python -c "from faster_whisper import WhisperModel; WhisperModel('small.en', device='cpu', compute_type='int8')" once in that environment to cache the model. In Narration → Voice setup select that Python executable, or leave blank for system Python. Analysis runs offline on CPU. No API key is required. Recognition can miss words or punctuation. Select the recognised wording, adjust by ear or use manual timing. Reanalyse after replacing audio outside ReelChisel.
 
 Linked projects use format 8. Save a copy before editing older projects."""
+PAGES['Narration Studio']+='''
+
+Practice mixing speech over a drive
+
+Keep the engine on the picture clip. Select the clip, set Volume to 0.70 and click Apply. In Narration, select an existing take. Leave Voice level at 1, set Original level during speech to 0.18 and choose Update selected. For a new take choose Add to track instead.
+
+The engine now plays at 18 percent of its usual clip level during that take. Use 1 for no reduction. The dip follows the whole take, including silence inside it. Use separate takes with gaps to let the engine rise between sentences. No audio extraction is needed.
+
+Choose Done and Render preview. Compare the same line at 1 and 0.18. For a single picture clip, try Fades with 1.2 seconds in and 2 seconds out. Apply fades affects the picture and its own sound. Finish the separate voice before the ending fade.'''
 PAGES['Narration Studio']+='\n\nNew Kokoro takes include word times. See Spoken word timing to align tutorial pointers or analyse recordings.'
 PAGES['Bring your own agent']+='\n\nUse narration_words and arrange_media to propose linked tutorial clicks. See Spoken word timing for permissions and an example.'
 PAGES['Audio mixer and layer locks']='''Practice with a movie, narration and a music file. Use Play sequence to hear the mix. Play clip auditions the source.

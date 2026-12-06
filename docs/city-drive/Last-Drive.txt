@@ -1,0 +1,32 @@
+THE LAST DRIVE   /   ReelChisel for Windows   /   Lesson 4
+
+Extract everything into one folder. Keep the media beside the projects.
+Open Before.json and use Save as to make your own copy. No voice download is needed.
+Start.json contains the picture and engine alone. Finish.json is the reference edit.
+Dialogue.srt contains the three movie lines. The tutorial has separate captions.
+
+1. Select Drive.mp4. Its volume is 0.70. Use Apply after changing this field.
+2. Open Narration. Select each existing take, set Original level during speech
+   as shown below and choose Update selected each time. Leave Voice level at 1.
+   Use Add to track only for a new placement.
+
+   Start     Level    Script
+    2.00     0.23     Every city has its own rhythm.
+   11.00     0.18     Sometimes, all it takes is an open road, and somewhere to go.
+   22.00     0.25     And sometimes, the best part of the journey is knowing when to stop.
+
+3. Choose Done. Select Drive.mp4 and choose Fades. Enter 1.2 in and 2 out.
+   Apply fades. For the optional title use THE LAST DRIVE from 1 to 4 seconds.
+4. Save and Render preview. Listen from 9 to 19 seconds. The engine should
+   come back between takes. Export MP4 when the words are clear.
+
+Try changing only the second level to 1. Listen again at the same speaker volume.
+A pause inside a single take still lowers the engine. Make separate takes for gaps.
+
+Production notes
+Drive.mp4 is a prepared montage of two Unity recordings by Emile du Toit.
+The second shot slows into a held frame. Its sound is edited from the first
+recording, including the idle. The project fades, title and voice mix are editable.
+The supplied speech uses local Kokoro af_heart at speed 0.91.
+Practice files are provided for this workshop. Keep your own source recordings.
+https://reelchisel.brainit.site/
