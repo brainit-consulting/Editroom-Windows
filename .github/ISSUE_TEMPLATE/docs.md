@@ -6,7 +6,7 @@ labels: "documentation"
 
 ### Page, unclear instruction and suggested correction
 
-### Editroom version and Windows version, if relevant
+### ReelChisel version and Windows version, if relevant
 
 ### Additional context
 

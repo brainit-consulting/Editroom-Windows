@@ -6,7 +6,7 @@ labels: "rendering"
 
 ### Source format, export settings and what happened
 
-### Editroom version and Windows version, if relevant
+### ReelChisel version and Windows version, if relevant
 
 ### Additional context
 

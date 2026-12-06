@@ -6,7 +6,7 @@ labels: "bug"
 
 ### Steps, expected result and actual result
 
-### Editroom version and Windows version, if relevant
+### ReelChisel version and Windows version, if relevant
 
 ### Additional context
 

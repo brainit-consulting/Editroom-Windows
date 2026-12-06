@@ -6,7 +6,7 @@ labels: "enhancement"
 
 ### What are you trying to do and what would help?
 
-### Editroom version and Windows version, if relevant
+### ReelChisel version and Windows version, if relevant
 
 ### Additional context
 

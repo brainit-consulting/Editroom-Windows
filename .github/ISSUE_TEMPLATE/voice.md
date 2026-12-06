@@ -6,7 +6,7 @@ labels: "voiceover"
 
 ### Voice engine, clip timing and what you heard
 
-### Editroom version and Windows version, if relevant
+### ReelChisel version and Windows version, if relevant
 
 ### Additional context
 
