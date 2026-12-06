@@ -15,5 +15,7 @@ People who installed Editroom should be able to discover a newer version, review
 
 **Rollout note** Version 0.4.0 has no update checker. Announce the first update-enabled installer through GitHub and the Editroom YouTube playlist so existing users know to upgrade manually.
 
-## Personal narration (planned)
+## Personal narration
+
+0.20.0 covers local reference collection. Next test offline generation, pronunciation and blind comparisons on unfamiliar lines. Only approved voices should become selectable. Keep consent, deletion and agent permissions explicit.
 See [My Voice](docs/my-voice-plan.md). Kokoro remains the default. Users can explicitly select an approved personal voice in Preferences.

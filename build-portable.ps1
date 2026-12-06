@@ -19,6 +19,8 @@ $cutaway = Start-Process "$Output\ReelChisel\ReelChisel.exe" -ArgumentList "--ch
 if ($cutaway.ExitCode) { throw "Packaged B-roll check failed" }
 $guide = Start-Process "$Output\ReelChisel\ReelChisel.exe" -ArgumentList "--check-help" -WindowStyle Hidden -Wait -PassThru
 if ($guide.ExitCode) { throw "Packaged offline guide check failed" }
+$personal = Start-Process "$Output\ReelChisel\ReelChisel.exe" -ArgumentList "--check-personal-voice" -WindowStyle Hidden -Wait -PassThru
+if ($personal.ExitCode) { throw "Packaged personal voice check failed" }
 $speech = Start-Process "$Output\ReelChisel\ReelChisel.exe" -ArgumentList "--check-narration" -WindowStyle Hidden -Wait -PassThru
 if ($speech.ExitCode) { throw "Packaged narration check failed" }
 & $Python "$PSScriptRoot\agent_smoke.py"  "$Output\ReelChisel\agent\ReelChiselAgent.exe"

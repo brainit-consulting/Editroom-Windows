@@ -1,0 +1,15 @@
+Prepare your voice recordings
+
+Open Narration > My Voice. This version records and organises samples. It cannot speak new words in your voice. A favourite marks a recording for comparison. It does not approve a synthetic voice or change your narrator.
+
+1. Use your own voice. Confirm permission each time you open the studio. Choose a Windows microphone. Refresh after connecting one. If recording fails, check Windows microphone access for desktop apps. Import WAV also works without a microphone.
+
+2. Use headphones in a quiet room. Keep the microphone a handspan away. Optionally choose Room tone, record five quiet seconds and stop. This is a separate noise check. For speech, start with Welcome. Read the large text naturally and leave a short pause at each end.
+
+3. Record starts the meter. Aim for peaks around −12 to −6 dBFS. Stop saves a new take. Recording stops automatically after 90 seconds. Import WAV copies a 16-bit PCM WAV between half a second and 90 seconds. Level warnings are estimates. Listen for noise, distortion, other speakers and missing words yourself.
+
+4. Select a take and choose Listen. Stop also ends playback. Correct Exact words to match what you said and choose Save words. Record again to compare. Use as favourite keeps one choice per spoken prompt. Next prompt moves through the reading sheet. Reopen a prompt to review earlier takes.
+
+5. To use an actual recording now, choose Save WAV copy and put it beside your project. Close My Voice. In Narration choose Import audio, set Start (s), then Add to track. Keep the copy with your project.
+
+Recordings, words and permission stay under %LOCALAPPDATA%\ReelChisel\My Voice on this PC, outside the project. Files are ordinary local files. Protect them like other private recordings. This studio does not send samples to an agent or cloud service. Delete take permanently removes the library copy and its words. Exported copies and backups remain. An interrupted recording can leave a partial WAV in this folder. Uninstalling keeps your library.

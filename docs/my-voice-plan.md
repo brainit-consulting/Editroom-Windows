@@ -1,6 +1,6 @@
 # My Voice • design proposal, December 2026
 
-Planning only. Keep Kokoro installed and selected for new users. Preserve Windows voices, existing selections and rendered projects. If Kokoro is unavailable, explain setup and offer an explicit alternative. Never silently substitute a speaker.
+The 0.20.0 recording stage is available under Narration → My Voice. It saves local reference takes and exact words. The synthesis, evaluation and agent features below are planned. Keep Kokoro installed and selected for new users. Preserve Windows voices, existing selections and rendered projects. If Kokoro is unavailable, explain setup and offer an explicit alternative. Never silently substitute a speaker.
 
 ## Recommended first experiment
 

@@ -46,7 +46,7 @@ def choices():
     voices=['Kokoro / '+v for v in local or ['af_heart']]
     try:windows=['Windows / '+v for v in execute(PS,15).splitlines() if v.strip()]
     except (OSError,ValueError,sp.TimeoutExpired):windows=[]
-    return voices+windows if config()['python'] else windows+voices
+    return voices+windows
 
 def duration(path):
     info=json.loads(execute(['ffprobe','-v','error','-select_streams','a:0','-show_streams','-show_format','-of','json',str(path)]))
@@ -223,7 +223,10 @@ class Studio:
         self.at=tk.StringVar(value=f'{self.position():.3f}')
         self.gain=tk.StringVar(value='1')
         self.bed=tk.StringVar(value='0.25')
-        self.note=tk.StringVar(value='Generate a take or import a recording. Listen, then add it to the track.')
+        hint='Generate a take or import a recording. Listen, then add it to the track.'
+        if not Path(config()['python']).is_file():
+            hint='For Kokoro, choose Voice setup. You can also select a Windows voice or import audio.'
+        self.note=tk.StringVar(value=hint)
         def bar(n):
             f=tk.Frame(w,bg='#152633')
             f.grid(row=n,column=0,sticky='ew',padx=14,pady=5)
@@ -236,6 +239,14 @@ class Studio:
         header=bar(0)
         label(header,'NARRATION STUDIO')
         button(header,'Voice setup',self.setup)
+        def personal():
+            import personal_voice
+            try:
+                self.stop()
+                personal_voice.Studio(w)
+            except Exception as exc:
+                mb.showerror('Personal Voice Studio',str(exc),parent=w)
+        button(header,'My Voice',personal)
         def explain(*_):mb.showinfo('Narration Studio',self.help_text,parent=w)
         button(header,'Help (F1)',explain)
         w.bind('<F1>',explain)

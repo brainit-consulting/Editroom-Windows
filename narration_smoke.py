@@ -15,6 +15,8 @@ def press(w,label):
     w.update()
 
 def check(kokoro=False):
+    with patch.object(n,'config',return_value={'python':''}),patch.object(n,'execute',return_value='Example'):
+        assert n.choices()[0].startswith('Kokoro / ') and 'Windows / Example' in n.choices()
     errors=[]
     with tempfile.TemporaryDirectory() as folder:
         d=Path(folder)
