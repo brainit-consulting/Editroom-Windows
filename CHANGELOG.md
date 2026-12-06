@@ -1,6 +1,6 @@
 # ReelChisel 0.20.0
 
-Personal Voice Studio adds local guided microphone recording, WAV import, level checks, comparisons, transcripts and a favourite per prompt. Save a copy for narration. This release does not train a model or change the default voice.
+Personal Voice Studio adds local guided microphone recording, WAV import, level checks, comparisons, transcripts and a favourite per prompt. Save a copy for narration. This release does not train a model. Kokoro is now the initial choice even before setup. Windows voices remain selectable.
 
 # ReelChisel 0.19.0
 

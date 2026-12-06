@@ -46,7 +46,7 @@ def choices():
     voices=['Kokoro / '+v for v in local or ['af_heart']]
     try:windows=['Windows / '+v for v in execute(PS,15).splitlines() if v.strip()]
     except (OSError,ValueError,sp.TimeoutExpired):windows=[]
-    return voices+windows if config()['python'] else windows+voices
+    return voices+windows
 
 def duration(path):
     info=json.loads(execute(['ffprobe','-v','error','-select_streams','a:0','-show_streams','-show_format','-of','json',str(path)]))
@@ -223,7 +223,10 @@ class Studio:
         self.at=tk.StringVar(value=f'{self.position():.3f}')
         self.gain=tk.StringVar(value='1')
         self.bed=tk.StringVar(value='0.25')
-        self.note=tk.StringVar(value='Generate a take or import a recording. Listen, then add it to the track.')
+        hint='Generate a take or import a recording. Listen, then add it to the track.'
+        if not Path(config()['python']).is_file():
+            hint='For Kokoro, choose Voice setup. You can also select a Windows voice or import audio.'
+        self.note=tk.StringVar(value=hint)
         def bar(n):
             f=tk.Frame(w,bg='#152633')
             f.grid(row=n,column=0,sticky='ew',padx=14,pady=5)
