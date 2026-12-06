@@ -164,7 +164,7 @@ def main(recovery_dir=None):
     root.iconphoto(True,t.PhotoImage(file=str(helpguide.MEDIA/'brand.png')))
     root.title('ReelChisel '+helpguide.VERSION+'   /   Windows')
     root.geometry('1320x750')
-    root.configure(bg='#192028')
+    root.configure(bg='#101214')
     root.option_add('*Font','{Segoe UI} 11')
     rows=[]
     voices=[]
@@ -191,20 +191,25 @@ def main(recovery_dir=None):
         mb.showerror('ReelChisel',getattr(e,'output',str(e)),parent=root.grab_current() or root)
     root.report_callback_exception=error
     def bar():
-        f=t.Frame(root,bg='#192028')
+        f=t.Frame(root,bg='#101214')
         f.pack(fill='x',padx=14,pady=4)
         return f
     root.minsize(960,680)
     shelf=media_shelf.Shelf(root,status)
     root.shelf=shelf
     top=bar()
-    stage=t.Frame(root,bg='#202430',height=282)
+    from PIL import Image,ImageTk
+    with Image.open(helpguide.MEDIA/'brand.png') as logo:
+        root.brand=ImageTk.PhotoImage(logo.resize((26,26),Image.Resampling.LANCZOS))
+    t.Label(top,image=root.brand,text=' ReelChisel',compound='left',font=('Segoe UI Semibold',12),
+            bg='#101214',fg='#f6f7f2').pack(side='left',padx=5)
+    stage=t.Frame(root,bg='#1c2126',height=282)
     stage.pack(fill='x',padx=16)
     stage.pack_propagate(False)
-    tools=t.Frame(root,bg='#171923')
+    tools=t.Frame(root,bg='#1c2126')
     tools.pack(in_=stage,side='right',fill='y')
-    t.Label(tools,text='Editing tools',bg='#171923',fg='white').pack(pady=4)
-    monitor=t.Label(root,bg='#101820',fg='white',text='Add a clip to the timeline to preview it')
+    t.Label(tools,text='Editing tools',bg='#1c2126',fg='white').pack(pady=4)
+    monitor=t.Label(root,bg='#15181b',fg='white',text='Add a clip to the timeline to preview it')
     monitor.pack(in_=stage,fill='both',expand=True)
     frames=queue.Queue()
     pending=[None]
@@ -264,15 +269,15 @@ def main(recovery_dir=None):
             threading.Thread(target=decode,args=pending[0],daemon=True).start()
             pending[0]=None
     pump()
-    box=t.Listbox(root,height=3,bg='#263342',fg='white',selectbackground='#126f78',exportselection=False)
+    box=t.Listbox(root,height=3,bg='#252a30',fg='white',selectbackground='#456117',exportselection=False)
     box.pack(fill='both',expand=True,padx=16)
-    timeline=t.Canvas(root,cursor='hand2',height=70,bg='#101820',highlightthickness=0)
-    clock=t.Frame(root,height=52,bg='#192028')
-    readout=t.Label(clock,anchor='e',bg='#192028',fg='#d5e8ef')
+    timeline=t.Canvas(root,cursor='hand2',height=70,bg='#15181b',highlightthickness=0)
+    clock=t.Frame(root,height=52,bg='#101214')
+    readout=t.Label(clock,anchor='e',bg='#101214',fg='#f6f7f2')
     readout.place(relx=1,anchor='ne')
     clock.pack(fill='x',padx=16)
     timeline.pack(fill='x',padx=16)
-    ruler=t.Canvas(clock,bg='#192028',highlightthickness=0,height=22)
+    ruler=t.Canvas(clock,bg='#101214',highlightthickness=0,height=22)
     ruler.place(x=0,rely=1,anchor='sw',relwidth=1,height=17)
     zoom=1
     origin=0.
@@ -338,11 +343,11 @@ def main(recovery_dir=None):
         shelf.sequence=[Path(c['path']) for c in rows]
         if not rows:
             width=timeline.winfo_width()
-            timeline.create_rectangle(5,5,width-6,63,outline='#53758b',dash=(6,4),fill='#15232f')
+            timeline.create_rectangle(5,5,width-6,63,outline='#53758b',dash=(6,4),fill='#171a1e')
             timeline.create_text(width/2,34,fill='#c4dce9',font=('Segoe UI Semibold',11),text='＋   Drag video or images here to start your timeline')
         for i,c in enumerate(rows):
             w=span()*(c['end']-c['start'])/total
-            timeline.create_rectangle(x,5,x+w,62,fill='#168486' if i in box.curselection() else '#395575')
+            timeline.create_rectangle(x,5,x+w,62,fill='#496313' if i in box.curselection() else '#39444d')
             available=w-14
             thumb=shelf.images.get(Path(c['path']))
             if thumb and w>220:
@@ -379,16 +384,16 @@ def main(recovery_dir=None):
         total=sum(c['end']-c['start'] for c in rows)
         width=span()
         x=width*elapsed/total
-        timeline.create_line(x,0,x,70,fill='#ffcb60',width=5,tags='cursor')
+        timeline.create_line(x,0,x,70,fill='#d6ff54',width=5,tags='cursor')
         grip=max(10,min(width-10,x))
-        timeline.create_oval(grip-9,25,grip+9,45,fill='#ffcb60',outline='#122334',width=2,tags='cursor')
+        timeline.create_oval(grip-9,25,grip+9,45,fill='#d6ff54',outline='#1c2126',width=2,tags='cursor')
         for dx in (-2,2):
-            timeline.create_line(grip+dx,31,grip+dx,39,fill='#122334',tags='cursor')
+            timeline.create_line(grip+dx,31,grip+dx,39,fill='#1c2126',tags='cursor')
         warning='Voice exceeds video     ' if any(v['at']+v['duration']>total for v in voices) else ''
         if any(c.get('solo') for c in layers):
-            readout.configure(text=f'SOLO   {elapsed:.2f}s',fg='#ffcb60')
+            readout.configure(text=f'SOLO   {elapsed:.2f}s',fg='#d6ff54')
             return
-        readout.configure(fg='#d5e8ef')
+        readout.configure(fg='#f6f7f2')
         readout.configure(text=f'{warning if clock.winfo_width()>850 else (chr(9888) if warning else str())}{elapsed:.2f} / {total:.2f} s')
     drag=[None]
     def target(x):
@@ -522,7 +527,7 @@ def main(recovery_dir=None):
         restore(future,history)
     root.bind('<Control-z>',undo)
     root.bind('<Control-y>',redo)
-    lane=t.Canvas(root,height=28,bg='#101820',highlightthickness=0,cursor='hand2')
+    lane=t.Canvas(root,height=28,bg='#15181b',highlightthickness=0,cursor='hand2')
     def draw_voice(*_):
         align()
         lane.delete('all')
@@ -552,13 +557,13 @@ def main(recovery_dir=None):
     fields=bar()
     values=[]
     for label in ['In (s)','Out (s)','Volume (1 = original)','Split at source second']:
-        t.Label(fields,text=label,bg='#192028',fg='white').pack(side='left')
+        t.Label(fields,text=label,bg='#101214',fg='white').pack(side='left')
         v=t.StringVar()
         values.append(v)
-        t.Entry(fields,textvariable=v,width=10,bg='#233041',fg='white',insertbackground='white',relief='flat',highlightthickness=1,highlightbackground='#435367',highlightcolor='#55e4cd').pack(side='left',padx=4)
+        t.Entry(fields,textvariable=v,width=10,bg='#24292e',fg='white',insertbackground='white',relief='flat',highlightthickness=1,highlightbackground='#435367',highlightcolor='#d6ff54').pack(side='left',padx=4)
     values[3].trace_add('write',lambda *_:(request_frame(),cursor()))
     bottom=bar()
-    message=t.Label(root,textvariable=status,bg='#192028',fg='#86dfda',anchor='w',height=1)
+    message=t.Label(root,textvariable=status,bg='#101214',fg='#d6ff54',anchor='w',height=1)
     message.pack(fill='x',padx=16,pady=2)
     root.hint_bar=(message,status)
     def index():
@@ -932,7 +937,7 @@ def main(recovery_dir=None):
             window.bind('<F1>',track_help)
     bands=tracks.Bands(root,rows,layers,fields,refresh_tracks,selected,edit_tracks,status)
     bands.point=position
-    t.Checkbutton(clock,text="Snap layers",variable=bands.snap,bg="#192028",fg="white",selectcolor="#168486").pack(side="left",anchor="n")
+    t.Checkbutton(clock,text="Snap layers",variable=bands.snap,bg="#101214",fg="white",selectcolor="#496313").pack(side="left",anchor="n")
     clock.pack_propagate(False)
 
     def edit_motion(layer=None,cinema=False):

@@ -74,14 +74,14 @@ Keep originals in a stable folder. Project files reference the media. Importing,
 
 Select a row. In (s) is the first source second to keep and Out (s) is the ending boundary. For example, 3 and 8 keep five seconds. Click Apply before switching clips.
 
-Drag the gold center grip or anywhere along the timeline to inspect frames. Click Split at an interior position to create two pieces. For a precise cut, type the source time first. To remove a middle section, split at both ends, select the middle and click Remove.
+Drag the lime center grip or anywhere along the timeline to inspect frames. Click Split at an interior position to create two pieces. For a precise cut, type the source time first. To remove a middle section, split at both ends, select the middle and click Remove.
 
 Hold Shift and drag a piece onto its new position, or use Up and Down. Duplicate repeats a piece. Undo reverses an applied change. Redo restores it.
 
 The silent demonstration below shows the actual editor during a split. Watch the row count and timeline change.""",
 'Playback': """Choose what to watch
 
-Click the timeline to set the starting position. The gold marker shows the edit position and elapsed time. It stays put while the separate player runs.
+Click the timeline to set the starting position. The lime marker shows the edit position and elapsed time. It stays put while the separate player runs.
 
 Play clip starts one source piece with its colour and volume. Play sequence prepares a 720p copy including cuts and fades. The first run takes time. Later seeks reuse the copy until edits change. Space pauses in the player. Esc closes it.
 
@@ -199,7 +199,7 @@ PAGES['B-roll cutaways'] = '''Show another video while the main story and its so
 
 6. Click the seconds ruler near your edit. Use + to zoom around the playhead up to 16×. Pan with the horizontal scrollbar beside Fit. The picture, voice and layer lanes share the same scale. Use − to step back or Fit to see the whole movie.
 
-Practice a precise cut. Scrub halfway through a band. Follow the gold line down, right-click the band and choose Split at playhead. Move the second piece or double-click it to change its settings independently. Ctrl+Z restores the previous edit. Music and Effects keep their outer fades. Split outside a fade. Animated tutorial pointers stay whole.
+Practice a precise cut. Scrub halfway through a band. Follow the lime line down, right-click the band and choose Split at playhead. Move the second piece or double-click it to change its settings independently. Ctrl+Z restores the previous edit. Music and Effects keep their outer fades. Split outside a fade. Animated tutorial pointers stay whole.
 
 7. Drag the cyan left edge to skip source material while keeping the end fixed. The gold right edge changes the end. Snap layers aligns nearby edges to cuts, other bands or the playhead. Hold Ctrl while dragging for free placement or press Esc to cancel. Click a band and tap Left or Right for 0.04 seconds, or hold Shift for half a second. Manual pointer timing releases its spoken word link. Right-click to duplicate after a layer or remove it. Extend the movie if a copy runs past the end.
 

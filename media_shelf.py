@@ -7,7 +7,7 @@ import tkinter as tk
 from tkinter import ttk, font, filedialog as fd
 
 VIDEO={'.mp4','.mkv','.mov','.webm','.avi','.flv','.m4v','.ts','.mts','.m2ts','.wmv','.mpg','.mpeg'}
-BG='#171923'
+BG='#1c2126'
 
 def ini(path):
     cfg=configparser.ConfigParser(interpolation=None,strict=False)
@@ -51,7 +51,7 @@ class Shelf:
         p.pack(side='left',fill='y',padx=(6,0),pady=6)
         p.pack_propagate(False)
         def label(text,size=10):
-            w=tk.Label(p,text=text,bg=BG,fg='#dce4f6',wraplength=width-24,justify='left',anchor='w',font=('Segoe UI',size))
+            w=tk.Label(p,text=text,bg=BG,fg='#f6f7f2',wraplength=width-24,justify='left',anchor='w',font=('Segoe UI',size))
             w.pack(fill='x',padx=12,pady=5)
             return w
         label('My media',16).configure(font=('Segoe UI Semibold',16))
@@ -84,7 +84,7 @@ class Shelf:
         for title,cmd in [('Folder…',self.choose),('Auto',lambda:self.folder('')),('Refresh',lambda:self.show(True))]:
             tk.Button(self.options,text=title,command=cmd).pack(side='left')
         self.query=tk.StringVar()
-        self.search=tk.Entry(p,textvariable=self.query,bg='#233041',fg='white',insertbackground='white',relief='flat',highlightthickness=1,highlightbackground='#435367',highlightcolor='#55e4cd')
+        self.search=tk.Entry(p,textvariable=self.query,bg='#252a30',fg='white',insertbackground='white',relief='flat',highlightthickness=1,highlightbackground='#50575e',highlightcolor='#d6ff54')
         self.search.pack(fill='x',padx=12,pady=5)
         self.query.trace_add('write',lambda *_:self.populate())
         tk.Button(p,text='+ Add to timeline',command=self.append,bg='#98e4d3').pack(side='bottom',fill='x',padx=10,pady=8)
@@ -98,7 +98,7 @@ class Shelf:
         style=ttk.Style(root)
         style.layout('Media.Treeview',[('Treeview.treearea',{'sticky':'nswe'})])
         style.configure('Media.Treeview',rowheight=68,background=BG,fieldbackground=BG,foreground='white',borderwidth=0)
-        style.map('Media.Treeview',background=[('selected','#315979')],foreground=[('selected','white')])
+        style.map('Media.Treeview',background=[('selected','#496313')],foreground=[('selected','white')])
         scroll=ttk.Scrollbar(p)
         scroll.pack(side='right',fill='y')
         self.tree=w=ttk.Treeview(p,show='tree',style='Media.Treeview',selectmode='extended',yscrollcommand=scroll.set)
@@ -190,8 +190,8 @@ class Shelf:
         z.delete('all')
         active=self.drag_over
         focus=z.focus_get()==z
-        edge='#ffd57b' if focus and not active else '#55e4cd'
-        fill='#166457' if active else '#153c42' if self.hover or focus else '#102e35'
+        edge='#ffd57b' if focus and not active else '#d6ff54'
+        fill='#42571a' if active else '#303b20' if self.hover or focus else '#20271b'
         z.create_rectangle(2,2,width-3,height-3,fill=fill,outline=edge,width=2,dash=() if active else (7,4))
         y=height*.24
         z.create_line(x-14,y+3,x-14,y+10,x+14,y+10,x+14,y+3,fill=edge,width=2)
@@ -199,7 +199,7 @@ class Shelf:
         z.create_line(x-7,y-5,x,y-12,x+7,y-5,fill=edge,width=2)
         title='Release to import' if active else 'Drop media here' if self.native else 'Import media'
         z.create_text(x,height*.51,text=title,font=('Segoe UI Semibold',13),fill='white')
-        z.create_text(x,height*.70,text='Video   /   Images   /   Audio',font=('Segoe UI',10),fill='#d0e4e8')
+        z.create_text(x,height*.70,text='Video   /   Images   /   Audio',font=('Segoe UI',10),fill='#e1e7db')
         z.create_text(x,height*.86,text='Add to My media' if active else 'Click to browse files',font=('Segoe UI Semibold',10),fill=edge)
 
     def highlight(self,on):

@@ -442,7 +442,7 @@ class Bands:
         if self.layers and length(self.rows) and hasattr(self,'scale'):
             try:x=self.point()*self.scale
             except (ValueError,IndexError,tk.TclError):return
-            w.create_line(x,0,x,34*len(self.layers),fill='#ffcb60',width=2,state='disabled',tags='needle')
+            w.create_line(x,0,x,34*len(self.layers),fill='#d6ff54',width=2,state='disabled',tags='needle')
 
     def cancel(self):
         self.drag=None
