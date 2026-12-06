@@ -2,11 +2,11 @@
 
 [Visit ReelChisel](https://reelchisel.brainit.site) · [Report a bug](https://github.com/brainit-consulting/reelchisel/issues)
 
-## ReelChisel 0.20.0
+## ReelChisel 0.20.1
 
 Open **Narration → My Voice** to record guided readings, compare takes and save exact transcripts locally. Export a WAV copy to use your real recording today. Synthetic personal voices are planned. Kokoro remains the default.
 
-[Download for Windows 11](https://github.com/brainit-consulting/reelchisel/releases/download/v0.20.0/ReelChisel-Setup-0.20.0.exe) · [SHA-256 checksum](installers/ReelChisel-Setup-0.20.0.exe.sha256)
+[Download for Windows 11](https://github.com/brainit-consulting/reelchisel/releases/download/v0.20.1/ReelChisel-Setup-0.20.1.exe) · [SHA-256 checksum](installers/ReelChisel-Setup-0.20.1.exe.sha256)
 
 For a local recording check without microphone capture, run the packaged executable with `--check-personal-voice`. This uses synthetic input. Test your actual microphone with a short take and Listen.
 

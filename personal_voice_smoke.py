@@ -42,6 +42,25 @@ def check():
         s.stop.invoke()
         root.update()
         assert len(s.rows)==1 and s.current['seconds']==1
+        import time
+        original=s.current
+        with patch('word_timing.recognize',return_value=[('Draft',0)]):
+            for accept in (False,True):
+                with patch.object(pv.messagebox,'askyesno',return_value=accept):
+                    s.draft.invoke()
+                    limit=time.monotonic()+5
+                    while s.working and time.monotonic()<limit:
+                        root.update()
+                        time.sleep(.02)
+                    assert not s.working and (s.current['text']=='Draft')==accept
+        with patch.object(pv.messagebox,'showinfo') as info:
+            s.readiness()
+            assert '0 of 15' in info.call_args.args[1]
+        with patch.object(pv.messagebox,'askyesno',return_value=True):
+            s.levels()
+            assert abs(s.current['peak']+9)<.1 and s.current['id']!=original['id']
+            s.delete()
+        assert s.current['id']==original['id']
         copy=Path(tmp)/'copy.wav'
         with patch.object(pv.filedialog,'asksaveasfilename',return_value=str(copy)):s.export()
         assert copy.exists()

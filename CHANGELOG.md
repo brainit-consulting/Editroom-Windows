@@ -1,3 +1,7 @@
+# ReelChisel 0.20.1
+
+My Voice offers optional local English transcription using Faster Whisper, review before replacing words, level-adjusted copies and a readiness summary. Microphone settings remain manual. Personal speech synthesis is experimental and outside this installer.
+
 # ReelChisel 0.20.0
 
 Personal Voice Studio adds local guided microphone recording, WAV import, level checks, comparisons, transcripts and a favourite per prompt. Save a copy for narration. This release does not train a model. Kokoro is now the initial choice even before setup. Windows voices remain selectable.

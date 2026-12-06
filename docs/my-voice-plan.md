@@ -65,3 +65,15 @@ The recording sheets are a starter set. For an optional longer corpus, rotate th
 Record one row per render with engine and exact revision, runtime, device, style, anonymous reference ID, test sentence ID, cold/warm time, generated duration, peak memory, failures and listener ratings. Randomize order. Repeat the best pair on another day. Never infer approval from a high score. If neither model sounds convincing, retain Kokoro and direct microphone imports and keep personal synthesis experimental.
 
 See the [Qwen inference examples](https://github.com/QwenLM/Qwen3-TTS) for reusable prompts and the difference between Base cloning and separately trained preset voices. See [Claude local MCP setup](https://code.claude.com/docs/en/mcp) and [Codex MCP configuration](https://developers.openai.com/codex/mcp/) for client-side setup. Treat client features and license terms as version-dependent.
+
+## Hardware-aware local model selection
+
+Keep Kokoro as the initial narrator. My Voice offers Recommended and Choose manually. Detect the OS, architecture, usable acceleration backend, free device and system memory, disk space and requested language locally. A GPU name alone cannot establish compatibility. Only list tested runtime combinations as supported. ReelChisel ships on Windows today. Reserve macOS for a tested native build and benchmark Apple silicon independently.
+
+Each provider owns an isolated runtime, pinned model revision, integrity manifest, licence, download and installed sizes, supported languages, memory requirements and removal instructions. Show these before opt-in download. Support offline installation. Never upload samples, silently install another engine or switch an approved voice after a hardware change.
+
+Filter incompatible choices first. Offer a short local benchmark using a non-personal fixture and report cold start, seconds per second of speech, peak memory and failures. Test Qwen Base on compatible GPUs and evaluate a lightweight CPU candidate separately. Offer larger models only when measured headroom permits. Show why a candidate was recommended, allow manual selection and rerun after hardware changes.
+
+Compare the same unseen sentence at matched listening levels. Separate technical compatibility from listener approval. Bind approval to model revision and reference identity. Require fresh review after changing either. Keep agent access off by default and limit approved agent requests to rendered narration, without exposing reference recordings.
+
+Developer experiment: personal_preview.py accepts a local Qwen Base directory, a new output directory, repeated --reference WAV WORDS_FILE pairs, --sentence and explicit --own-voice consent. Run inside a separate qwen-tts environment. Keep references, words and rendered previews outside Git. The worker performs reference inference only. It does not train weights or approve a voice.
