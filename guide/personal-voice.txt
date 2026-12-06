@@ -12,4 +12,4 @@ Open Narration > My Voice. This version records and organises samples. It cannot
 
 5. To use an actual recording now, choose Save WAV copy and put it beside your project. Close My Voice. In Narration choose Import audio, set Start (s), then Add to track. Keep the copy with your project.
 
-Recordings, words and permission stay under %LOCALAPPDATA%\ReelChisel\My Voice on this PC, outside the project. Files are ordinary local files. Protect them like other private recordings. This studio does not send samples to an agent or cloud service. Delete take permanently removes the library copy and its words. Exported copies and backups remain. Uninstalling keeps your library.
+Recordings, words and permission stay under %LOCALAPPDATA%\ReelChisel\My Voice on this PC, outside the project. Files are ordinary local files. Protect them like other private recordings. This studio does not send samples to an agent or cloud service. Delete take permanently removes the library copy and its words. Exported copies and backups remain. An interrupted recording can leave a partial WAV in this folder. Uninstalling keeps your library.

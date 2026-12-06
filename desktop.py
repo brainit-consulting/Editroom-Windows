@@ -41,6 +41,9 @@ if __name__ == '__main__':
         elif '--check-media' in sys.argv:
             import media_smoke
             media_smoke.check()
+        elif '--check-personal-voice' in sys.argv:
+            import personal_voice_smoke
+            personal_voice_smoke.check()
         elif '--check-narration' in sys.argv:
             import narration_smoke
             narration_smoke.check('--kokoro' in sys.argv)

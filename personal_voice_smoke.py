@@ -45,6 +45,15 @@ def check():
         copy=Path(tmp)/'copy.wav'
         with patch.object(pv.filedialog,'asksaveasfilename',return_value=str(copy)):s.export()
         assert copy.exists()
+        for value,warning in [(0,'Very quiet'),(32767,'Possible clipping')]:
+            sample=Path(tmp)/'level.wav'
+            with pv.wave.open(str(sample),'wb') as w:
+                w.setparams((1,2,8000,0,'NONE',''))
+                w.writeframes(array.array('h',[value]*24000).tobytes())
+            assert warning in ' '.join(pv.inspect(sample)['warnings'])
+        assert 'Room sounds loud' in ' '.join(pv.inspect(sample,True)['warnings'])
+        assert not any('Test A' in key or 'Test B' in key for key in s.lines)
+        assert 'Welcome / conversational' in s.lines
         try:s.lib.add(copy,s.name,'no consent',False)
         except ValueError:pass
         else:raise AssertionError('permission required')

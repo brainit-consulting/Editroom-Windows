@@ -363,7 +363,12 @@ class Studio:
         db=20*math.log10(max(1,peak)/32768)
         self.meter['value']=max(0,60+db)
         self.clock.config(text=f'{c.frames/c.rate:.1f} s    {db:.0f} dBFS')
-        if c.error or c.frames>=LIMIT*c.rate or time.monotonic()-self.started>LIMIT+1 or not c.stream.is_active():
+        try:
+            active=c.stream.is_active()
+        except Exception as exc:
+            c.error=str(exc)
+            active=False
+        if c.error or c.frames>=LIMIT*c.rate or time.monotonic()-self.started>LIMIT+1 or not active:
             self.run(self.halt)
         else:self.w.after(100,lambda:self.tick(c))
 
@@ -376,8 +381,14 @@ class Studio:
         self.note.config(text='Recording stopped.')
         try:
             c.close()
+        except Exception:
+            self.tmp.unlink(missing_ok=True)
+            raise
+        try:
             self.add(self.tmp)
-        finally:self.tmp.unlink(missing_ok=True)
+        except Exception as exc:
+            raise RuntimeError(f'{exc}\nThe unsaved WAV is at {self.tmp}') from exc
+        self.tmp.unlink(missing_ok=True)
 
     def add(self,path):
         row=self.lib.add(path,self.name,self.lines[self.name],self.permission.get())

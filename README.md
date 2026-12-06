@@ -8,6 +8,8 @@ Open **Narration → My Voice** to record guided readings, compare takes and sav
 
 [Download for Windows 11](https://github.com/brainit-consulting/reelchisel/releases/download/v0.20.0/ReelChisel-Setup-0.20.0.exe) · [SHA-256 checksum](installers/ReelChisel-Setup-0.20.0.exe.sha256)
 
+For a local recording check without microphone capture, run the packaged executable with `--check-personal-voice`. This uses synthetic input. Test your actual microphone with a short take and Listen.
+
 The unsigned installer upgrades the former Windows app in place. Close it first. Existing project formats, recovery data, settings and MCP adapter paths remain compatible.
 
 Drag video, images or audio into the outlined **Drop media here** area, or click it to browse. It stays visible above the library and lights up when files are ready to drop. Drag thumbnails onto the timeline to start editing. The refreshed dark toolbar highlights the main actions.
