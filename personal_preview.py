@@ -11,11 +11,15 @@ def main():
     parser.add_argument('--own-voice',action='store_true',required=True,help='I authorize synthetic previews of my own voice')
     args=parser.parse_args()
     os.environ.update(HF_HUB_OFFLINE='1',TRANSFORMERS_OFFLINE='1',HF_HUB_DISABLE_TELEMETRY='1',DO_NOT_TRACK='1')
+    # Keep experimental previews off the display GPU, including dependency probes.
+    os.environ['CUDA_VISIBLE_DEVICES']=''
+    os.environ['OMP_NUM_THREADS']='2'
+    os.environ['MKL_NUM_THREADS']='2'
     import torch, soundfile as sf, numpy as np
     from qwen_tts import Qwen3TTSModel
-    gpu=torch.cuda.is_available()
-    model=Qwen3TTSModel.from_pretrained(str(args.model.resolve(strict=True)),device_map='cuda:0' if gpu else 'cpu',
-        dtype=torch.float16 if gpu else torch.float32,attn_implementation='sdpa',local_files_only=True)
+    torch.set_num_threads(2)
+    model=Qwen3TTSModel.from_pretrained(str(args.model.resolve(strict=True)),device_map='cpu',
+        dtype=torch.float32,attn_implementation='sdpa',local_files_only=True)
     args.output.mkdir(parents=True,exist_ok=True)
     for i,(wav,words) in enumerate(args.reference,1):
         start=time.monotonic()
