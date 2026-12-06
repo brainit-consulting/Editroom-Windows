@@ -22,6 +22,8 @@ Install FFmpeg with ffmpeg, ffprobe and ffplay on PATH. The Windows installer is
 
 ## Learn ReelChisel
 
+[Three City Drive lessons, practice files and English subtitles](docs/city-drive/README.md)
+
 [Watch the tutorial and get practice files](https://reelchisel.brainit.site/#learn)
 
 ## Join the project
@@ -32,7 +34,7 @@ ReelChisel is a work in progress. [Tell us what you tried](https://github.com/br
 
 ## Install on Windows 11 x64
 
-See the [current installer and checksum](#reelchisel-for-windows-11) above.
+See the [current installer and checksum](#reelchisel-for-windows) above.
 
 Recording requires the gfxcapture filter. Install FFmpeg with ffmpeg, ffprobe and ffplay on PATH first. Setup checks for all three. Python is included. Run Setup, then open ReelChisel from Start or the optional desktop shortcut. Remove it through Settings > Apps > Installed apps.
 
@@ -159,7 +161,7 @@ Playback uses the sequence snapshot from the button press. The editor cursor doe
 
 The optional unsigned build includes Python and Tk. Install FFmpeg separately with ffmpeg, ffprobe and ffplay on PATH. Keep the entire ReelChisel folder together in a writable location and run ReelChisel.exe. Temporary media is stored alongside the executable.
 
-To build on Windows, install the packages in requirements-recording.txt, PyInstaller and tkinterdnd2==0.7.0 in a Python environment with Tk. Run .\build-portable.ps1 in PowerShell. Use -Python to specify python.exe and -Output to select a fresh destination. The script checks packaged Tk initialization and a generated video import, export and duration probe. It does not install system components or publish binaries.
+To build on Windows, install the packages in requirements-recording.txt, PyInstaller, Pillow and tkinterdnd2==0.7.0 in a Python environment with Tk. Run .\build-portable.ps1 in PowerShell. Use -Python to specify python.exe and -Output to select a fresh destination. The script checks packaged Tk initialization and a generated video import, export and duration probe. It does not install system components or publish binaries.
 
 ## Arrange clips on the timeline
 
@@ -168,7 +170,7 @@ Hold Shift and drag a clip onto its desired position. Release to move it. Ctrl+Z
 
 ## Recover applied edits
 
-Each open sequence keeps a local JSON snapshot under %LOCALAPPDATA%\ReelChisel\Recovery. Applied changes, including removal and undo, replace the snapshot atomically. Opening a project starts another snapshot. Click Recover, sort by Date modified, open the desired file and use Save as to keep a named copy.
+Each open sequence keeps a local JSON snapshot. Use Recover to browse it. Fresh installations use %LOCALAPPDATA%\ReelChisel\Recovery and upgrades retain the existing recovery directory. Applied changes, including removal and undo, replace the snapshot atomically. Opening a project starts another snapshot. Click Recover, sort by Date modified, open the desired file and use Save as to keep a named copy.
 
 Snapshots remain after closing or discarding edits and contain source filenames and paths. Remove old snapshots manually when no longer needed. They exclude media, uncommitted field changes and export preferences. The desktop test checks separate snapshots and reopens one through Recover.
 

@@ -6,7 +6,7 @@ labels: "mcp"
 
 ### Assistant, connection method and step that failed
 
-### Editroom version and Windows version, if relevant
+### ReelChisel version and Windows version, if relevant
 
 ### Additional context
 
