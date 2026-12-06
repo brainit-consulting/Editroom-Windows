@@ -14,6 +14,6 @@ Cover a camera glitch with B-roll and keep the voice clear above the music. [Pra
 
 Review an MCP proposal and fine-tune two pointers linked to speech. [Practice files](https://github.com/brainit-consulting/reelchisel/releases/download/v0.19.0/ReelChisel-Part3.zip) · [Captions](English3.srt)
 
-## 4. [Mix engine sound and narration](https://youtu.be/mYZa3QaC7Pw)
+## 4. [Mix engine sound and narration](https://youtu.be/WQvs0M63VUA)
 
-Make *The Last Drive*. Compare two mixes at the same voice level, adjust the engine under each line and fade to black. [Practice files](https://github.com/brainit-consulting/reelchisel/releases/download/v0.19.0/ReelChisel-Part4.zip) · [Written steps](Last-Drive.txt) · [Captions](English4.srt)
+Watch *The Last Drive* first. The walkthrough begins at 0:32. Compare two mixes at the same voice level, adjust the engine under each line and fade to black. [Practice files](https://github.com/brainit-consulting/reelchisel/releases/download/v0.19.0/ReelChisel-Part4.zip) · [Written steps](Last-Drive.txt) · [Captions](English4.srt)

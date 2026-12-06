@@ -1,0 +1,4 @@
+interface:
+  display_name: "ReelChisel Lessons"
+  short_description: "Show the finished film, then teach the edit"
+  default_prompt: "Use $reelchisel-lessons to make a ReelChisel tutorial that opens with the finished result and fades into the walkthrough."
