@@ -10,6 +10,12 @@ Open Narration > My Voice. This version records and organises samples. It cannot
 
 4. Select a take and choose Listen. Stop also ends playback. Correct Exact words to match what you said and choose Save words. Record again to compare. Use as favourite keeps one choice per spoken prompt. Next prompt moves through the reading sheet. Reopen a prompt to review earlier takes.
 
+Transcribe take offers an English draft for the selected recording. Draft after recording opts in for this session. Set up Faster Whisper Python in Narration > Voice setup and cache small.en first. Wait for the local draft. Yes replaces and saves the words. No keeps them. Check names and numbers by ear. You can always enter words manually.
+
+Check levels measures a saved take. If offered, make a separate copy targeting -9 dBFS. Noise changes too. Compare both. Windows input and the original stay unchanged. Re-record clipped speech with lower input gain.
+
+Voice readiness lists favourite duration, warnings, optional missing prompts and the latest room noise measurement. Listen before choosing a favourite.
+
 5. To use an actual recording now, choose Save WAV copy and put it beside your project. Close My Voice. In Narration choose Import audio, set Start (s), then Add to track. Keep the copy with your project.
 
 Recordings, words and permission stay under %LOCALAPPDATA%\ReelChisel\My Voice on this PC, outside the project. Files are ordinary local files. Protect them like other private recordings. This studio does not send samples to an agent or cloud service. Delete take permanently removes the library copy and its words. Exported copies and backups remain. An interrupted recording can leave a partial WAV in this folder. Uninstalling keeps your library.

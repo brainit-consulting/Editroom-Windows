@@ -240,6 +240,14 @@ class Studio:
         b=bar()
         self.actions=[button(b,n,fn) for n,fn in [('Listen',self.play),('Save words',self.save),
             ('Use as favourite',self.prefer),('Save WAV copy',self.export),('Delete take',self.delete)]]
+        b=bar()
+        self.draft=button(b,'Transcribe take',self.transcribe)
+        self.level=button(b,'Check levels',self.levels)
+        button(b,'Voice readiness',self.readiness)
+        self.auto=tk.BooleanVar(w,False)
+        self.toggle=ttk.Checkbutton(b,text='Draft after recording',variable=self.auto)
+        self.toggle.pack(side='left')
+        self.working=False
         self.note=ttk.Label(f,wraplength=670)
         self.note.pack(anchor='w',pady=4)
         self.refresh()
@@ -282,7 +290,7 @@ class Studio:
         self.state()
 
     def state(self):
-        busy=self.capture is not None
+        busy=self.capture is not None or self.working
         for v in self.controls:v.configure(state='disabled' if busy else 'normal')
         for v in (self.mic,self.cue):v.configure(state='disabled' if busy else 'readonly')
         self.list.configure(state='disabled' if busy else 'normal')
@@ -291,7 +299,10 @@ class Studio:
         allowed=self.permission.get() and not busy
         self.record.configure(state='normal' if allowed and self.devices else 'disabled')
         self.load.configure(state='normal' if allowed else 'disabled')
-        self.stop.configure(state='normal' if busy or self.player else 'disabled')
+        self.stop.configure(state='normal' if self.capture or self.player else 'disabled')
+        self.toggle.configure(state='normal' if allowed else 'disabled')
+        for b in (self.draft,self.level):
+            b.configure(state='normal' if allowed and self.current and self.cue.current()!=0 else 'disabled')
 
     def refresh(self,selected=None):
         self.name=self.cue.get()
@@ -390,6 +401,83 @@ class Studio:
             raise RuntimeError(f'{exc}\nThe unsaved WAV is at {self.tmp}') from exc
         self.tmp.unlink(missing_ok=True)
 
+        if self.auto.get() and self.cue.current()!=0:self.transcribe()
+
+    def readiness(self):
+        self.save()
+        fav=[r for r in self.lib.rows if r['preferred']]
+        missing=set(list(self.lines)[1:])-{r['cue'] for r in fav}
+        room=[r for r in self.lib.rows if r['cue'].startswith('Room tone')]
+        lines=[f'{len(fav)} of {len(self.lines)-1} favourites, {sum(r["seconds"] for r in fav):.1f} seconds including pauses',
+               f'Latest room tone {room[-1]["rms"]} dBFS average' if room else 'No optional room tone.',
+               'Listen to verify clarity and words. Levels cannot predict likeness.']
+        for r in fav:
+            issues=r['warnings']+([] if r['text'].strip() else ['Missing words'])
+            if issues:lines.append(r['cue']+' - '+' '.join(issues))
+        if missing:lines.extend(['Optional remaining cues',*sorted(missing)])
+        messagebox.showinfo('Voice readiness','\n'.join(lines),parent=self.w)
+
+    def levels(self):
+        import tempfile
+        self.save()
+        r=self.current
+        peak=r['peak']
+        if peak>=-0.1 or peak < -30 or r['warnings']:
+            messagebox.showinfo('Check levels','Review warnings and pauses. For clipping lower input gain and retry. For quiet speech check distance and input volume.',parent=self.w)
+            return
+        if -12<=peak<=-6:
+            messagebox.showinfo('Check levels','Peak is within range. Listen for noise and distortion.',parent=self.w)
+            return
+        gain=-9-peak
+        if not messagebox.askyesno('Check levels',f'Peak {peak} dBFS. Create a separate take with {gain:+.1f} dB gain for a peak near -9 dBFS? Noise changes too. Microphone settings stay unchanged.',parent=self.w):return
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'adjusted.wav'
+            factor=10**(gain/20)
+            with wave.open(str(self.lib.path(r)),'rb') as src,wave.open(str(path),'wb') as dst:
+                dst.setparams(src.getparams())
+                while raw:=src.readframes(8192):
+                    samples=array.array('h',raw)
+                    dst.writeframesraw(array.array('h',(max(-32768,min(32767,round(x*factor))) for x in samples)).tobytes())
+            new=self.lib.add(path,r['cue'],r['text'],self.permission.get())
+        self.refresh(new['id'])
+        self.note.config(text='Adjusted copy selected. Compare before choosing a favourite.')
+
+    def transcribe(self):
+        import queue,threading
+        if self.working or not self.permission.get() or not self.current:return
+        self.save()
+        self.silence()
+        key=self.current['id']
+        path=self.lib.path(self.current)
+        result=queue.Queue()
+        def work():
+            try:
+                from word_timing import recognize
+                draft=' '.join(word for word,_ in recognize(path)).strip()
+                if not draft:raise ValueError('No speech detected.')
+                result.put((draft,None))
+            except Exception as exc:result.put(('',str(exc)))
+        def poll():
+            try:draft,error=result.get_nowait()
+            except queue.Empty:
+                self.w.after(150,poll)
+                return
+            self.working=False
+            self.state()
+            self.note.config(text='Check the exact words against playback.')
+            if error:
+                messagebox.showerror('Local transcription','Enter words manually or check Faster Whisper and the cached small.en model in Narration > Voice setup.\n'+error,parent=self.w)
+            elif self.current and self.current['id']==key and self.permission.get():
+                if messagebox.askyesno('Review local draft',draft+'\n\nReplace and save the selected words? Choose No to keep them.',parent=self.w):
+                    self.text.delete('1.0','end')
+                    self.text.insert('1.0',draft)
+                    self.run(self.save)
+        self.working=True
+        self.state()
+        self.note.config(text='Transcribing locally. Wait for the draft before closing.')
+        threading.Thread(target=work,daemon=True).start()
+        self.w.after(150,poll)
+
     def add(self,path):
         row=self.lib.add(path,self.name,self.lines[self.name],self.permission.get())
         self.refresh(row['id'])
@@ -433,6 +521,7 @@ class Studio:
             self.refresh()
 
     def close(self):
+        if self.working:return
         if self.capture:
             self.note.config(text='Press Stop to finish the recording before closing.')
             return
