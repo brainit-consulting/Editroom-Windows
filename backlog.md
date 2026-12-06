@@ -19,3 +19,6 @@ People who installed Editroom should be able to discover a newer version, review
 
 0.20.0 covers local reference collection. Next test offline generation, pronunciation and blind comparisons on unfamiliar lines. Only approved voices should become selectable. Keep consent, deletion and agent permissions explicit.
 See [My Voice](docs/my-voice-plan.md). Kokoro remains the default. Users can explicitly select an approved personal voice in Preferences.
+
+## Personal Voice Studio microphone setup
+Offer an optional spoken level check before recording. Measure peaks and room noise, suggest gain for −12 to −6 dBFS, warn about input clipping, and verify with a second reading. Offer automatic adjustment where supported with explicit consent for shared Windows changes and a restore option. Keep gain fixed during takes, retain manual controls and update help and screenshots.

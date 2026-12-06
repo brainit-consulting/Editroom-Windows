@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Voice · ReelChisel reading companion</title>
+<link rel="icon" href="/mark.svg"><link rel="canonical" href="https://reelchisel.brainit.site/my-voice">
+<link rel="stylesheet" href="/my-voice/reader.css">
+<header><a href="/"><img src="/mark.svg" width="36" alt=""> ReelChisel</a><a href="/#learn">← Learn</a></header>
+<main>
+<small>MY VOICE &nbsp; / &nbsp; READING COMPANION</small>
+<h1>Your stories. <span>Your voice.</span></h1>
+<p>Read here on your phone or computer. Record in <strong>ReelChisel → Narration → My Voice</strong> on Windows. You can use your recordings today. Generating new speech in your voice is still in development.</p>
+<details><summary>First time? Set up your microphone and save a take</summary>
+<ol><li>Confirm permission for your own voice and select your microphone. Wear headphones. Keep the mic a handspan away, slightly to one side.</li>
+<li>Optionally record five quiet seconds under Room tone. Then select the matching spoken prompt in the app.</li>
+<li>Press Record in ReelChisel. Pause briefly, read the large text naturally, pause again and press Stop. Aim for peaks between −12 and −6 dBFS. Each take can last up to 90 seconds.</li>
+<li>Choose Listen. Correct Exact words and select Save words. Retry as needed, then choose Use as favourite. Tick the cue here and move on in both places.</li>
+<li>To use a take now, choose Save WAV copy beside your project. Close My Voice, then choose Narration → Import audio, set Start (s) and select Add to track.</li></ol></details>
+<section aria-label="Reading desk">
+<div class="row"><label>Reading programme <select id="mode"><option value="4">Quick Start · 4 cues</option><option value="creator">Creator Voice · 9 cues</option><option value="15">Expressive Narrator · all 15</option></select></label><button id="theme">Light mode</button></div>
+<div class="row"><label class="wide">Choose a cue <select id="pick"></select></label><output id="count"></output></div>
+<progress aria-label="Completed cues"></progress>
+<div class="row"><small id="direction"></small><div><button id="minus" aria-label="Smaller text">A−</button> <button id="plus" aria-label="Larger text">A+</button></div></div>
+<article tabindex="0" aria-live="polite" id="words"></article>
+<div class="row"><button id="scroll">Auto-scroll</button><label>Speed <input id="speed" type="range" min="8" max="75" value="24"></label></div>
+<div class="row"><button id="prev">Previous</button><label><input type="checkbox" id="done"> Recorded</label><button id="next">Next →</button></div>
+</section>
+<p>This page never accesses your microphone. Checkmarks stay in this browser when local storage is available. Your audio stays in the Windows app’s local library. Switching programmes keeps shared checkmarks.</p>
+<button id="print">Print programme</button> <button id="save">Download script</button>
+<p><a href="/">Back to ReelChisel</a></p></main>
+<div id="paper"></div>
+<script src="/my-voice/prompts.js"></script><script src="/my-voice/reader.js"></script></html>
+
