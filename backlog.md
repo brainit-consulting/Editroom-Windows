@@ -22,3 +22,6 @@ See [My Voice](docs/my-voice-plan.md). Kokoro remains the default. Users can exp
 
 ## Personal Voice Studio microphone setup
 Offer an optional spoken level check before recording. Measure peaks and room noise, suggest gain for −12 to −6 dBFS, warn about input clipping, and verify with a second reading. Offer automatic adjustment where supported with explicit consent for shared Windows changes and a restore option. Keep gain fixed during takes, retain manual controls and update help and screenshots.
+
+## Personal Voice Studio transcription
+Add Transcribe take using the existing offline Faster Whisper environment. Offer automatic drafts after recording as an opt-in. Show a reviewable draft tied to the original take, preserve existing words until accepted, and never mark a favourite automatically. Keep manual entry available without a model. Test switching takes during recognition, missing models, cancelled drafts and imperfect recognition of names, numbers and initials. Update the guide, reading companion and screenshots alongside the controls.
