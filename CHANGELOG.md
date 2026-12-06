@@ -1,3 +1,7 @@
+# ReelChisel 0.20.0
+
+Personal Voice Studio adds local guided microphone recording, WAV import, level checks, comparisons, transcripts and a favourite per prompt. Save a copy for narration. This release does not train a model or change the default voice.
+
 # ReelChisel 0.19.0
 
 New name, logo, Windows shortcuts, website and offline guide branding. Existing projects, settings and agent connections retain their storage paths.

@@ -292,6 +292,7 @@ Save preset writes a reusable JSON file. Load preset reads it on another clip or
 
 Connected agent example
 Inspect my timeline. Propose a warm look on the opening picture with gentle contrast and a 2.39:1 mask. Keep the captions readable. Show me the changes for approval.'''
+PAGES['Personal Voice Studio']=(MEDIA/'personal-voice.txt').read_text(encoding='utf8')
 NAMES=list(PAGES)
 TIPS={
     'Looks':(NAMES.index('Cinematic looks'),'Style pictures and B-roll with colour, grain, camera shake and frame masks.'),
@@ -302,7 +303,7 @@ TIPS={
     'Add B-roll':(NAMES.index('B-roll cutaways'),'Show the selected video over the main picture at the playhead. Its sound starts muted.'),
     'Tracks':(NAMES.index('Photos, music and overlays'),'Adjust layers, volume, fades, mute, solo and locks.'),
     'Add image overlay':(NAMES.index('Photos, music and overlays'),'Place a picture over the sequence.'),
-'Scripts':(13,'Write or review timed lines across clips.'),'Transitions':(14,'Choose an effect after this clip.'),'Narration':(12,'Generate speech, import audio and place recordings on the purple track.'),'Agents':(11,'Connect your assistant and control session access.'),'Rough cut…':(2,'Review highlight and quiet-pause suggestions. Save a separate project or apply with Undo.'),'Record…':(2,'Capture a game window or display. Preview first and check audio. F10 stops.'),'Import media':(2,'Drop video, images or audio here, or click to browse. Then drag from My media to the timeline.'),'Import video':(2,'Append one or more videos.'),'Colour':(5,'Adjust brightness, contrast and saturation.'),
+'Scripts':(13,'Write or review timed lines across clips.'),'Transitions':(14,'Choose an effect after this clip.'),'Narration':(12,'Generate speech or open My Voice to record, compare and save your own takes.'),'Agents':(11,'Connect your assistant and control session access.'),'Rough cut…':(2,'Review highlight and quiet-pause suggestions. Save a separate project or apply with Undo.'),'Record…':(2,'Capture a game window or display. Preview first and check audio. F10 stops.'),'Import media':(2,'Drop video, images or audio here, or click to browse. Then drag from My media to the timeline.'),'Import video':(2,'Append one or more videos.'),'Colour':(5,'Adjust brightness, contrast and saturation.'),
 'Fades':(6,'Fade picture and sound together.'),'Recover':(8,'Find an automatic recovery snapshot.'),
 'Open project':(8,'Open a saved JSON sequence.'),'Save as':(8,'Save applied edits as an editable project.'),
 'Render preview':(4,'Render the full sequence using export settings.'),'Export MP4':(7,'Write a new playable movie.'),
@@ -434,6 +435,7 @@ class Guide:
             copy.pack(pady=6)
         pictures={'Cinematic looks':'looks.png','Visual motion':'motion.png','Captions':'captions.png','Animated titles':'titles.png','Spoken word timing':'words.png','Tutorial pointers':'tutorial.png','B-roll cutaways':'broll.png','Narration Studio':'narration.png','Scene scripts':'scripts.png','Transitions':'transitions.png'}
         pictures[NAMES[1]]='workspace.png'
+        pictures['Personal Voice Studio']='personal-voice.png'
         b.unbind('<Configure>')
         b.unbind('<Button-1>')
         if title in pictures:

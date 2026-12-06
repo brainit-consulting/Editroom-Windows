@@ -1,5 +1,7 @@
 Add a voice to your movie
 
+Choose My Voice to record or compare your own readings. See Personal Voice Studio in this guide. Use Save WAV copy and Import audio to narrate with an actual recording. Generating new speech in your own voice is planned.
+
 1. Import video. Click the timeline where speech should begin and choose Narration. Start (s) measures seconds from the beginning of the entire movie. Enter 0 for the opening.
 
 2. Select a voice. Type up to 5,000 characters, choose a speed from 0.5 to 2 and click Generate. Windows approximates the speed. Kokoro can take several minutes. Import audio accepts an existing recording instead.

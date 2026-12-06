@@ -236,6 +236,14 @@ class Studio:
         header=bar(0)
         label(header,'NARRATION STUDIO')
         button(header,'Voice setup',self.setup)
+        def personal():
+            import personal_voice
+            try:
+                self.stop()
+                personal_voice.Studio(w)
+            except Exception as exc:
+                mb.showerror('Personal Voice Studio',str(exc),parent=w)
+        button(header,'My Voice',personal)
         def explain(*_):mb.showinfo('Narration Studio',self.help_text,parent=w)
         button(header,'Help (F1)',explain)
         w.bind('<F1>',explain)

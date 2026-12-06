@@ -2,9 +2,11 @@
 
 [Visit ReelChisel](https://reelchisel.brainit.site) · [Report a bug](https://github.com/brainit-consulting/reelchisel/issues)
 
-## ReelChisel 0.19.0
+## ReelChisel 0.20.0
 
-[Download for Windows 11](https://github.com/brainit-consulting/reelchisel/releases/download/v0.19.0/ReelChisel-Setup-0.19.0.exe) · [SHA-256 checksum](installers/ReelChisel-Setup-0.19.0.exe.sha256)
+Open **Narration → My Voice** to record guided readings, compare takes and save exact transcripts locally. Export a WAV copy to use your real recording today. Synthetic personal voices are planned. Kokoro remains the default.
+
+[Download for Windows 11](https://github.com/brainit-consulting/reelchisel/releases/download/v0.20.0/ReelChisel-Setup-0.20.0.exe) · [SHA-256 checksum](installers/ReelChisel-Setup-0.20.0.exe.sha256)
 
 The unsigned installer upgrades the former Windows app in place. Close it first. Existing project formats, recovery data, settings and MCP adapter paths remain compatible.
 
