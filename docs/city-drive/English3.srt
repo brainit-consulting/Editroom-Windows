@@ -1,0 +1,560 @@
+1
+00:00:00,600 --> 00:00:02,200
+Listen for the word car.
+
+2
+00:00:02,200 --> 00:00:04,450
+The first pointer finds it on the
+street.
+
+3
+00:00:04,450 --> 00:00:07,125
+The second follows it into the driving
+shot.
+
+4
+00:00:07,125 --> 00:00:10,700
+Both cues start from the same spoken
+word, but they belong to
+
+5
+00:00:10,700 --> 00:00:11,988
+different moments.
+
+6
+00:00:11,988 --> 00:00:14,900
+In part three of ReelChisel for
+Windows we will connect an
+
+7
+00:00:14,900 --> 00:00:20,173
+assistant, review its proposed edits
+and adjust one cue by hand.
+
+8
+00:00:20,808 --> 00:00:23,196
+Extract the third practice download.
+
+9
+00:00:23,196 --> 00:00:26,508
+Open Start.json and save a working
+copy.
+
+10
+00:00:26,508 --> 00:00:29,433
+There are three shots and one timed
+voice take.
+
+11
+00:00:29,433 --> 00:00:32,358
+The pause beside the door has already
+been cut out.
+
+12
+00:00:32,358 --> 00:00:35,258
+Finish the main cuts before placing
+pointers.
+
+13
+00:00:35,258 --> 00:00:38,521
+If you change the picture later, check
+that each arrow still
+
+14
+00:00:38,521 --> 00:00:40,973
+points at the right object.
+
+15
+00:00:41,608 --> 00:00:43,546
+Open Agents in the editor.
+
+16
+00:00:43,546 --> 00:00:45,383
+MCP is a bridge.
+
+17
+00:00:45,383 --> 00:00:48,471
+It lets an assistant you already use
+ask the open editor about
+
+18
+00:00:48,471 --> 00:00:51,483
+your timeline and propose specific
+changes.
+
+19
+00:00:51,483 --> 00:00:53,558
+You still decide what gets applied.
+
+20
+00:00:53,558 --> 00:00:56,608
+For this demonstration a scripted
+client made real calls
+
+21
+00:00:56,608 --> 00:00:59,596
+through the bridge and accepted the
+example batch.
+
+22
+00:00:59,596 --> 00:01:02,508
+Your assistant may phrase its
+questions differently.
+
+23
+00:01:02,508 --> 00:01:05,958
+No live chat or subscription is needed
+to inspect the finished
+
+24
+00:01:05,958 --> 00:01:07,640
+project.
+
+25
+00:01:08,300 --> 00:01:10,775
+Sign in to your chosen client
+separately.
+
+26
+00:01:10,775 --> 00:01:13,800
+For Codex, use the matching
+registration button.
+
+27
+00:01:13,800 --> 00:01:16,988
+For Claude Desktop, choose the desktop
+option.
+
+28
+00:01:16,988 --> 00:01:18,938
+Claude Code has its own button.
+
+29
+00:01:18,938 --> 00:01:21,575
+Read the confirmation before letting
+the editor change the
+
+30
+00:01:21,575 --> 00:01:23,288
+client configuration.
+
+31
+00:01:23,288 --> 00:01:26,512
+Restart that client after registration
+so it discovers the
+
+32
+00:01:26,512 --> 00:01:27,438
+tools.
+
+33
+00:01:27,438 --> 00:01:30,600
+Keep passwords and account keys out of
+the project.
+
+34
+00:01:30,600 --> 00:01:34,507
+Your provider still sets access and
+usage limits.
+
+35
+00:01:35,117 --> 00:01:38,354
+Click Enable session access only when
+you are ready.
+
+36
+00:01:38,354 --> 00:01:41,167
+Registration tells the client where
+the bridge is.
+
+37
+00:01:41,167 --> 00:01:44,192
+Session access lets it talk to this
+open project.
+
+38
+00:01:44,192 --> 00:01:47,692
+If the assistant cannot see the
+timeline, check both steps and
+
+39
+00:01:47,692 --> 00:01:49,217
+restart the client.
+
+40
+00:01:49,217 --> 00:01:51,754
+The connection guide explains the
+options.
+
+41
+00:01:51,754 --> 00:01:55,054
+A normal browser chat does not
+automatically gain access to
+
+42
+00:01:55,054 --> 00:01:56,292
+your desktop.
+
+43
+00:01:56,292 --> 00:02:00,640
+Leave the optional network connector
+off for this exercise.
+
+44
+00:02:01,300 --> 00:02:04,250
+In your connected assistant, ask it to
+inspect the current
+
+45
+00:02:04,250 --> 00:02:08,162
+timeline, count the shots and identify
+the narration take.
+
+46
+00:02:08,162 --> 00:02:10,188
+Tell it to make no changes yet.
+
+47
+00:02:10,188 --> 00:02:13,025
+Compare the answer with the three
+pictures and the voice band
+
+48
+00:02:13,025 --> 00:02:14,100
+you see here.
+
+49
+00:02:14,100 --> 00:02:17,275
+If the answer describes a different
+project, stop.
+
+50
+00:02:17,275 --> 00:02:21,573
+Check which editor is open and ask for
+a fresh inspection.
+
+51
+00:02:22,208 --> 00:02:24,233
+Open Narration to see the text.
+
+52
+00:02:24,233 --> 00:02:26,283
+The red car is mentioned twice.
+
+53
+00:02:26,283 --> 00:02:29,658
+Our example uses word timings already
+stored with this take.
+
+54
+00:02:29,658 --> 00:02:33,496
+For an untimed recording, see Spoken
+word timing in the guide.
+
+55
+00:02:33,496 --> 00:02:37,321
+A connected client can read project
+details while enabled.
+
+56
+00:02:37,321 --> 00:02:40,858
+The full timed transcript and sample
+frames require separate
+
+57
+00:02:40,858 --> 00:02:41,871
+permission.
+
+58
+00:02:41,871 --> 00:02:44,846
+Review what is being requested and
+remember that a connected
+
+59
+00:02:44,846 --> 00:02:47,807
+service may process what you share.
+
+60
+00:02:48,442 --> 00:02:49,617
+Try this prompt.
+
+61
+00:02:49,617 --> 00:02:51,179
+Use narration one.
+
+62
+00:02:51,179 --> 00:02:53,779
+Find the first and second occurrence
+of car.
+
+63
+00:02:53,779 --> 00:02:56,892
+Ask before sharing the word timings
+and one frame from each
+
+64
+00:02:56,892 --> 00:02:58,067
+relevant shot.
+
+65
+00:02:58,067 --> 00:03:01,579
+Propose two tutorial pointers, one for
+each mention.
+
+66
+00:03:01,579 --> 00:03:04,304
+Aim at the red car in the
+corresponding frame.
+
+67
+00:03:04,304 --> 00:03:07,317
+Keep the pointers linked to speech,
+click a tenth of a second
+
+68
+00:03:07,317 --> 00:03:10,167
+early and leave every other layer
+alone.
+
+69
+00:03:10,167 --> 00:03:12,307
+Wait for my review.
+
+70
+00:03:12,942 --> 00:03:15,067
+Here is the real review window.
+
+71
+00:03:15,067 --> 00:03:18,067
+The first item refers to occurrence
+one and the second to
+
+72
+00:03:18,067 --> 00:03:19,392
+occurrence two.
+
+73
+00:03:19,392 --> 00:03:23,554
+The target position changes because
+the car moves between shots.
+
+74
+00:03:23,554 --> 00:03:26,879
+The negative nudge brings the click
+slightly ahead of the word.
+
+75
+00:03:26,879 --> 00:03:30,542
+Travel time determines how long the
+pointer takes to arrive.
+
+76
+00:03:30,542 --> 00:03:35,040
+Check that the proposal contains just
+two tutorial layers.
+
+77
+00:03:35,650 --> 00:03:38,775
+If the proposal changes something you
+did not request, decline
+
+78
+00:03:38,775 --> 00:03:39,388
+it.
+
+79
+00:03:39,388 --> 00:03:41,375
+Ask for a smaller revision.
+
+80
+00:03:41,375 --> 00:03:44,500
+If you edited the project while
+waiting, ask the assistant to
+
+81
+00:03:44,500 --> 00:03:45,950
+inspect it again.
+
+82
+00:03:45,950 --> 00:03:49,050
+When both targets look right, apply
+the edits.
+
+83
+00:03:49,050 --> 00:03:51,350
+One undo reverses this batch.
+
+84
+00:03:51,350 --> 00:03:54,125
+Save a separate copy so you can
+compare the result with the
+
+85
+00:03:54,125 --> 00:03:56,040
+starting point.
+
+86
+00:03:56,675 --> 00:03:58,700
+The new cues are on the timeline.
+
+87
+00:03:58,700 --> 00:04:01,838
+If you are following along without a
+connected client, open
+
+88
+00:04:01,838 --> 00:04:03,713
+Linked dot jay son now.
+
+89
+00:04:03,713 --> 00:04:05,125
+Play the sequence.
+
+90
+00:04:05,125 --> 00:04:08,550
+Watch the moment the pointer lands,
+then play again and listen
+
+91
+00:04:08,550 --> 00:04:09,563
+for the word.
+
+92
+00:04:09,563 --> 00:04:13,025
+A correct timestamp can still feel
+late if your eye needs time
+
+93
+00:04:13,025 --> 00:04:15,040
+to find the target.
+
+94
+00:04:15,675 --> 00:04:19,125
+Open Tracks, select the second
+tutorial cue and choose Edit
+
+95
+00:04:19,125 --> 00:04:20,062
+pointer.
+
+96
+00:04:20,062 --> 00:04:22,175
+Preview the target against the
+picture.
+
+97
+00:04:22,175 --> 00:04:25,550
+If the arrow arrives on time but
+misses the car, change its
+
+98
+00:04:25,550 --> 00:04:26,650
+position.
+
+99
+00:04:26,650 --> 00:04:30,062
+If the arrow is in the right place but
+lands too early, leave
+
+100
+00:04:30,062 --> 00:04:32,950
+the position alone and open Word
+timing.
+
+101
+00:04:32,950 --> 00:04:35,507
+Change one thing at a time.
+
+102
+00:04:36,142 --> 00:04:38,554
+Check the linked word and its
+occurrence.
+
+103
+00:04:38,554 --> 00:04:40,504
+Try fifty milliseconds later.
+
+104
+00:04:40,504 --> 00:04:42,354
+That is one twentieth of a second.
+
+105
+00:04:42,354 --> 00:04:44,704
+Align to the word and save the cue.
+
+106
+00:04:44,704 --> 00:04:46,417
+Play the second shot again.
+
+107
+00:04:46,417 --> 00:04:49,279
+You can repeat the adjustment until it
+feels natural.
+
+108
+00:04:49,279 --> 00:04:51,617
+Compare Adjusted dot jay son.
+
+109
+00:04:51,617 --> 00:04:54,142
+Our example moves only the second
+click.
+
+110
+00:04:54,142 --> 00:04:57,107
+The first one keeps its original lead.
+
+111
+00:04:57,717 --> 00:05:00,954
+Return to Agents and disable access
+when finished.
+
+112
+00:05:00,954 --> 00:05:03,917
+Registration can stay in your client
+for another day.
+
+113
+00:05:03,917 --> 00:05:06,179
+Save the project and export your
+movie.
+
+114
+00:05:06,179 --> 00:05:08,942
+Watch the exported file at normal
+speed.
+
+115
+00:05:08,942 --> 00:05:12,479
+Check that the arrow does not cover
+the object or any captions.
+
+116
+00:05:12,479 --> 00:05:15,717
+Try this technique on a software
+tutorial where the same button
+
+117
+00:05:15,717 --> 00:05:17,029
+appears twice.
+
+118
+00:05:17,029 --> 00:05:19,117
+Share your results in the free course.
+
+119
+00:05:19,117 --> 00:05:21,640
+Here is the finished example.
+
+120
+00:05:22,100 --> 00:05:23,400
+Watch the red car.
+
+121
+00:05:23,450 --> 00:05:25,200
+We cut out the wait beside the door.
+
+122
+00:05:25,250 --> 00:05:28,600
+Now watch the car again as we head up the boulevard.
+

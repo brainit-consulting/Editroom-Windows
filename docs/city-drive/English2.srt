@@ -1,0 +1,517 @@
+1
+00:00:00,600 --> 00:00:02,450
+Watch the buildings on the right.
+
+2
+00:00:02,450 --> 00:00:06,038
+As the red car turns, the camera goes
+through the scenery.
+
+3
+00:00:06,038 --> 00:00:07,538
+The street disappears.
+
+4
+00:00:07,538 --> 00:00:10,962
+That is a real mistake in my Unity
+gameplay recording.
+
+5
+00:00:10,962 --> 00:00:14,062
+Welcome to part two of ReelChisel for
+Windows.
+
+6
+00:00:14,062 --> 00:00:16,875
+Instead of throwing this take away, we
+will cover the bad
+
+7
+00:00:16,875 --> 00:00:20,425
+pictures, keep the voice running and
+mix the music so the words
+
+8
+00:00:20,425 --> 00:00:22,207
+stay clear.
+
+9
+00:00:22,892 --> 00:00:25,479
+Download the second practice pack from
+the description and
+
+10
+00:00:25,479 --> 00:00:26,629
+extract it.
+
+11
+00:00:26,629 --> 00:00:28,429
+Open Start.json.
+
+12
+00:00:28,429 --> 00:00:30,679
+Immediately save a working copy.
+
+13
+00:00:30,679 --> 00:00:33,704
+The main shot is a section of a longer
+recording.
+
+14
+00:00:33,704 --> 00:00:36,529
+Below it are a spoken line and a music
+bed.
+
+15
+00:00:36,529 --> 00:00:38,254
+Play the sequence once.
+
+16
+00:00:38,254 --> 00:00:41,754
+Watch the picture first, then listen
+with your eyes closed.
+
+17
+00:00:41,754 --> 00:00:45,107
+Those are two separate editing
+decisions.
+
+18
+00:00:45,742 --> 00:00:47,867
+Drag the playhead towards the turn.
+
+19
+00:00:47,867 --> 00:00:50,529
+Stop while the street still looks
+believable.
+
+20
+00:00:50,529 --> 00:00:53,617
+In this project the main shot begins
+twelve seconds into the
+
+21
+00:00:53,617 --> 00:00:54,742
+source file.
+
+22
+00:00:54,742 --> 00:00:57,629
+Seven and a half seconds on the movie
+ruler therefore means
+
+23
+00:00:57,629 --> 00:01:00,192
+nineteen and a half seconds in the
+recording.
+
+24
+00:01:00,192 --> 00:01:02,379
+Leave some margin before the glitch.
+
+25
+00:01:02,379 --> 00:01:06,179
+A cut made after the first bad frame
+still flashes that frame
+
+26
+00:01:06,179 --> 00:01:08,007
+at your audience.
+
+27
+00:01:08,617 --> 00:01:11,842
+If there is nothing important after
+the turn, trimming the end
+
+28
+00:01:11,842 --> 00:01:13,579
+is the quickest solution.
+
+29
+00:01:13,579 --> 00:01:17,279
+Here the music runs to the end and I
+want the same running time.
+
+30
+00:01:17,279 --> 00:01:20,204
+So I will keep the main shot intact
+and put another picture
+
+31
+00:01:20,204 --> 00:01:21,179
+above it.
+
+32
+00:01:21,179 --> 00:01:22,454
+Open Tracks.
+
+33
+00:01:22,454 --> 00:01:25,067
+Editors call this extra footage
+B-roll.
+
+34
+00:01:25,067 --> 00:01:28,629
+It can be another camera, a detail
+shot, or even a clean
+
+35
+00:01:28,629 --> 00:01:31,307
+section of the same recording.
+
+36
+00:01:31,917 --> 00:01:35,467
+Click Add B-roll and select the
+included City Drive movie.
+
+37
+00:01:35,467 --> 00:01:38,517
+For this exercise I am borrowing a
+clean stretch from near the
+
+38
+00:01:38,517 --> 00:01:39,592
+beginning.
+
+39
+00:01:39,592 --> 00:01:42,867
+The car is still moving away from us,
+which helps the cut feel
+
+40
+00:01:42,867 --> 00:01:43,992
+connected.
+
+41
+00:01:43,992 --> 00:01:46,467
+This changes the geography of the
+drive.
+
+42
+00:01:46,467 --> 00:01:49,817
+For a documentary or an accurate game
+walkthrough, choose a
+
+43
+00:01:49,817 --> 00:01:54,079
+genuine alternate angle or label a
+replay so viewers understand
+
+44
+00:01:54,079 --> 00:01:55,640
+the jump.
+
+45
+00:01:56,275 --> 00:01:58,038
+Here is the completed setup.
+
+46
+00:01:58,038 --> 00:01:59,637
+Select the new layer.
+
+47
+00:01:59,637 --> 00:02:02,250
+Timeline start tells the editor when
+to show it.
+
+48
+00:02:02,250 --> 00:02:04,062
+Enter seven point five.
+
+49
+00:02:04,062 --> 00:02:07,150
+Trim tells it where to begin reading
+the replacement file.
+
+50
+00:02:07,150 --> 00:02:08,487
+Enter one second.
+
+51
+00:02:08,487 --> 00:02:11,225
+Duration tells it how long to stay
+visible.
+
+52
+00:02:11,225 --> 00:02:13,362
+Enter eight point four six.
+
+53
+00:02:13,362 --> 00:02:16,450
+Added to the start, that reaches the
+end of our fifteen point
+
+54
+00:02:16,450 --> 00:02:18,840
+nine six second movie.
+
+55
+00:02:19,475 --> 00:02:21,450
+Set width to one hundred percent.
+
+56
+00:02:21,450 --> 00:02:24,750
+Centre the picture, keep full opacity
+and choose fill for the
+
+57
+00:02:24,750 --> 00:02:26,087
+landscape frame.
+
+58
+00:02:26,087 --> 00:02:27,587
+Turn the border off.
+
+59
+00:02:27,587 --> 00:02:30,850
+A small framed inset would leave the
+broken scenery visible
+
+60
+00:02:30,850 --> 00:02:32,125
+around the edges.
+
+61
+00:02:32,125 --> 00:02:35,612
+Set the replacement volume to zero so
+it adds no sound.
+
+62
+00:02:35,612 --> 00:02:37,300
+Click Apply changes.
+
+63
+00:02:37,300 --> 00:02:40,462
+Check the first and last frames of the
+cutaway, especially if
+
+64
+00:02:40,462 --> 00:02:42,540
+you change its length.
+
+65
+00:02:43,225 --> 00:02:44,925
+Now open Narration.
+
+66
+00:02:44,925 --> 00:02:47,537
+The practice voice is already on the
+timeline.
+
+67
+00:02:47,537 --> 00:02:50,525
+To use your own voice in another
+project, record a clean
+
+68
+00:02:50,525 --> 00:02:54,137
+microphone take in a quiet room and
+import the audio here.
+
+69
+00:02:54,137 --> 00:02:57,862
+Alternatively, use Voice setup for
+local Kokoro speech.
+
+70
+00:02:57,862 --> 00:03:01,475
+Type a short sentence, generate a take
+and listen before adding
+
+71
+00:03:01,475 --> 00:03:02,125
+it.
+
+72
+00:03:02,125 --> 00:03:05,840
+Leave a pause where the viewer needs
+time to see something.
+
+73
+00:03:06,475 --> 00:03:09,500
+For a new take, enter its start in
+movie seconds.
+
+74
+00:03:09,500 --> 00:03:11,562
+Listen across the picture change.
+
+75
+00:03:11,562 --> 00:03:14,500
+A continuous voice helps join the two
+shots.
+
+76
+00:03:14,500 --> 00:03:17,600
+The original level during speech
+controls how much background
+
+77
+00:03:17,600 --> 00:03:19,300
+you hear under that voice.
+
+78
+00:03:19,300 --> 00:03:22,075
+The supplied take uses thirty two
+percent.
+
+79
+00:03:22,075 --> 00:03:25,812
+If you adjust an existing take, select
+it and update it.
+
+80
+00:03:25,812 --> 00:03:29,340
+Avoid adding a second copy at the same
+time.
+
+81
+00:03:29,950 --> 00:03:32,200
+Back in Tracks, select the music.
+
+82
+00:03:32,200 --> 00:03:34,537
+Solo lets you hear that layer alone.
+
+83
+00:03:34,537 --> 00:03:37,312
+Check for an abrupt start or a
+distracting beat.
+
+84
+00:03:37,312 --> 00:03:40,687
+Turn solo off again because it also
+affects export.
+
+85
+00:03:40,687 --> 00:03:43,562
+Start with volume at zero point five
+five.
+
+86
+00:03:43,562 --> 00:03:46,525
+That is a starting point for this
+particular recording.
+
+87
+00:03:46,525 --> 00:03:49,225
+Listen on headphones and a small
+speaker.
+
+88
+00:03:49,225 --> 00:03:53,440
+The quietest spoken word should still
+be easy to understand.
+
+89
+00:03:54,075 --> 00:03:56,975
+Set the fade in to just under half a
+second and the fade out to
+
+90
+00:03:56,975 --> 00:03:57,987
+two seconds.
+
+91
+00:03:57,987 --> 00:04:00,125
+Enable Lower during narration.
+
+92
+00:04:00,125 --> 00:04:01,825
+This is called ducking.
+
+93
+00:04:01,825 --> 00:04:04,875
+The score moves down beneath the words
+and comes back after the
+
+94
+00:04:04,875 --> 00:04:05,987
+voice ends.
+
+95
+00:04:05,987 --> 00:04:07,487
+Click Apply changes.
+
+96
+00:04:07,487 --> 00:04:10,175
+Play from just before the last
+sentence and listen for the
+
+97
+00:04:10,175 --> 00:04:11,675
+return of the music.
+
+98
+00:04:11,675 --> 00:04:16,140
+If it jumps too much, bring the
+overall music level down.
+
+99
+00:04:16,800 --> 00:04:17,962
+Save your version.
+
+100
+00:04:17,962 --> 00:04:21,162
+Open Repair.json if you want to
+compare settings.
+
+101
+00:04:21,162 --> 00:04:23,688
+Play the whole sequence and watch for
+a flash of missing
+
+102
+00:04:23,688 --> 00:04:25,800
+scenery at the join or the end.
+
+103
+00:04:25,800 --> 00:04:27,912
+Listen for an uninterrupted voice.
+
+104
+00:04:27,912 --> 00:04:30,638
+Export your movie and watch that file
+as well.
+
+105
+00:04:30,638 --> 00:04:32,850
+Try shifting the cut a little earlier.
+
+106
+00:04:32,850 --> 00:04:34,612
+Which version feels smoother?
+
+107
+00:04:34,612 --> 00:04:37,750
+In part three we will connect an
+assistant and time visual
+
+108
+00:04:37,750 --> 00:04:39,625
+pointers to spoken words.
+
+109
+00:04:39,625 --> 00:04:42,173
+Here is the repaired drive.
+
+110
+00:04:43,303 --> 00:04:45,083
+One last run through the city.
+
+111
+00:04:45,083 --> 00:04:47,213
+The red car is right where I left
+it.
+
+112
+00:04:47,263 --> 00:04:48,573
+One turn, then another.
+
+113
+00:04:48,883 --> 00:04:50,913
+By sunset, I will be miles away.
+
+114
+00:04:52,233 --> 00:04:57,933
+[Music]
+

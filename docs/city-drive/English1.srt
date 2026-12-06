@@ -1,0 +1,609 @@
+1
+00:00:00,575 --> 00:00:03,450
+Welcome to ReelChisel, the free
+Windows video editor from
+
+2
+00:00:03,450 --> 00:00:04,125
+BrainIT.
+
+3
+00:00:04,125 --> 00:00:06,962
+Today we will turn a city drive into a
+short film.
+
+4
+00:00:06,962 --> 00:00:08,150
+Watch the opening.
+
+5
+00:00:08,150 --> 00:00:10,100
+The title gives the drive a name.
+
+6
+00:00:10,100 --> 00:00:12,075
+The gold word follows the voice.
+
+7
+00:00:12,075 --> 00:00:15,212
+We will build both, expand a replay,
+colour the shots, and
+
+8
+00:00:15,212 --> 00:00:16,612
+export the result.
+
+9
+00:00:16,612 --> 00:00:19,588
+Download the installer and practice
+files below.
+
+10
+00:00:19,588 --> 00:00:23,200
+Install FFmpeg first, following the
+setup notes on the
+
+11
+00:00:23,200 --> 00:00:24,162
+website.
+
+12
+00:00:24,162 --> 00:00:27,075
+Press F one in the editor whenever you
+need the illustrated
+
+13
+00:00:27,075 --> 00:00:28,540
+guide.
+
+14
+00:00:29,175 --> 00:00:30,538
+Start in My media.
+
+15
+00:00:30,538 --> 00:00:34,325
+Drop a video, a photo, or an audio
+file inside the turquoise
+
+16
+00:00:34,325 --> 00:00:35,225
+outline.
+
+17
+00:00:35,225 --> 00:00:37,262
+You can also click there to browse.
+
+18
+00:00:37,262 --> 00:00:38,963
+This fills the library.
+
+19
+00:00:38,963 --> 00:00:42,840
+Drag a thumbnail to the timeline when
+you want it in the movie.
+
+20
+00:00:43,450 --> 00:00:47,663
+For this exercise, extract the
+practice download linked below.
+
+21
+00:00:47,663 --> 00:00:50,613
+Click the folder and open Start.json.
+
+22
+00:00:50,613 --> 00:00:54,075
+The cuts, voice and music for this
+exercise are already in
+
+23
+00:00:54,075 --> 00:00:54,950
+place.
+
+24
+00:00:54,950 --> 00:00:58,040
+Save a working copy with the disk
+button.
+
+25
+00:00:58,650 --> 00:01:00,675
+Click the very start of the ruler.
+
+26
+00:01:00,675 --> 00:01:01,825
+Choose Titles.
+
+27
+00:01:01,825 --> 00:01:04,450
+Replace the sample words with Last
+Turn.
+
+28
+00:01:04,450 --> 00:01:06,500
+Set the duration to two seconds.
+
+29
+00:01:06,500 --> 00:01:09,840
+Choose Opening zoom and apply the
+preset.
+
+30
+00:01:10,500 --> 00:01:12,100
+Move the slider to the middle.
+
+31
+00:01:12,100 --> 00:01:13,825
+The title is visible here.
+
+32
+00:01:13,825 --> 00:01:16,488
+At the first key its opacity is zero.
+
+33
+00:01:16,488 --> 00:01:18,625
+That is why it disappears at the
+start.
+
+34
+00:01:18,625 --> 00:01:20,507
+Save the title.
+
+35
+00:01:21,142 --> 00:01:22,492
+Open Captions.
+
+36
+00:01:22,492 --> 00:01:25,354
+Choose the narration take as your
+speech source and click
+
+37
+00:01:25,354 --> 00:01:26,367
+Generate.
+
+38
+00:01:26,367 --> 00:01:29,879
+The practice take includes word times,
+so you can follow along
+
+39
+00:01:29,879 --> 00:01:33,307
+offline without installing a speech
+model.
+
+40
+00:01:33,917 --> 00:01:37,479
+With your own untimed recording,
+install the optional local
+
+41
+00:01:37,479 --> 00:01:40,729
+English model using the spoken word
+timing guide.
+
+42
+00:01:40,729 --> 00:01:42,467
+Always check what it heard.
+
+43
+00:01:42,467 --> 00:01:45,192
+Here, listen for the pause after city.
+
+44
+00:01:45,192 --> 00:01:47,607
+We want a new sentence there.
+
+45
+00:01:48,242 --> 00:01:49,754
+Select the first line.
+
+46
+00:01:49,754 --> 00:01:51,804
+Turn on Highlight current word.
+
+47
+00:01:51,804 --> 00:01:55,104
+Click Preview and move the slider to
+check the gold word.
+
+48
+00:01:55,104 --> 00:01:57,329
+Apply this style to all captions.
+
+49
+00:01:57,329 --> 00:02:00,473
+Keep the words low enough to clear the
+title.
+
+50
+00:02:01,083 --> 00:02:04,396
+If a word lights up late, choose Edit
+word starts.
+
+51
+00:02:04,396 --> 00:02:07,296
+Each number is measured from the start
+of this caption.
+
+52
+00:02:07,296 --> 00:02:10,571
+Make that number smaller, keeping the
+times in order.
+
+53
+00:02:10,571 --> 00:02:13,840
+Cancel if the timing already looks
+right.
+
+54
+00:02:14,475 --> 00:02:18,100
+Export an SRT file if you need
+separate subtitles.
+
+55
+00:02:18,100 --> 00:02:20,425
+It keeps the words and cue times.
+
+56
+00:02:20,425 --> 00:02:23,475
+The colours and moving highlight stay
+in the project and appear
+
+57
+00:02:23,475 --> 00:02:24,975
+in the rendered movie.
+
+58
+00:02:24,975 --> 00:02:28,407
+Save captions, then save the project.
+
+59
+00:02:29,042 --> 00:02:30,529
+Choose Play sequence.
+
+60
+00:02:30,529 --> 00:02:33,954
+Watch the title clear the screen and
+follow the gold words.
+
+61
+00:02:33,954 --> 00:02:36,617
+Try changing the title to your own
+film name.
+
+62
+00:02:36,617 --> 00:02:39,729
+Next we will turn a small replay into
+the next shot.
+
+63
+00:02:39,729 --> 00:02:42,640
+Here is the change we are aiming for.
+
+64
+00:02:43,275 --> 00:02:46,150
+Watch the small replay grow into the
+next shot.
+
+65
+00:02:46,150 --> 00:02:48,000
+Then notice the warmer light.
+
+66
+00:02:48,000 --> 00:02:51,650
+We will make both changes using motion
+keys and cinematic looks
+
+67
+00:02:51,650 --> 00:02:53,573
+in ReelChisel.
+
+68
+00:02:54,208 --> 00:02:57,996
+Open MotionStart.json from the
+practice download.
+
+69
+00:02:57,996 --> 00:03:00,721
+This checkpoint includes the work so
+far.
+
+70
+00:03:00,721 --> 00:03:03,833
+Keep your own project file so you can
+return to it.
+
+71
+00:03:03,833 --> 00:03:06,221
+The titles and captions are finished.
+
+72
+00:03:06,221 --> 00:03:10,607
+A cyan framed replay starts just after
+nine seconds.
+
+73
+00:03:11,242 --> 00:03:13,617
+Find the B-roll band and right click
+it.
+
+74
+00:03:13,617 --> 00:03:14,817
+Choose Motion.
+
+75
+00:03:14,817 --> 00:03:16,817
+Check the target at the top left.
+
+76
+00:03:16,817 --> 00:03:20,467
+If it says Picture, you would animate
+the main shot instead.
+
+77
+00:03:20,467 --> 00:03:22,940
+Choose the B-roll entry.
+
+78
+00:03:23,575 --> 00:03:26,562
+Choose Inset to full frame and apply
+the preset.
+
+79
+00:03:26,562 --> 00:03:29,425
+This replaces the motion keys on this
+layer.
+
+80
+00:03:29,425 --> 00:03:32,300
+The first two keys hold the small
+picture still.
+
+81
+00:03:32,300 --> 00:03:35,240
+The final key fills the screen.
+
+82
+00:03:35,875 --> 00:03:37,013
+Choose Smooth.
+
+83
+00:03:37,013 --> 00:03:39,475
+Move the slider past the second key.
+
+84
+00:03:39,475 --> 00:03:43,025
+The picture speeds up, then slows down
+as it arrives.
+
+85
+00:03:43,025 --> 00:03:46,000
+The percentages describe time inside
+this layer.
+
+86
+00:03:46,000 --> 00:03:49,040
+They are not seconds on the movie
+timeline.
+
+87
+00:03:49,650 --> 00:03:53,350
+For a custom move, drag the centre to
+reposition the picture.
+
+88
+00:03:53,350 --> 00:03:54,975
+The square changes size.
+
+89
+00:03:54,975 --> 00:03:56,738
+The gold circle rotates it.
+
+90
+00:03:56,738 --> 00:03:58,325
+Dragging stores a key.
+
+91
+00:03:58,325 --> 00:04:01,438
+If you type values instead, click
+Store key.
+
+92
+00:04:01,438 --> 00:04:05,040
+For our example keep the preset and
+save motion.
+
+93
+00:04:05,675 --> 00:04:07,650
+Here is another use for motion.
+
+94
+00:04:07,650 --> 00:04:11,313
+On the first picture choose Cinematic
+push in and apply it.
+
+95
+00:04:11,313 --> 00:04:14,925
+Copy motion lets you paste those keys
+on another picture.
+
+96
+00:04:14,925 --> 00:04:16,213
+Save motion.
+
+97
+00:04:16,213 --> 00:04:20,040
+The gold diamonds show the timing on
+the timeline.
+
+98
+00:04:20,700 --> 00:04:23,250
+Select a main picture and open Looks.
+
+99
+00:04:23,250 --> 00:04:24,738
+Choose Golden hour.
+
+100
+00:04:24,738 --> 00:04:27,200
+Toggle Bypass to compare the original.
+
+101
+00:04:27,200 --> 00:04:29,500
+Watch the car paint and the pavement.
+
+102
+00:04:29,500 --> 00:04:32,975
+If the reds are too strong, bring
+saturation closer to one
+
+103
+00:04:32,975 --> 00:04:34,507
+hundred.
+
+104
+00:04:35,117 --> 00:04:38,892
+For this exercise use the original
+Golden hour preset.
+
+105
+00:04:38,892 --> 00:04:42,054
+Check the option to apply it to every
+main picture.
+
+106
+00:04:42,054 --> 00:04:44,942
+Save preset if you want to reuse the
+settings in another
+
+107
+00:04:44,942 --> 00:04:45,979
+project.
+
+108
+00:04:45,979 --> 00:04:48,040
+Click Apply looks.
+
+109
+00:04:48,650 --> 00:04:50,688
+The replay is a separate layer.
+
+110
+00:04:50,688 --> 00:04:54,125
+Right click its band, choose Looks,
+and try Cool night.
+
+111
+00:04:54,125 --> 00:04:56,238
+Leave the all pictures box off.
+
+112
+00:04:56,238 --> 00:04:57,450
+Apply the look.
+
+113
+00:04:57,450 --> 00:05:01,273
+The cooler colour tells us we are
+seeing a different moment.
+
+114
+00:05:01,908 --> 00:05:04,108
+Try Wide cinema on a copy.
+
+115
+00:05:04,108 --> 00:05:07,771
+Its black bars can hide details near
+the edges, including game
+
+116
+00:05:07,771 --> 00:05:08,896
+information.
+
+117
+00:05:08,896 --> 00:05:12,396
+Reset the look or cancel to keep the
+previous version.
+
+118
+00:05:12,396 --> 00:05:16,373
+Use Play sequence to judge movement
+across the cut.
+
+119
+00:05:17,033 --> 00:05:19,858
+Save your project and export an MP4.
+
+120
+00:05:19,858 --> 00:05:22,446
+For optional assistance, open Agents.
+
+121
+00:05:22,446 --> 00:05:25,546
+MCP is a bridge that lets a compatible
+assistant work with
+
+122
+00:05:25,546 --> 00:05:26,521
+the editor.
+
+123
+00:05:26,521 --> 00:05:28,821
+Enable it only for an agent you trust.
+
+124
+00:05:28,821 --> 00:05:31,958
+Try asking it to inspect your timeline
+and propose a warmer
+
+125
+00:05:31,958 --> 00:05:34,496
+opening shot while keeping captions
+readable.
+
+126
+00:05:34,496 --> 00:05:36,658
+Review the changes before applying.
+
+127
+00:05:36,658 --> 00:05:39,358
+The free course below has the practice
+files.
+
+128
+00:05:39,358 --> 00:05:41,371
+ReelChisel is still evolving.
+
+129
+00:05:41,371 --> 00:05:44,833
+Tell us what you would improve, or
+contribute on GitHub.
+
+130
+00:05:44,833 --> 00:05:46,333
+Here is our finished drive.
+
+131
+00:05:46,333 --> 00:05:49,107
+Which version tells the story better?
+
+132
+00:05:50,237 --> 00:05:52,017
+One last run through the city.
+
+133
+00:05:52,017 --> 00:05:54,147
+The red car is right where I left
+it.
+
+134
+00:05:54,197 --> 00:05:55,507
+One turn, then another.
+
+135
+00:05:55,817 --> 00:05:57,847
+By sunset, I will be miles away.
+
+136
+00:05:58,167 --> 00:06:04,867
+[Music]
+
